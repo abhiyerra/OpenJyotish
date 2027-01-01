@@ -152,7 +152,7 @@ jobs:
           Architecture: amd64
           Maintainer: OpenJyotish Contributors <https://github.com/velteyn/OpenJyotish>
           Description: Free open-source Vedic astrology toolkit
-           GUI, TUI and CLI for Jyotish charts, dasas, transits and AI readings.
+           GUI and CLI for Jyotish charts, dasas, transits and AI readings.
           EOF
           dpkg-deb --build "$PKG" "OpenJyotish-${V}-Linux-amd64.deb"
 

@@ -4,7 +4,7 @@
 are sent back to the model with engine-supplied corrections, the rewritten
 answer is re-verified, and the loop repeats until clean or out of rounds
 (then the best version ships with its report — repair must never destroy
-an answer). All surfaces (CLI/GUI/TUI, chat/teacher) share this helper so
+an answer). All surfaces (CLI/GUI, chat/teacher) share this helper so
 enforcement is identical everywhere.
 """
 

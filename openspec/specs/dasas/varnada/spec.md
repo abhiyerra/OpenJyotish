@@ -44,7 +44,7 @@ itself, durations proportional to the cycle signs' own year values.
 
 ### Requirement: Hora Lagna input plumbing
 Callers SHALL supply the true Hora Lagna longitude as `hora_lagna_lon`
-on every app surface that holds a full chart (CLI, GUI, TUI, AI, JSON
+on every app surface that holds a full chart (CLI, GUI, AI, JSON
 export); only callers without ephemeris access SHALL fall back to the
 Sun's sign, documented as a fallback.
 
@@ -60,7 +60,7 @@ Sun's sign, documented as a fallback.
 
 ### Requirement: Every implemented dasa on every surface
 Every dasa system implemented in `src/jhora/dasas/` SHALL be selectable
-in the CLI `dasa` command, the GUI Dasas combo, the TUI dasa engine, the
+in the CLI `dasa` command, the GUI Dasas combo, the
 AI dasa snapshot, and the JSON `dasa.systems` export — no implemented
 system SHALL be silently absent from any surface.
 

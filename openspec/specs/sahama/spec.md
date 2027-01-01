@@ -48,7 +48,7 @@ reverse at night, per both classical statements.
 ### Requirement: Sahama surface
 
 A `sahamas` CLI command SHALL print the sahamas with meaning, longitude,
-sign and house, announcing the day/night basis; the GUI, TUI, HTML report
+sign and house, announcing the day/night basis; the GUI, HTML report
 and JSON export SHALL expose the same table. A name lookup helper SHALL
 return a single sahama by name.
 

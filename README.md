@@ -1,10 +1,10 @@
 # OpenJyotish — Free Vedic Astrology Toolkit
 
 Free, open-source, cross-platform Vedic astrology software.  
-**CLI** + **GUI** (PyQt6) + **TUI** (terminal). AI-powered readings via local LLMs.
+**CLI** + **GUI** (PyQt6). AI-powered readings via local LLMs.
 
 ```
-57 CLI commands  |  10 GUI categories + sub-tabs  |  9 TUI menus + sub-menus
+56 CLI commands  |  12 GUI categories + sub-tabs
 32-section JSON API for AI agents (+ JSON-LD)  |  1999 tests  |  GPL v3.0
 ```
 
@@ -19,7 +19,7 @@ Free, open-source, cross-platform Vedic astrology software.
 ### Option 1: Release (Windows — no Python needed)
 From [Releases](https://github.com/velteyn/OpenJyotish/releases):
 - `OpenJyotish-<ver>-Windows-Setup.exe` — installer (recommended).
-  Start Menu gets OpenJyotish (GUI) + OpenJyotish TUI.
+  Start Menu gets OpenJyotish (GUI).
 - `OpenJyotish-<ver>-Windows-portable.zip` — unzip anywhere,
   double-click `OpenJyotish.exe` (GUI) or run `openjyotish-cli.exe`
   (terminal/CLI). No install, no admin rights.
@@ -193,20 +193,6 @@ Unsloth recipe, the eval harness and the LM Studio / Ollama / Unsloth Studio
 loader steps (plus the `--provider`/`--model`/`--url` setting) are in
 `tools/train/README.md`.
 
-## TUI
-
-`openjyotish tui` — interactive terminal app with the same 9-category structure.  
-Arrow keys ↑↓ to navigate, letters to jump, Enter to select, `b` to go back, `q` to quit.
-
-```
-Main Menu:
-  1  Birth Data Input          d  Dashboard
-  c  Chart & Varga             s  Strengths
-  a  Dasas & Timing            t  Transits & Tajaka
-  x  Special                   i  AI & Knowledge
-  u  Tools                     q  Quit
-```
-
 ## AI Tool-Calling (JSON API)
 
 One command, everything computed. Pipe to AI agents, `jq`, or Python:
@@ -230,7 +216,7 @@ data = json.loads(subprocess.run(
 ).stdout)
 ```
 
-## All CLI Commands (42)
+## All CLI Commands (41)
 
 | Command | What it does |
 |---------|-------------|
@@ -282,7 +268,6 @@ data = json.loads(subprocess.run(
 | `upagrahas` | Solar + temporal (Gulika/Mandi) sub-planets |
 | `remedies` | Rule-based remedies — Ishta/Palana devata, gemstone, mantra, yantra, charity, dasha-lord, doshas; `--partner` adds marriage doshas (sourced) |
 | `learning` | Marana karaka, KP sub-lords, vaiseshikamsas |
-| `tui` | Launch interactive terminal UI |
 | `gui` | Launch desktop GUI |
 
 ## Features
@@ -324,8 +309,7 @@ src/jhora/
 ├── export/         HTML report generator
 ├── io/             Atlas (SQLite/FTS5), JHD parser
 ├── core/           Unified database
-├── cli/            Typer CLI (42 commands)
-├── tui/            prompt_toolkit menu system
+├── cli/            Typer CLI (41 commands)
 └── ui/             PyQt6 GUI (8-category tabs, chart widget, dasa timeline)
 ```
 

@@ -35,8 +35,7 @@ sunrise SHALL belong to the previous Hindu day's night horas.
 
 ### Requirement: Hora surfaces
 
-The hora cycle SHALL be available from the CLI (`hora`), the TUI Special
-menu, the GUI Muhurta tab, and the AI analysis/JSON export.
+The hora cycle SHALL be available from the CLI (`hora`), the GUI Muhurta tab, and the AI analysis/JSON export.
 
 #### Scenario: JSON exposes the 24 horas
 

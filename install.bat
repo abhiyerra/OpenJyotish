@@ -102,7 +102,6 @@ echo ========================================
 echo.
 echo Commands:
 echo   run.bat        Launch GUI
-echo   openjyotish tui      Terminal mode
 echo   openjyotish --help   All commands
 echo.
 pause

@@ -125,7 +125,7 @@ level options, so repeated computation yields identical moments and periods.
 ### Requirement: Surfaces
 
 The levels, sunrise variant and seed options SHALL be reachable from the CLI
-`tajaka` command, the AI JSON export, the GUI Tajaka tab and the TUI, and the
+`tajaka` command, the AI JSON export and the GUI Tajaka tab, and the
 CLI SHALL expose the level and index as options.
 
 #### Scenario: CLI level selection

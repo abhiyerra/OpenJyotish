@@ -24,12 +24,12 @@ class TestLaunchers:
     def test_install_bat_notices(self):
         text = _read("install.bat")
         assert "run.bat" in text
-        assert "openjyotish tui" in text
+        assert "openjyotish tui" not in text
 
     def test_install_sh_notices(self):
         text = _read("install.sh")
         assert "./run.sh" in text
-        assert "openjyotish tui" in text
+        assert "openjyotish tui" not in text
 
     def test_frozen_bundle_includes_glyph_fonts(self):
         fonts = os.path.join(REPO, "src", "jhora", "ui", "assets", "fonts")
@@ -39,10 +39,9 @@ class TestLaunchers:
         spec = _read("packaging/OpenJyotish.spec")
         assert "ui\", \"assets" in spec or 'ui/assets' in spec
 
-    def test_windows_cli_shortcut_persists(self):
+    def test_windows_has_no_tui_shortcut(self):
         iss = _read("packaging/windows/OpenJyotish.iss")
-        assert "{cmd}" in iss and "/K" in iss
-        assert "openjyotish-cli.exe tui" in iss
+        assert " tui" not in iss and "TUI" not in iss
 
     def test_windows_upgrade_wipes_app_dir(self):
         # Same-folder upgrades must not mix stale files/DLLs

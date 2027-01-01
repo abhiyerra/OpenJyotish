@@ -2,6 +2,13 @@
 
 All notable changes, newest first. Release tags: `vX.Y.Z`.
 
+## Unreleased
+
+### Removed
+- The terminal UI (`openjyotish tui`, `src/jhora/tui/`) and its
+  `prompt_toolkit` dependency; the Windows installer no longer adds an
+  "OpenJyotish TUI" Start Menu entry. The CLI and GUI are unchanged.
+
 ## v1.12.0 — 2026-11-04
 
 ### Added

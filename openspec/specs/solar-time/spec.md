@@ -49,7 +49,7 @@ day/night span, not one clock hour.
 
 ### Requirement: East-positive saved timezones
 
-GUI save, GUI JHD export, and TUI save SHALL store `tz_offset` as signed
+GUI save and GUI JHD export SHALL store `tz_offset` as signed
 hours east of UTC (matching both load paths and the JHD format), instead of
 the internal west-positive value or unparsed strings.
 

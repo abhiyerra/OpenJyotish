@@ -38,12 +38,12 @@ markedly different lagnas instead of near-identical midnight-based ones.
 
 ### Requirement: Saved chart time uses true birth time
 
-Charts saved to the database from the TUI SHALL store the true local birth
-time in hours, not midnight.
+Charts saved to the database SHALL store the true local birth time in
+hours, not midnight.
 
-#### Scenario: TUI save preserves birth time
+#### Scenario: Save preserves birth time
 
-- **WHEN** a 10:30 chart is saved from the TUI
+- **WHEN** a 10:30 chart is saved to the database
 - **THEN** the stored `time_hours` reads 10.5, not 0.0
 
 ### Requirement: Janma Ghatis uses true birth time

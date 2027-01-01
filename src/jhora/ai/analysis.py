@@ -22,7 +22,7 @@ def dasa_snapshot(cd: ChartData) -> str:
     """Current dasa period and upcoming transitions.
 
     Uses the standard Vimsottari defaults (Moon seed, Moon sesham, solar year),
-    which match the default state of the GUI/CLI/TUI controls.
+    which match the default state of the GUI/CLI controls.
     """
     try:
         from datetime import datetime
@@ -128,7 +128,7 @@ def _dasa_engine(system: str):
     trikona/varnada/sthira/navamsa/yogardha/niryana-shoola/
     lagna-kendradi). Uses standard defaults;
     the nakshatra dasas (vimsottari/ashtottari/yogini) use the documented
-    defaults (Moon seed, Moon sesham, solar year) matching the GUI/CLI/TUI."""
+    defaults (Moon seed, Moon sesham, solar year) matching the GUI/CLI."""
     from jhora.dasas.base import DasaOptions
     opts = DasaOptions()
     if system == "ashtottari":
@@ -422,7 +422,7 @@ def choghadiya_snapshot(cd: ChartData) -> str:
     """Choghadiya (day/night auspicious slots) for the birth place/date.
 
     Uses the Chaldean planetary-hour cycle (Sun→Venus→Mercury→Moon→Saturn→
-    Jupiter→Mars), matching the CLI/GUI/TUI surfaces. Ratings follow the
+    Jupiter→Mars), matching the CLI/GUI surfaces. Ratings follow the
     common convention: Amrit/Shubh/Labh = Good, Char = Neutral, Rog/Kaal/
     Udveg = Bad.
     """
@@ -462,7 +462,7 @@ def hora_snapshot(cd: ChartData) -> str:
 
     24 horas — 12 day (sunrise→sunset) + 12 night (sunset→next sunrise) — in
     Chaldean order (Sun, Venus, Mercury, Moon, Saturn, Jupiter, Mars) from the
-    weekday lord, matching the CLI/GUI/TUI surfaces.
+    weekday lord, matching the CLI/GUI surfaces.
     """
     try:
         from datetime import datetime

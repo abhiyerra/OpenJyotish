@@ -199,18 +199,6 @@ class TestIsDayBirth(unittest.TestCase):
         self.assertIn("Mrityu", text)
         self.assertIn("Labha", text)
 
-    def test_tui_sahamas_action_runs(self):
-        from jhora.charts.chart import ChartBuilder
-        from jhora.tui.main import JhoraTui
-        tui = JhoraTui()
-        tui.chart = ChartBuilder().build(
-            year=1990, month=1, day=15, hour=17.5,
-            lat=12.9716, lon=77.5946, tz="+0530")
-        tui._action_sahamas()
-        blob = "\n".join(tui._content_lines)
-        self.assertIn("Punya", blob)
-        self.assertIn("Vivaha", blob)
-
     def test_html_export_has_sahamas(self):
         from jhora.charts.chart import ChartBuilder
         from jhora.export.report import _sahamas_table

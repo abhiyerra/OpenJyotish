@@ -5,7 +5,7 @@
 Daily and nightly Choghadiya (Chogadia / Chaughadia) computation for Vedic electional
 astrology: an auspicious-time table that divides daytime (sunrise → sunset) into 8 slots and
 nighttime (sunset → next sunrise) into 8 slots, each rated auspicious, inauspicious, or neutral
-according to the weekday sequence. Surface the table in the calculation layer, CLI, TUI, GUI,
+according to the weekday sequence. Surface the table in the calculation layer, CLI, GUI,
 and AI pipeline, matching what the reference `the source material` Gouri Panchanga view provides.
 
 ## Requirements
@@ -123,22 +123,12 @@ published tables.
 - **WHEN** a user opens the Muhurta tab and selects Choghadiya
 - **THEN** the day and night slot tables appear with ratings and times for the chart's date and location
 
-### Requirement: TUI entry
-
-The TUI SHALL expose a Choghadiya menu entry (e.g. under the Match/Muhurta section) that prints
-the same table as the CLI, with an unambiguous header showing the date, location, and whether it
-is day or night.
-
-#### Scenario: Run from TUI
-- **WHEN** a user selects the Choghadiya entry in the TUI menu
-- **THEN** the full table prints for the requested date and location
-
 ### Requirement: AI pipeline visibility
 
 The AI analysis pipeline MUST be aware of Choghadiya: for a given chart location and date, the
 AI context SHALL include the current/next Choghadiya slot rating and timing (documented if a
 default date is used), so the assistant can answer auspicious-time questions consistently with
-the GUI/CLI/TUI.
+the GUI/CLI.
 
 #### Scenario: Assistant answers with Choghadiya
 - **WHEN** a user asks the AI about the auspiciousness of a time for a known chart

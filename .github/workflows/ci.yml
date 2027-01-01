@@ -34,7 +34,7 @@ jobs:
             libdbus-1-3 libfontconfig1
 
       - name: Install app
-        run: pip install -e . "prompt_toolkit>=3.0" numpy pytest
+        run: pip install -e . numpy pytest
 
       - name: Download ephemeris (not in git)
         shell: bash

@@ -170,7 +170,7 @@ harness before promoting any new model.
   GUI re-renders from the repaired result. Shipping a report about unseen
   text is a real bug class — caught live.
 - `notify` channel carries the extra-delay warning; repair is silent
-  without it (TUI). Offline/timeout notices are never shipped as revisions.
+  without it. Offline/timeout notices are never shipped as revisions.
 
 ## 11. LM Studio API traps
 

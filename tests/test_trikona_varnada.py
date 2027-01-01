@@ -164,10 +164,6 @@ class TestVarnadaSurfaces:
         from jhora.cli.main import _chart_to_dict
         assert self._engine_first(_chart_to_dict(_chart_1990())) == "Capricorn"
 
-    def test_tui_dict(self):
-        from jhora.tui.main import _chart_to_dict
-        assert self._engine_first(_chart_to_dict(_chart_1990())) == "Capricorn"
-
     def test_gui_dict(self):
         from jhora.ui.main_window import MainWindow
         assert self._engine_first(

@@ -16,7 +16,6 @@
 - [ ] New tests added for new functionality
 - [ ] CLI command added (if new calculation module)
 - [ ] GUI integration done (new tab, table, or section)
-- [ ] TUI integration done (new menu item + action)
 - [ ] AI prompt updated in `src/jhora/ai/analysis.py` (if new computed data)
 - [ ] No breaking changes to existing APIs
 - [ ] No copyrighted content (books, PDFs, ephemeris data)

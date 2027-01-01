@@ -60,7 +60,7 @@ Write tests for new features. Run the full suite before submitting.
 - Use `from jhora.types.graha import Graha` style (explicit imports).
 - Functions that compute: pure, testable, no side effects.
 - Functions that render: accept `ChartData`, return strings/tables.
-- Keep the CLI, GUI, and TUI in sync — every feature needs all three.
+- Keep the CLI and GUI in sync — every feature needs both.
 
 ## Pull Request Process
 
@@ -95,7 +95,6 @@ src/jhora/
 ├── io/             Atlas (SQLite/FTS5), JHD parser
 ├── core/           Unified database — get_db() singleton
 ├── cli/            Typer CLI — one command per calc module
-├── tui/            prompt_toolkit menu system
 └── ui/             PyQt6 GUI — MainWindow with nested QTabWidget
 ```
 
@@ -103,16 +102,15 @@ src/jhora/
 - **ChartData is immutable** — never modify it after creation
 - **All calculations are pure** — same input → same output, no state
 - **Database via get_db()** — do not open SQLite directly
-- **CLI, GUI, TUI parity** — features added to calc/ must be wired into all three
+- **CLI and GUI parity** — features added to calc/ must be wired into both
 
 ## Adding a New Feature
 
 1. **Calculator** in `src/jhora/calc/your_feature.py` — pure function, takes `ChartData`
 2. **CLI command** in `src/jhora/cli/main.py` — one `@app.command()` function
 3. **GUI integration** in `src/jhora/ui/main_window.py` — new tab or table
-4. **TUI integration** in `src/jhora/tui/main.py` — new menu item + action method
-5. **Tests** in `tests/test_your_feature.py` — at least 5 test cases
-6. **AI prompt** in `src/jhora/ai/analysis.py` — add to `build_analysis_text()`
+4. **Tests** in `tests/test_your_feature.py` — at least 5 test cases
+5. **AI prompt** in `src/jhora/ai/analysis.py` — add to `build_analysis_text()`
 
 ## License
 

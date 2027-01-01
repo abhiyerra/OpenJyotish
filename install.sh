@@ -84,7 +84,7 @@ echo "Installing dependencies..."
 pip_install --upgrade pip 2>/dev/null || true
 
 # Install each dep individually for better error reporting
-for dep in PyQt6 pyswisseph typer rich requests "prompt_toolkit>=3.0" numpy; do
+for dep in PyQt6 pyswisseph typer rich requests numpy; do
     pip_install "$dep" || die "Failed to install $dep"
 done
 ok "Dependencies installed"
@@ -121,7 +121,6 @@ echo "Done."
 echo
 echo "Quick start:"
 echo "  ./run.sh          Launch GUI"
-echo "  openjyotish tui         Terminal mode"
 echo "  openjyotish --help      All commands"
 echo
 echo "Cleaning cache..."

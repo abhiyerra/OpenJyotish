@@ -2933,30 +2933,6 @@ def muhurta(
         _print_adjuncts(dt, janma)
 
 
-@app.command()
-def tui(
-    birthdata: str = typer.Argument(None, help="Birth data (optional; interactive input if omitted)"),
-    ayanamsa: str = typer.Option(DEFAULT_AYANAMSA, "--ayanamsa", "-a"),
-):
-    """Launch interactive terminal UI (prompt_toolkit menus + Rich rendering)."""
-    from jhora.tui.main import JhoraTui
-    app = JhoraTui()
-    if birthdata:
-        bd = parse_birthdata(birthdata)
-        builder = ChartBuilder()
-        builder.swe.set_sidereal_mode(ayanamsa)
-        app.chart = builder.build(
-            year=bd["year"], month=bd["month"], day=bd["day"],
-            hour=bd["hour"], lat=bd["lat"], lon=bd["lon"],
-            tz=bd["tz"], ayanamsa=ayanamsa,
-        )
-        app.birthdata_str = birthdata
-        lagna = Rasi.from_longitude(app.chart.ascendant)
-        console.print(f"[green]Chart loaded: Lagna {lagna.full_name} "
-                      f"({app.chart.ascendant:.2f}°)[/green]")
-    app.run()
-
-
 def _verify_and_print(answer: str, cd, passages=None, disable=False):
     """Mechanical fact-check of an answer against computed chart data.
 

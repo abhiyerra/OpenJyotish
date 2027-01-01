@@ -19,7 +19,7 @@ jobs:
           python-version: '3.11'
 
       - name: Install dependencies
-        run: pip install PyQt6 pyswisseph typer rich requests "prompt_toolkit>=3.0" numpy
+        run: pip install PyQt6 pyswisseph typer rich requests numpy
 
       - name: Build release package
         run: |

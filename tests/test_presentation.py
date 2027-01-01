@@ -1,6 +1,6 @@
 """Unit tests for shared presentation helpers.
 
-GUI, TUI (and CLI where applicable) must render through these instead of
+GUI (and CLI where applicable) must render through these instead of
 re-implementing period picking, Sade Sati math, and house-index math
 inline — the inline copies drifted and produced the dashboard bugs
 (PR #48: skipped Venus MD, natal-based Sade Sati/retro labels).
