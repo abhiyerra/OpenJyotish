@@ -4,6 +4,13 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
 
 ## Unreleased
 
+### Added
+- `codex-cli` AI provider: runs the local OpenAI Codex CLI
+  (`codex exec`) with your existing Codex login, in a read-only sandbox
+  in an empty temp folder. Works in AI Chat, AI Teacher, the report
+  narratives and `--provider codex-cli` on the CLI. CLI providers now
+  share a small registry (`jhora.ai.cli_providers`).
+
 ### Changed
 - The project uses [uv](https://docs.astral.sh/uv/): `uv sync` sets up
   `.venv` from the committed `uv.lock`, `uv run openjyotish gui` (or

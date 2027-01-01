@@ -4267,16 +4267,18 @@ class MainWindow(QMainWindow):
             self._refresh_teach_threads()
 
     def _apply_ai_provider_fields(self, provider: str):
-        """Grey out server-only settings for the Claude CLI provider."""
-        from jhora.ai import claude_cli
-        is_cli = provider == claude_cli.PROVIDER
+        """Grey out server-only settings for the CLI providers."""
+        from jhora.ai import cli_providers
+        is_cli = cli_providers.is_cli(provider)
         for name in ("ai_base_url", "ai_preferred", "ai_ctx"):
             widget = getattr(self, name, None)
             if widget is not None:
                 widget.setEnabled(not is_cli)
         if hasattr(self, "ai_base_url"):
+            binary = cli_providers.BINARY_NAMES.get(provider, "")
             self.ai_base_url.setPlaceholderText(
-                "not used — runs the local `claude` CLI" if is_cli else "")
+                f"not used — runs the local `{binary}` CLI" if is_cli
+                else "")
 
     def _on_ai_health_check(self):
         self.ai_check_btn.setEnabled(False)
@@ -4294,8 +4296,8 @@ class MainWindow(QMainWindow):
             except Exception:
                 detail = []
             previous = self.ai_model.currentText().strip()
-            from jhora.ai import claude_cli
-            is_cli = self.ai_provider.currentText() == claude_cli.PROVIDER
+            from jhora.ai import cli_providers
+            is_cli = cli_providers.is_cli(self.ai_provider.currentText())
             self.ai_model.blockSignals(True)
             self.ai_model.clear()
             if not is_cli:
@@ -4901,14 +4903,16 @@ class MainWindow(QMainWindow):
         """Rebuild the Model combo: safe 'loaded' fallback first, then the
         supported slate. Partial keys resolve server-side (see engine)."""
         from jhora.ai.engine import SUPPORTED_MODELS
-        from jhora.ai import claude_cli
+        from jhora.ai import cli_providers
         self.ai_model.blockSignals(True)
         self.ai_model.clear()
-        if (hasattr(self, "ai_provider")
-                and self.ai_provider.currentText() == claude_cli.PROVIDER):
-            # Claude CLI: "default" follows the user's Claude Code setting;
-            # the family aliases resolve to the current model in the CLI.
-            self.ai_model.addItems(list(claude_cli.MODELS))
+        cli = (cli_providers.get(self.ai_provider.currentText())
+               if hasattr(self, "ai_provider") else None)
+        if cli is not None:
+            # CLI providers: "default" follows the tool's own setting
+            # (Claude's family aliases resolve in the CLI; the combo is
+            # editable for any other model name).
+            self.ai_model.addItems(list(cli.MODELS))
             if select:
                 self.ai_model.setCurrentText(select)
             self.ai_model.blockSignals(False)
@@ -4968,7 +4972,8 @@ class MainWindow(QMainWindow):
             base_url = {"ollama": "http://localhost:11434/v1",
                         "lmstudio": "http://localhost:1234/v1",
                         "unsloth": "http://localhost:8000/v1",
-                        "claude-cli": ""}.get(provider,
+                        "claude-cli": "",
+                        "codex-cli": ""}.get(provider,
                                               "http://localhost:11434/v1")
         chart = self.chart_data if hasattr(self, "chart_data") else None
 

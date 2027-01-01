@@ -84,10 +84,11 @@ openjyotish tithi-pravesha "birthdata"
 # Matchmaking
 openjyotish kuta "girl_birthdata" "boy_birthdata"
 
-# AI interpretation (needs Ollama, or Claude Code via --provider claude-cli)
+# AI interpretation (needs Ollama, or the Claude Code / Codex CLI)
 # Full guide: https://github.com/velteyn/OpenJyotish/wiki/AI-Complete-Guide
 openjyotish ai "birthdata"
 openjyotish ai "birthdata" --provider claude-cli
+openjyotish ai "birthdata" --provider codex-cli
 openjyotish teach "How do I read my 7th house?" --chart "birthdata"
 
 # Any coding agent (Claude Code, opencode, …): export once, ask anything
@@ -168,6 +169,26 @@ Notes:
   Ollama/LM Studio, or the Teacher falls back to keyword search.
 - Set `JHORA_CLAUDE_BIN` if `claude` is not on your `PATH`.
 
+### OpenAI Codex (optional, cloud)
+
+With the [Codex CLI](https://developers.openai.com/codex/cli) installed and
+signed in (`codex login`), choose **`codex-cli`** as the Provider in
+**Settings → AI** (or pass `--provider codex-cli` to `ai` / `teach`). The
+app runs `codex exec` as a subprocess, using your existing Codex login, so
+there is no server or API key to set up. `default` uses the model from your
+Codex config; type any other model name Codex accepts into the Model box.
+
+Notes:
+- Chart data is sent to OpenAI, so this is not a local/offline option.
+- Codex is an agent: the app runs it in an empty temporary folder with a
+  read-only sandbox and no saved sessions, and asks it to answer without
+  running commands.
+- `codex exec` returns the whole reply at once, so the answer appears when
+  it is finished instead of streaming word by word.
+- No embeddings endpoint, as with Claude: use a local server for the Vector
+  DB, or the Teacher falls back to keyword search.
+- Set `JHORA_CODEX_BIN` if `codex` is not on your `PATH`.
+
 ### Astrologer adapter (optional)
 
 A domain LoRA — `openjyotish-astrologer-lora-vN` — is published with each
@@ -237,7 +258,7 @@ data = json.loads(subprocess.run(
 | `interpret` | Rule-based chart reading |
 | `traditional-report` | Formatted traditional-style chart report |
 | `knowledge` | Search Vedic textbooks provided by you in txt format |
-| `ai` | LLM chart reading (Ollama/LM Studio/Unsloth/Claude Code) |
+| `ai` | LLM chart reading (Ollama/LM Studio/Unsloth/Claude Code/Codex) |
 | `teach` | AI Teacher — learn Vedic astrology |
 | `export` | HTML report — positions, strengths (incl. per-varga), ashtakavarga, yogas, sahamas, special lagnas, arudhas, karakas, KP, chalit, dasa, transits, Sade Sati timeline |
 | `ephemeris` | Daily planet table |
@@ -272,7 +293,7 @@ Progressions · Dasa timeline · Mundane (ingresses/eclipses/conjunctions) ·
 Matchmaking (10 Porutham + Ashta Koota 36pt) · Muhurta · Monthly calendar · Choghadiya · Hora · Prasna
 
 ### AI & Data
-Local LLM (Ollama/LM Studio/Unsloth) or Claude Code CLI · RAG pipeline with textbook citations ·
+Local LLM (Ollama/LM Studio/Unsloth) or Claude Code / Codex CLI · RAG pipeline with textbook citations ·
 AI Teacher mode · 8 AI topic templates · Context budgeting for small models ·
 LM Studio setup guard (preferred model auto-load with VRAM-safe context) ·
 Mechanical answer verification (every reading checked against computed data) ·

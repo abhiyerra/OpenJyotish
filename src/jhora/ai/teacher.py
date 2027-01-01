@@ -183,10 +183,11 @@ class AiTeacher:
 
     def _stream(self, messages: List[dict],
                 on_token: Optional[Callable[[str], None]] = None) -> str:
-        from jhora.ai import claude_cli
-        if self.provider == claude_cli.PROVIDER:
-            return claude_cli.stream_chat(messages, model=self.model,
-                                          on_token=on_token)
+        from jhora.ai import cli_providers
+        cli = cli_providers.get(self.provider)
+        if cli is not None:
+            return cli.stream_chat(messages, model=self.model,
+                                   on_token=on_token)
         url = f"{self.base_url}/chat/completions"
         payload = {
             "model": self.model,

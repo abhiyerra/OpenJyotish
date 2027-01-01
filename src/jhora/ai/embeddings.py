@@ -111,9 +111,10 @@ def _detect_provider(provider: str, base_url: str) -> tuple:
     """Auto-detect which LLM server is running."""
     import requests
 
-    # The Claude CLI has no embeddings endpoint: look for a local embedding
-    # server instead, else fall back to FTS5 keyword search.
-    if provider == "claude-cli":
+    # The CLI providers have no embeddings endpoint: look for a local
+    # embedding server instead, else fall back to FTS5 keyword search.
+    from jhora.ai import cli_providers
+    if cli_providers.is_cli(provider):
         provider, base_url = "auto", ""
 
     if provider == "auto":

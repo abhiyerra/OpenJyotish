@@ -2,9 +2,9 @@
 
 All three services expose an OpenAI-compatible /v1/chat/completions endpoint.
 Only the base URL and default model differ between providers. The
-``claude-cli`` provider instead runs the local Claude Code CLI as a
-subprocess (see ``jhora.ai.claude_cli``); it bypasses the server model
-resolution below entirely.
+``claude-cli`` and ``codex-cli`` providers instead run the local Claude Code
+or OpenAI Codex CLI as a subprocess (see ``jhora.ai.cli_providers``); they
+bypass the server model resolution below entirely.
 
 The engine is model-resilient: it works regardless of which model the server
 has loaded. If the configured model is a placeholder or an embedding model, it
@@ -25,7 +25,7 @@ from typing import Callable, Generator, List, Optional, Tuple
 import requests
 
 from jhora.charts.chart import ChartData
-from jhora.ai import claude_cli
+from jhora.ai import claude_cli, cli_providers, codex_cli
 from jhora.ai.prompts import (
     SYSTEM_PROMPT,
     CONVERSATION_SUMMARY_PROMPT,
@@ -57,6 +57,11 @@ PROVIDERS = {
     },
     # Local Claude Code CLI (`claude -p`) — no server, no URL.
     claude_cli.PROVIDER: {
+        "base_url": "",
+        "default_model": "default",
+    },
+    # Local OpenAI Codex CLI (`codex exec`) — no server, no URL.
+    codex_cli.PROVIDER: {
         "base_url": "",
         "default_model": "default",
     },
@@ -110,8 +115,8 @@ def normalize_base_url(base_url: str, provider: str = "") -> str:
     provider is known and the URL is a bare host:port (the classic
     'connection refused / 404' misconfiguration)."""
     b = (base_url or "").strip().rstrip("/")
-    if provider in PROVIDERS and provider not in ("custom",
-                                                  claude_cli.PROVIDER):
+    if provider in PROVIDERS and provider != "custom" \
+            and not cli_providers.is_cli(provider):
         from urllib.parse import urlsplit
         try:
             if b and not urlsplit(b).path:
@@ -558,8 +563,15 @@ class AiEngine:
         self._ensured_keys: set = set()  # preferred keys already ensured
 
     @property
+    def _cli(self):
+        """The command-line backend module (claude_cli / codex_cli) when
+        the provider runs a local CLI, else None."""
+        return cli_providers.get(self.config.provider)
+
+    @property
     def _is_claude_cli(self) -> bool:
-        return self.config.provider == claude_cli.PROVIDER
+        """Any CLI provider (kept name: callers predate codex-cli)."""
+        return self._cli is not None
 
     def _call(self, messages: List[dict], stream: bool = False) -> dict:
         url = f"{self.config.base_url.rstrip('/')}/chat/completions"
@@ -1029,16 +1041,18 @@ class AiEngine:
         """
         prov = self.config.provider
         if self._is_claude_cli:
-            if not claude_cli.find_binary():
+            cli = self._cli
+            if not cli.find_binary():
                 return {"status": "offline", "model": "",
-                        "message": claude_cli.not_installed_message().strip(
+                        "message": cli.not_installed_message().strip(
                             "\n- "),
                         "available": [], "loaded": []}
             model = (self.config.model or "").strip() or "default"
             self.config.model = model
+            name = cli_providers.BINARY_NAMES.get(prov, prov)
             return {"status": "ok", "model": model,
-                    "message": f"Using Claude CLI ({model})",
-                    "available": list(claude_cli.MODELS), "loaded": []}
+                    "message": f"Using the {name} CLI ({model})",
+                    "available": list(cli.MODELS), "loaded": []}
         base = (self.config.base_url
                 or PROVIDERS.get(prov, {}).get("base_url", "")).rstrip("/")
         try:
@@ -1136,7 +1150,7 @@ class AiEngine:
         """
         prov = self.config.provider
         if self._is_claude_cli:
-            return claude_cli.CONTEXT_TOKENS
+            return self._cli.CONTEXT_TOKENS
         model_id = (model_id or self.config.model) or ""
         base = (self.config.base_url
                 or PROVIDERS.get(prov, {}).get("base_url", "")).rstrip("/")
@@ -1191,10 +1205,11 @@ class AiEngine:
         self._retried_model = False
         if self._is_claude_cli:
             self._sync_context_length()
-            return claude_cli.stream_chat(
+            cli = self._cli
+            return cli.stream_chat(
                 messages, model=self.config.model, on_token=on_token,
                 timeout=max(int(self.config.timeout or 0),
-                            claude_cli.DEFAULT_TIMEOUT))
+                            cli.DEFAULT_TIMEOUT))
         block = self._ensure_chat_model(on_token)
         if block is not None:
             return block
@@ -1252,8 +1267,8 @@ class AiEngine:
         """
         if self._is_claude_cli:
             return [{"id": m, "display": m, "loaded": False,
-                     "ctx": claude_cli.CONTEXT_TOKENS}
-                    for m in claude_cli.MODELS]
+                     "ctx": self._cli.CONTEXT_TOKENS}
+                    for m in self._cli.MODELS]
         prov = self.config.provider
         base = (self.config.base_url
                 or PROVIDERS.get(prov, {}).get("base_url", "")).rstrip("/")
@@ -1281,7 +1296,7 @@ class AiEngine:
     def health_check(self) -> dict:
         """Check if the configured provider is reachable (and resolve a model)."""
         if self._is_claude_cli:
-            info = claude_cli.health_check()
+            info = self._cli.health_check()
             if info["ok"]:
                 self.config.model = (self.config.model or "").strip() \
                     or "default"
