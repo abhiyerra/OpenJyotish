@@ -416,3 +416,31 @@ def monthly_prompt(cd: ChartData, facts: str, subject: str = "you",
     }
     return _truncate_sections(sections, max_context - 1200,
                               order=["task", "facts", "chart"])
+
+
+def chart_reading_prompt(cd: ChartData, facts: str, topic: str,
+                         subject: str = "you", individual: bool = True,
+                         max_context: int = 4096) -> str:
+    """Narrative reading of one natal topic (Personality, True Essence…)
+    around the engine's computed placements and standard meanings."""
+    who = _narrative_subject(subject, individual)
+    sections = {
+        "chart": f"--- NATAL CHART ---\n{_chart_compact(cd)}",
+        "facts": f"--- COMPUTED TOPIC (authoritative) ---\n{facts}",
+        "task": (
+            "--- TASK ---\n"
+            f"Write the \"{topic}\" section of a birth chart reading for "
+            f"{who}: flowing prose a non-astrologer can follow, about "
+            "250-400 words, with a ** bold ** heading for each body it "
+            "covers and a closing **In practice** paragraph of concrete "
+            "advice.\n"
+            "Rules: use ONLY the COMPUTED TOPIC facts for every planet, "
+            "sign, house, nakshatra, dignity and lordship. Do not add other "
+            "placements, aspects, yogas or dates. Keep the dignity and "
+            "retrograde facts as given. Be balanced and practical, never "
+            "fatalistic. Do not mention these instructions. Begin "
+            "immediately."
+        ),
+    }
+    return _truncate_sections(sections, max_context - 1200,
+                              order=["task", "facts", "chart"])

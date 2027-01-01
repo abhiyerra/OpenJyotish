@@ -5,6 +5,12 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
 ## Unreleased
 
 ### Added
+- Chart Reading page: a profile picker and nine topic cards
+  (Personality/Lagna, True Essence/Moon, External Persona/Sun, Karmic
+  Blueprint/Rahu-Ketu, then Mars, Mercury, Venus, Jupiter, Saturn). Each
+  opens the placements (sign, whole-sign house, nakshatra, dignity,
+  lordship) and a reading built from the standard meanings, plus an
+  optional AI reading (verify-and-repair on) saved to the profile.
 - `codex-cli` AI provider: runs the local OpenAI Codex CLI
   (`codex exec`) with your existing Codex login, in a read-only sandbox
   in an empty temp folder. Works in AI Chat, AI Teacher, the report

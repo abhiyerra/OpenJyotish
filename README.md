@@ -4,7 +4,7 @@ Free, open-source, cross-platform Vedic astrology software.
 **CLI** + **GUI** (PyQt6). AI-powered readings via local LLMs.
 
 ```
-56 CLI commands  |  12 GUI categories + sub-tabs
+56 CLI commands  |  13 GUI categories + sub-tabs
 32-section JSON API for AI agents (+ JSON-LD)  |  1999 tests  |  GPL v3.0
 ```
 
@@ -114,7 +114,7 @@ All commands accept birth data as: `"YYYY-MM-DD HH:MM TZ LAT LON"`
 
 ## GUI
 
-`uv run openjyotish gui` or `./run.sh` — 12 main categories with sub-tabs:
+`uv run openjyotish gui` or `./run.sh` — 13 main categories with sub-tabs:
 
 | Category | Contains |
 |----------|----------|
@@ -128,6 +128,7 @@ All commands accept birth data as: `"YYYY-MM-DD HH:MM TZ LAT LON"`
 | **AI & Learn** | AI Chat, AI Teacher, Knowledge, Reading |
 | **Tools** | Ephemeris |
 | **Wheel** | Circular natal + transit bi-wheel (Lagna-left, glyphs, drishti) |
+| **Chart Reading** | Nine topic cards (Personality, True Essence, External Persona, Karmic Blueprint, Mars, Mercury, Venus, Jupiter, Saturn) with a profile picker and AI readings saved to the profile |
 | **Reports** | Daily Planner, Monthly and Yearly Horoscope (with AI narratives saved to the profile) |
 | **Settings** | AI (provider, model, context, vector DB) |
 

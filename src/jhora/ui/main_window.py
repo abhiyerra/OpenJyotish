@@ -46,6 +46,7 @@ from jhora.ui.dasa_timeline_widget import DasaTimelineWidget
 from jhora.ui.daily_planner_widget import DailyPlannerWidget
 from jhora.ui.yearly_horoscope_widget import YearlyHoroscopeWidget
 from jhora.ui.monthly_horoscope_widget import MonthlyHoroscopeWidget
+from jhora.ui.chart_reading_widget import ChartReadingWidget
 from jhora.ui.wheel_widget import WheelWidget
 from jhora.ui import theme
 
@@ -621,7 +622,15 @@ class MainWindow(QMainWindow):
         # 9. Wheel
         self.page_stack.addWidget(self._build_wheel_page())
 
-        # 10. Reports
+        # 10. Chart Reading
+        self.chart_reading = ChartReadingWidget(
+            ai_engine_factory=self._get_ai_engine)
+        self.chart_reading.profile_requested.connect(self._load_profile)
+        self.chart_reading.add_profile_requested.connect(
+            self._start_new_profile)
+        self.page_stack.addWidget(self.chart_reading)
+
+        # 11. Reports
         reports_sub = QTabWidget()
         self.daily_planner = DailyPlannerWidget(
             atlas_factory=self._init_atlas)
@@ -635,7 +644,7 @@ class MainWindow(QMainWindow):
         reports_sub.addTab(self.yearly_horoscope, "Yearly Horoscope")
         self.page_stack.addWidget(reports_sub)
 
-        # 11. Settings
+        # 12. Settings
         self.settings_tabs = QTabWidget()
         self.settings_tabs.addTab(ai_settings, "AI")
         self.page_stack.addWidget(self.settings_tabs)
@@ -683,6 +692,7 @@ class MainWindow(QMainWindow):
             ("✦", "AI & Learn"),
             ("⚒", "Tools"),
             ("☉", "Wheel"),
+            ("❂", "Chart Reading"),
             ("☰", "Reports"),
             ("⚙", "Settings"),
         ]:
@@ -799,6 +809,8 @@ class MainWindow(QMainWindow):
         lay.addWidget(header)
         self.profile_list = QListWidget()
         self.profile_list.setObjectName("profiles")
+        # Shrinks (and scrolls) before the nav list has to on short windows.
+        self.profile_list.setMinimumHeight(40)
         self.profile_list.setToolTip(
             "Saved people — click to load their birth data and calculate")
         self.profile_list.itemClicked.connect(self._on_profile_selected)
@@ -856,6 +868,8 @@ class MainWindow(QMainWindow):
         self.profile_empty.setVisible(not people)
         self.profile_list.setVisible(bool(people))
         self._update_profile_buttons()
+        if hasattr(self, "chart_reading"):
+            self.chart_reading.set_profiles(people, self._current_profile_id)
 
     def _update_profile_buttons(self, *_):
         """Delete appears only when the Name matches a saved profile."""
@@ -961,15 +975,31 @@ class MainWindow(QMainWindow):
         profile_id = item.data(Qt.ItemDataRole.UserRole)
         if profile_id is None:  # a type group header
             return
+        self._load_profile(int(profile_id))
+
+    def _load_profile(self, profile_id: int):
+        """Load a saved profile into the form and calculate, staying on
+        the current page (sidebar list and Chart Reading avatars)."""
         p = profile_store.get_profile(int(profile_id))
         if p is None:
             self._refresh_profiles()
             return
         self._current_profile_id = p.id
-        self.profile_list.setCurrentItem(item)
+        self._refresh_profiles()  # selects it in the sidebar list
         self._fill_form_from_profile(p)
         self._on_calculate(land_on_chart=False)  # stay on the current page
         self.statusBar().showMessage(f"Loaded profile: {p.name}")
+
+    def _start_new_profile(self):
+        """Chart Reading → Add Profile: a fresh Person on Birth Data."""
+        self._current_profile_id = None
+        self._set_form_profile_type(profile_store.PERSON)
+        self.name_input.clear()
+        self._refresh_profiles()
+        self.nav_list.setCurrentRow(0)
+        self.name_input.setFocus()
+        self.statusBar().showMessage(
+            "New profile: enter the birth data, then Save Profile.")
 
     def _on_profile_save(self):
         name = self.name_input.text().strip()
@@ -1008,6 +1038,7 @@ class MainWindow(QMainWindow):
         # to this profile (only if the chart is the one just saved).
         if self._profile_id_for_chart(self.chart_data) == profile_id:
             self.monthly_horoscope.attach_profile(profile_id)
+            self.chart_reading.attach_profile(profile_id)
             self.yearly_horoscope.attach_profile(profile_id)
         self.setWindowTitle(f"OpenJyotish — {p.name}")
         verb = "Updated" if existing is not None else "Saved"
@@ -1027,6 +1058,7 @@ class MainWindow(QMainWindow):
         if self._current_profile_id == existing.id:
             self._current_profile_id = None
             self.monthly_horoscope.attach_profile(None)
+            self.chart_reading.attach_profile(None)
             self.yearly_horoscope.attach_profile(None)
         self._refresh_profiles()
         self.statusBar().showMessage(f"Deleted profile: {existing.name}")
@@ -1401,7 +1433,8 @@ class MainWindow(QMainWindow):
                 individual=(self._form_profile_type().key
                             == profile_store.INDIVIDUAL),
                 profile_id=self._profile_id_for_chart(self.chart_data))
-            for report in (self.monthly_horoscope, self.yearly_horoscope):
+            for report in (self.monthly_horoscope, self.yearly_horoscope,
+                           self.chart_reading):
                 report.set_person(self.name_input.text(), self.chart_data,
                                   **report_args)
             self._sync_calendar_place()

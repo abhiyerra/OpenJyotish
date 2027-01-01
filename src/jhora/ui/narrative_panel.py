@@ -104,6 +104,9 @@ class NarrativeMixin:
     def _narrative_request(self):
         raise NotImplementedError
 
+    def _writing_text(self, period: int) -> str:
+        return f"Writing the {self._period_text(period)} horoscope…"
+
     def _narrative_hint(self) -> str:
         return ("Click ✦ AI Narrative to have the AI write this report as "
                 "a readable story. It uses only the computed report, with "
@@ -219,8 +222,7 @@ class NarrativeMixin:
             else "✦ AI Narrative")
 
     def _render_stream(self):
-        what = self._period_text(self._worker_key[1])
-        body = self._stream or f"*Writing the {what} horoscope…*"
+        body = self._stream or f"*{self._writing_text(self._worker_key[1])}*"
         self.narrative.setHtml(md_document(body))
         bar = self.narrative.verticalScrollBar()
         bar.setValue(bar.maximum())

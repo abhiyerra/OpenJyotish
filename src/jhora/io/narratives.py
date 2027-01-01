@@ -15,6 +15,9 @@ from jhora.core.database import get_db
 
 YEARLY = "yearly"
 MONTHLY = "monthly"
+#: Chart Reading topics; the period is the topic's 1-based position in
+#: ``chart_reading.TOPICS``.
+CHART_READING = "chart_reading"
 
 
 def month_period(year: int, month: int) -> int:

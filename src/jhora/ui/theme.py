@@ -41,8 +41,8 @@ QLabel#brandSub {{ color: {DIM}; font-size: 10px;
 QLabel#versionLbl {{ color: {DIM}; font-size: 10px; padding: 10px 16px; }}
 QListWidget#nav {{ background-color: {SIDEBAR_BG}; border: none;
                   outline: none; padding: 6px 8px; }}
-QListWidget#nav::item {{ color: {DIM}; padding: 11px 14px;
-                        border-radius: 8px; margin: 2px 0; }}
+QListWidget#nav::item {{ color: {DIM}; padding: 9px 14px;
+                        border-radius: 8px; margin: 1px 0; }}
 QListWidget#nav::item:hover {{ background-color: {BG_HOVER}; color: {TEXT}; }}
 QListWidget#nav::item:selected {{ background-color: {SIDEBAR_SEL};
                                  color: {GOLD};
