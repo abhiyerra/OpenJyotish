@@ -594,7 +594,8 @@ class MainWindow(QMainWindow):
 
         # 10. Reports
         reports_sub = QTabWidget()
-        self.daily_planner = DailyPlannerWidget()
+        self.daily_planner = DailyPlannerWidget(
+            atlas_factory=self._init_atlas)
         reports_sub.addTab(self.daily_planner, "Daily Planner")
         self.page_stack.addWidget(reports_sub)
 

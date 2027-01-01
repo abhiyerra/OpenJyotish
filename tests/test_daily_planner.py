@@ -181,3 +181,109 @@ def test_main_window_reports_page(qapp):
     finally:
         win.close()
         win.deleteLater()
+
+
+# ── current location ─────────────────────────────────────────────────────
+
+@pytest.mark.parametrize("city_east, system, expected", [
+    (-7.0, "America/Los_Angeles", "America/Los_Angeles"),  # summer offset
+    (-8.0, "America/Los_Angeles", "America/Los_Angeles"),  # winter offset
+    (-5.0, "America/Los_Angeles", "-0500"),                # elsewhere
+    (5.5, "Asia/Kolkata", "Asia/Kolkata"),
+    (1.0, "+0530", "+0100"),                               # no IANA name
+])
+def test_tz_for_city(city_east, system, expected):
+    from jhora.ui.daily_planner_widget import tz_for_city
+    assert tz_for_city(city_east, system) == expected
+
+
+def test_system_timezone_prefers_iana(monkeypatch):
+    from jhora.ui.daily_planner_widget import system_timezone
+    monkeypatch.setenv("TZ", "Asia/Kolkata")
+    assert system_timezone() == "Asia/Kolkata"
+
+
+def _planner(qapp, **kw):
+    from jhora.ui.daily_planner_widget import DailyPlannerWidget
+    return DailyPlannerWidget(today=lambda: date(2027, 1, 1), **kw)
+
+
+def test_current_location_drives_times(qapp, ref_chart):
+    from jhora.ui.daily_planner_widget import BIRTH, CURRENT
+    w = _planner(qapp)
+    w.set_person("Abhi", ref_chart, "Chennai")
+    assert w.mode == BIRTH
+    birth_sunrise = w.plan.sunrise  # Chennai, IST
+    assert 6.0 < birth_sunrise < 7.0
+
+    w.loc_lat.setText("")
+    w.location_mode.setCurrentIndex(1)
+    assert w.mode == CURRENT and w.current_box.isVisibleTo(w)
+    assert w.plan is None and "current location" in w.headline.text()
+
+    w.set_current_location(45.5234, -122.6762, "America/Los_Angeles",
+                           "Portland, Oregon")
+    assert 7.5 < w.plan.sunrise < 8.2  # Portland, PST
+    assert "Portland, Oregon" in w.footer.text()
+    assert "current location" in w.footer.text()
+
+    w.location_mode.setCurrentIndex(0)
+    assert w.plan.sunrise == pytest.approx(birth_sunrise)
+    assert "birth place" in w.footer.text()
+
+
+def test_current_location_uses_dst_for_the_day(qapp, ref_chart):
+    w = _planner(qapp)
+    w.set_person("Abhi", ref_chart)
+    w.set_current_location(45.5234, -122.6762, "America/Los_Angeles")
+    assert w._tz_for(date(2027, 1, 1)) == -8.0
+    assert w._tz_for(date(2027, 7, 1)) == -7.0
+
+
+def test_current_location_is_remembered(qapp, ref_chart):
+    from jhora.ui.daily_planner_widget import CURRENT
+    w = _planner(qapp)
+    w.set_current_location(40.7128, -74.006, "America/New_York", "New York")
+    again = _planner(qapp)
+    assert again.mode == CURRENT
+    assert again.loc_city.text() == "New York"
+    assert again.loc_lat.text() == "40.7128"
+    assert again.loc_tz.text() == "America/New_York"
+    again.set_person("Abhi", ref_chart)
+    assert again.location().label == "New York"
+
+
+def test_bad_current_location_is_rejected(qapp, ref_chart):
+    w = _planner(qapp)
+    w.set_person("Abhi", ref_chart)
+    w.set_current_location(95.0, 10.0, "+0100")
+    assert w.location() is None and w.plan is None
+
+
+def test_city_search_fills_current_location(qapp, ref_chart, monkeypatch):
+    from jhora.io.atlas import AtlasCity, StaticAtlasReader
+    monkeypatch.setenv("TZ", "Europe/London")
+    atlas = StaticAtlasReader([AtlasCity("Berlin", 52.52, 13.405, 2.0, "DE",
+                                         "Berlin", "Germany")])
+    w = _planner(qapp, atlas_factory=lambda: atlas)
+    w.set_person("Abhi", ref_chart)
+    w.location_mode.setCurrentIndex(1)
+    w.loc_city.setText("Berl")
+    w.loc_find.click()
+    assert w.loc_results.count() == 1 and not w.loc_results.isHidden()
+    w._on_location_city_picked(w.loc_results.item(0))
+    assert w.loc_results.isHidden()
+    assert w.loc_lat.text() == "52.5200"
+    assert w.loc_tz.text() == "+0200"  # not the computer's zone
+    assert w.location().label == "Berlin, Berlin, Germany"
+    assert w.plan is not None
+
+
+def test_city_search_no_match(qapp):
+    from jhora.io.atlas import StaticAtlasReader
+    w = _planner(qapp, atlas_factory=lambda: StaticAtlasReader([]))
+    w.location_mode.setCurrentIndex(1)
+    w.loc_city.setText("Nowhere")
+    w._on_location_find()
+    assert "No cities match" in w.loc_results.item(0).text()
+    w._on_location_city_picked(w.loc_results.item(0))  # ignored
