@@ -43,6 +43,7 @@ from jhora.ui.chart_widget import ChartStyle, ChartWidget
 from jhora.ui.dasa_timeline_widget import DasaTimelineWidget
 from jhora.ui.daily_planner_widget import DailyPlannerWidget
 from jhora.ui.yearly_horoscope_widget import YearlyHoroscopeWidget
+from jhora.ui.monthly_horoscope_widget import MonthlyHoroscopeWidget
 from jhora.ui.wheel_widget import WheelWidget
 from jhora.ui import theme
 
@@ -621,6 +622,10 @@ class MainWindow(QMainWindow):
         self.daily_planner = DailyPlannerWidget(
             atlas_factory=self._init_atlas)
         reports_sub.addTab(self.daily_planner, "Daily Planner")
+        self.monthly_horoscope = MonthlyHoroscopeWidget(
+            ai_engine_factory=self._get_ai_engine,
+            location_fn=self.daily_planner.location)
+        reports_sub.addTab(self.monthly_horoscope, "Monthly Horoscope")
         self.yearly_horoscope = YearlyHoroscopeWidget(
             ai_engine_factory=self._get_ai_engine)
         reports_sub.addTab(self.yearly_horoscope, "Yearly Horoscope")
@@ -922,6 +927,7 @@ class MainWindow(QMainWindow):
         # Narratives already written for the calculated chart now belong
         # to this profile (only if the chart is the one just saved).
         if self._profile_id_for_chart(self.chart_data) == profile_id:
+            self.monthly_horoscope.attach_profile(profile_id)
             self.yearly_horoscope.attach_profile(profile_id)
         self.setWindowTitle(f"OpenJyotish — {p.name}")
         verb = "Updated" if existing is not None else "Saved"
@@ -940,6 +946,7 @@ class MainWindow(QMainWindow):
         profile_store.delete_profile(int(existing.id))
         if self._current_profile_id == existing.id:
             self._current_profile_id = None
+            self.monthly_horoscope.attach_profile(None)
             self.yearly_horoscope.attach_profile(None)
         self._refresh_profiles()
         self.statusBar().showMessage(f"Deleted profile: {existing.name}")
@@ -1310,11 +1317,13 @@ class MainWindow(QMainWindow):
                 self.city_input.text(),
                 individual=(self._form_profile_type().key
                             == profile_store.INDIVIDUAL))
-            self.yearly_horoscope.set_person(
-                self.name_input.text(), self.chart_data,
+            report_args = dict(
                 individual=(self._form_profile_type().key
                             == profile_store.INDIVIDUAL),
                 profile_id=self._profile_id_for_chart(self.chart_data))
+            for report in (self.monthly_horoscope, self.yearly_horoscope):
+                report.set_person(self.name_input.text(), self.chart_data,
+                                  **report_args)
             self._sync_calendar_place()
             # A new chart means a new thread scope: the open threads (already
             # persisted) belong to the previous chart.

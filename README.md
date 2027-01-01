@@ -143,7 +143,7 @@ All commands accept birth data as: `"YYYY-MM-DD HH:MM TZ LAT LON"`
 | **AI & Learn** | AI Chat, AI Teacher, Knowledge, Reading |
 | **Tools** | Ephemeris |
 | **Wheel** | Circular natal + transit bi-wheel (Lagna-left, glyphs, drishti) |
-| **Reports** | Daily Planner, Yearly Horoscope (with AI narrative) |
+| **Reports** | Daily Planner, Monthly and Yearly Horoscope (with AI narratives saved to the profile) |
 | **Settings** | AI (provider, model, context, vector DB) |
 
 **Getting started**: Fill form → "Find" city → "Now" button → "Calculate"

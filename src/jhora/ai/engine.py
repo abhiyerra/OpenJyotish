@@ -716,6 +716,22 @@ class AiEngine:
         ]
         return self._chat_completion(messages, on_token)
 
+    def monthly_narrative(self, cd: ChartData, facts: str,
+                          subject: str = "you", individual: bool = True,
+                          on_token: Optional[Callable[[str], None]] = None
+                          ) -> str:
+        """Narrative monthly horoscope around
+        ``monthly_horoscope.report_facts`` (no repair pass, as for
+        :meth:`yearly_narrative`)."""
+        from jhora.ai.prompts import monthly_prompt
+        messages = [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": monthly_prompt(
+                cd, facts, subject, individual,
+                max_context=self.config.max_context_tokens)},
+        ]
+        return self._chat_completion(messages, on_token)
+
     def _repair(self, answer: str, cd: ChartData,
                 notify: Optional[Callable[[str], None]] = None) -> str:
         """Automatic verify-and-repair: flagged claims go back to the model

@@ -6,16 +6,16 @@ from datetime import date
 from html import escape
 from typing import Callable, List, Optional
 
-from PyQt6.QtCore import Qt, QThread, pyqtSignal
+from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (QHBoxLayout, QLabel, QPushButton, QSpinBox,
-                             QTabWidget, QTextBrowser, QVBoxLayout, QWidget)
+                             QVBoxLayout, QWidget)
 
 from jhora.calc import yearly_horoscope as yh
 from jhora.charts.chart import ChartData
 from jhora.io import narratives as narrative_store
 from jhora.types.graha import Graha
 from jhora.ui import theme
-from jhora.ui.richtext import md_document
+from jhora.ui.narrative_panel import NarrativeMixin
 
 AMBER = "#e3a83b"
 MONTH_COLOR = {
@@ -36,48 +36,16 @@ def _d(d: date) -> str:
     return d.strftime("%d %b %Y")
 
 
-NARRATIVE_HINT = ("Click ✦ AI Narrative to have the AI write this year's "
-                  "horoscope as a readable story. It uses only the "
-                  "computed report, with the provider and model from "
-                  "Settings → AI.")
-
-
-class _NarrativeWorker(QThread):
-    token = pyqtSignal(str)
-    done = pyqtSignal(str)
-    error = pyqtSignal(str)
-
-    def __init__(self, engine, chart, facts, subject, individual):
-        super().__init__()
-        self.engine, self.chart, self.facts = engine, chart, facts
-        self.subject, self.individual = subject, individual
-
-    def run(self):
-        try:
-            text = self.engine.yearly_narrative(
-                self.chart, self.facts, self.subject, self.individual,
-                on_token=self.token.emit)
-            self.done.emit(text or "")
-        except Exception as e:
-            self.error.emit(str(e))
-
-
-class YearlyHoroscopeWidget(QWidget):
+class YearlyHoroscopeWidget(NarrativeMixin, QWidget):
     """Year picker, month strip and the full yearly report."""
+
+    NARRATIVE_KIND = narrative_store.YEARLY
 
     def __init__(self, parent=None, today: Optional[Callable] = None,
                  ai_engine_factory: Optional[Callable] = None):
         super().__init__(parent)
         self._today = today or date.today
-        self._ai_engine_factory = ai_engine_factory
-        self._narratives: dict = {}  # _key() -> text
-        self._saved: dict = {}  # _key() -> "saved ... · model" note
-        self._profile_id: Optional[int] = None
-        self._worker_profile: Optional[int] = None
-        self._worker_model = ""
-        self._worker: Optional[_NarrativeWorker] = None
-        self._worker_key = None
-        self._stream = ""
+        self._init_narrative(ai_engine_factory)
         self._chart: Optional[ChartData] = None
         self._name = ""
         self._individual = True
@@ -109,12 +77,9 @@ class YearlyHoroscopeWidget(QWidget):
         top.addWidget(self.prev_btn)
         top.addWidget(self.year_spin)
         top.addWidget(self.next_btn)
-        self.ai_btn = QPushButton("✦ AI Narrative")
-        self.ai_btn.setToolTip(
+        top.addWidget(self._make_ai_button(
             "Have the AI write this year's horoscope as prose, using only "
-            "the computed report (provider and model from Settings → AI)")
-        self.ai_btn.clicked.connect(self.generate_narrative)
-        top.addWidget(self.ai_btn)
+            "the computed report (provider and model from Settings → AI)"))
         lay.addLayout(top)
 
         self.subtitle = QLabel()
@@ -145,18 +110,7 @@ class YearlyHoroscopeWidget(QWidget):
         legend.setWordWrap(True)
         lay.addWidget(legend)
 
-        self.detail = QTextBrowser()
-        self.detail.setObjectName("plannerDetail")
-        self.narrative = QTextBrowser()
-        self.narrative.setObjectName("plannerDetail")
-        self.views = QTabWidget()
-        self.views.addTab(self.detail, "Report")
-        self.views.addTab(self.narrative, "AI Narrative")
-        lay.addWidget(self.views, 1)
-        self.narrative_note = QLabel()
-        self.narrative_note.setObjectName("plannerFooter")
-        self.narrative_note.setWordWrap(True)
-        lay.addWidget(self.narrative_note)
+        self._build_narrative_views(lay, "plannerDetail")
         self._render_empty()
 
     # ── public ──
@@ -171,20 +125,6 @@ class YearlyHoroscopeWidget(QWidget):
         self._individual = individual
         self._profile_id = profile_id
         self.refresh()
-
-    def attach_profile(self, profile_id: Optional[int]):
-        """The current chart was just saved as (or detached from) a
-        profile: keep the narratives already written for it."""
-        self._profile_id = profile_id
-        if profile_id is not None and self._chart is not None:
-            for key, text in list(self._narratives.items()):
-                if key[0] == id(self._chart) and key not in self._saved:
-                    self._store(profile_id, key[1], text, "")
-                    self._saved[key] = self._saved_note(
-                        narrative_store.get_narrative(
-                            profile_id, narrative_store.YEARLY, key[1]))
-        if self.report is not None:
-            self._show_narrative()
 
     @property
     def year(self) -> int:
@@ -217,10 +157,7 @@ class YearlyHoroscopeWidget(QWidget):
             chip.setText("")
             chip.setStyleSheet("")
             chip.setToolTip("")
-        self.detail.setHtml("")
-        self.narrative.setHtml("")
-        self.narrative_note.setText("")
-        self.ai_btn.setEnabled(False)
+        self._clear_narrative_views()
 
     def _render(self):
         r = self.report
@@ -246,142 +183,23 @@ class YearlyHoroscopeWidget(QWidget):
         self.detail.setHtml(self._html(r))
         self._show_narrative()
 
-    # ── AI narrative ──
+    # ── AI narrative hooks ──
 
-    def _key(self):
-        return (id(self._chart), self.year, self._name, self._individual)
+    def _period(self) -> int:
+        return self.year
 
-    @property
-    def busy(self) -> bool:
-        return self._worker is not None
+    def _narrative_hint(self) -> str:
+        return ("Click ✦ AI Narrative to have the AI write this year's "
+                "horoscope as a readable story. It uses only the "
+                "computed report, with the provider and model from "
+                "Settings → AI.")
 
-    @staticmethod
-    def _saved_note(n) -> str:
-        if n is None:
-            return ""
-        note = f"Saved with the profile {n.created_at[:16]} UTC"
-        return note + (f" · {n.model}" if n.model else "")
-
-    def _store(self, profile_id: int, year: int, text: str, model: str):
-        try:
-            narrative_store.save_narrative(
-                profile_id, narrative_store.YEARLY, year, text, model)
-        except Exception:
-            pass  # a DB hiccup must not lose the on-screen narrative
-
-    def _load_saved(self):
-        """Pull the profile's saved narrative for this year into memory."""
-        key = self._key()
-        if self._profile_id is None or key in self._narratives:
-            return
-        try:
-            n = narrative_store.get_narrative(
-                self._profile_id, narrative_store.YEARLY, self.year)
-        except Exception:
-            n = None
-        if n is not None:
-            self._narratives[key] = n.text
-            self._saved[key] = self._saved_note(n)
-
-    def _show_narrative(self):
-        """The narrative for this chart and year (memory or profile), or
-        the hint."""
-        self._load_saved()
-        key = self._key()
-        if self.busy and self._worker_key == key:
-            self._render_stream()
-            self.narrative_note.setText("")
-        else:
-            text = self._narratives.get(key)
-            self.narrative.setHtml(md_document(text or NARRATIVE_HINT))
-            if text is None:
-                self.narrative_note.setText("")
-            elif key in self._saved:
-                self.narrative_note.setText(self._saved[key])
-            else:
-                self.narrative_note.setText(
-                    "Not saved: save this chart as a profile on Birth Data "
-                    "to keep its narratives.")
-        self._update_ai_button()
-
-    def _update_ai_button(self):
-        ready = self.report is not None
-        self.ai_btn.setEnabled(ready and not self.busy)
-        self.ai_btn.setText("Writing…" if self.busy else
-                            "✦ Regenerate" if self._key() in self._narratives
-                            else "✦ AI Narrative")
-
-    def generate_narrative(self):
-        if self.report is None or self.busy or self._chart is None:
-            return
-        if self._ai_engine_factory is None:
-            from jhora.ai.engine import AiConfig, AiEngine
-            engine = AiEngine(AiConfig())
-        else:
-            engine = self._ai_engine_factory()
+    def _narrative_request(self):
+        facts = yh.report_facts(self.report)
         subject = self._name or ("you" if self._individual else "the chart")
-        self._worker_key = self._key()
-        self._worker_profile = self._profile_id
-        cfg = getattr(engine, "config", None)
-        self._worker_model = (" ".join(
-            x for x in (getattr(cfg, "provider", ""),
-                        getattr(cfg, "model", "")) if x) if cfg else "")
-        self._stream = ""
-        self._worker = _NarrativeWorker(
-            engine, self._chart, yh.report_facts(self.report), subject,
-            self._individual)
-        self._worker.token.connect(self._on_token)
-        self._worker.done.connect(self._on_done)
-        self._worker.error.connect(self._on_error)
-        self.views.setCurrentWidget(self.narrative)
-        self._render_stream()
-        self._update_ai_button()
-        self._worker.start()
-
-    def _render_stream(self):
-        body = self._stream or f"*Writing the {self._worker_key[1]} " \
-                               "horoscope…*"
-        self.narrative.setHtml(md_document(body))
-        bar = self.narrative.verticalScrollBar()
-        bar.setValue(bar.maximum())
-
-    def _on_token(self, text: str):
-        self._stream += text
-        if self._worker_key == self._key():
-            self._render_stream()
-
-    def _finish(self):
-        if self._worker is not None:
-            self._worker.wait(2000)
-        self._worker = None
-        self._show_narrative()
-
-    def _on_done(self, text: str):
-        final = (text or self._stream).strip()
-        key = self._worker_key
-        if final:
-            self._narratives[key] = final
-            self._saved.pop(key, None)
-            if self._worker_profile is not None:
-                self._store(self._worker_profile, key[1], final,
-                            self._worker_model)
-                try:
-                    self._saved[key] = self._saved_note(
-                        narrative_store.get_narrative(
-                            self._worker_profile, narrative_store.YEARLY,
-                            key[1]))
-                except Exception:
-                    pass
-        self._finish()
-
-    def _on_error(self, message: str):
-        self._narratives.pop(self._worker_key, None)
-        self._stream += f"\n\n**The AI could not write the narrative:** " \
-                        f"{message}"
-        key = self._worker_key
-        self._finish()
-        if key == self._key():
-            self.narrative.setHtml(md_document(self._stream))
+        chart, individual = self._chart, self._individual
+        return lambda engine, on_token: engine.yearly_narrative(
+            chart, facts, subject, individual, on_token=on_token)
 
     @staticmethod
     def _planets(items) -> str:

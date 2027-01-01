@@ -1,7 +1,9 @@
 """AI narratives saved with a profile (e.g. the yearly horoscope).
 
-One narrative per (profile, kind, year), stored in ``profile_narratives``
-and deleted with the profile. Narratives are written from the profile's
+One narrative per (profile, kind, period), stored in
+``profile_narratives`` and deleted with the profile. The ``year`` column
+holds the period: the year (2027) for yearly narratives, year * 100 +
+month (202703) for monthly ones; see :func:`month_period`. Narratives are written from the profile's
 chart, so :func:`jhora.io.profiles.save_profile` drops them when the
 birth data changes.
 """
@@ -12,6 +14,12 @@ from typing import List, Optional
 from jhora.core.database import get_db
 
 YEARLY = "yearly"
+MONTHLY = "monthly"
+
+
+def month_period(year: int, month: int) -> int:
+    """Period key for a monthly narrative: 202703 for March 2027."""
+    return year * 100 + month
 
 
 @dataclass(frozen=True)

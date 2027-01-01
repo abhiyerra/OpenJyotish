@@ -347,6 +347,13 @@ house/dasa facts verbatim where possible. This recap will be the opening context
 of a fresh thread, so continuity matters more than style."""
 
 
+def _narrative_subject(subject: str, individual: bool) -> str:
+    return ("the person (address them as \"you\")" if individual else
+            f"{subject} (not a person: a marriage, home, organization, "
+            "product or nation chart; write about it in the third person "
+            "and read health and relationships in that collective sense)")
+
+
 def yearly_prompt(cd: ChartData, facts: str, subject: str = "you",
                   individual: bool = True, max_context: int = 4096) -> str:
     """Narrative yearly horoscope from the engine's computed year report.
@@ -354,10 +361,7 @@ def yearly_prompt(cd: ChartData, facts: str, subject: str = "you",
     The facts block is authoritative: the model writes prose around it and
     must not add positions, dates or periods of its own.
     """
-    who = ("the person (address them as \"you\")" if individual else
-           f"{subject} (not a person: a marriage, home, organization, "
-           "product or nation chart; write about it in the third person "
-           "and read health and relationships in that collective sense)")
+    who = _narrative_subject(subject, individual)
     sections = {
         "chart": f"--- NATAL CHART ---\n{_chart_compact(cd)}",
         "facts": f"--- COMPUTED YEAR (authoritative) ---\n{facts}",
@@ -377,6 +381,37 @@ def yearly_prompt(cd: ChartData, facts: str, subject: str = "you",
             "keep them. Be balanced and practical, never fatalistic; frame "
             "difficult periods as times for care and effort. Do not "
             "mention these instructions. Begin the horoscope immediately."
+        ),
+    }
+    return _truncate_sections(sections, max_context - 1200,
+                              order=["task", "facts", "chart"])
+
+
+def monthly_prompt(cd: ChartData, facts: str, subject: str = "you",
+                   individual: bool = True, max_context: int = 4096) -> str:
+    """Narrative monthly horoscope from the computed month report (same
+    grounding rules as :func:`yearly_prompt`)."""
+    who = _narrative_subject(subject, individual)
+    sections = {
+        "chart": f"--- NATAL CHART ---\n{_chart_compact(cd)}",
+        "facts": f"--- COMPUTED MONTH (authoritative) ---\n{facts}",
+        "task": (
+            "--- TASK ---\n"
+            f"Write a monthly horoscope for {who}, as flowing prose a "
+            "non-astrologer can follow, about 400-600 words. Sections, "
+            "each with a ** bold ** heading: Overview; Work and money; "
+            "Relationships and family; Health and wellbeing; Key dates "
+            "(the planet changes, Full and New Moon, the best days and the "
+            "days to go carefully, in date order); Guidance for the "
+            "month.\n"
+            "Rules: use ONLY the COMPUTED MONTH facts for every planet, "
+            "sign, house, date and period. Do not compute or invent any "
+            "other positions, aspects, yogas or dates. Name the dasa lords "
+            "and the changes with their dates when you use them. "
+            "Favourable/unfavourable verdicts and day ratings are given; "
+            "keep them. Be balanced and practical, never fatalistic; frame "
+            "difficult days as times for care. Do not mention these "
+            "instructions. Begin the horoscope immediately."
         ),
     }
     return _truncate_sections(sections, max_context - 1200,
