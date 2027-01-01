@@ -86,6 +86,27 @@ class Profile:
         return self.hour + self.minute / 60.0 + self.second / 3600.0
 
 
+#: Columns that change the chart itself (vs. name, city, sex, type).
+_CHART_FIELDS = ("day", "month", "year", "time_hours", "tz_offset",
+                 "latitude", "longitude", "ayanamsa", "nodes")
+
+
+_DEFAULTS = {"nodes": "mean", "ayanamsa": "lahiri"}
+
+
+def _chart_changed(old_row, values: dict) -> bool:
+    keys = old_row.keys()
+    for k in _CHART_FIELDS:
+        old = old_row[k] if k in keys else None
+        new = values[k]
+        if isinstance(new, float) and old is not None:
+            if abs(float(old) - new) > 1e-6:  # form text round-trips
+                return True
+        elif (old or _DEFAULTS.get(k, "")) != (new or _DEFAULTS.get(k, "")):
+            return True
+    return False
+
+
 def _east_offset(tz: str, p: Profile) -> float:
     # _parse_tz is west-positive; the date resolves historical DST.
     ref = datetime(p.year, p.month, p.day, p.hour, p.minute)
@@ -164,6 +185,8 @@ def save_profile(p: Profile) -> int:
         profile_id = int(cur.lastrowid or 0)
     else:
         profile_id = int(p.id)
+        old = db.execute("SELECT * FROM charts WHERE id = ?",
+                         (profile_id,)).fetchone()
         sets = ", ".join(f"{k} = ?" for k in values)
         cur = db.execute(f"UPDATE charts SET {sets} WHERE id = ?",
                          (*values.values(), profile_id))
@@ -172,6 +195,11 @@ def save_profile(p: Profile) -> int:
         # Stored planet positions belong to the old birth data.
         db.execute("DELETE FROM chart_planets WHERE chart_id = ?",
                    (profile_id,))
+        # So do AI narratives, but keep them when only the name, city,
+        # sex or type changed.
+        if old is not None and _chart_changed(old, values):
+            db.execute("DELETE FROM profile_narratives WHERE chart_id = ?",
+                       (profile_id,))
     db.commit()
     p.id, p.name = profile_id, name
     return profile_id
@@ -179,6 +207,8 @@ def save_profile(p: Profile) -> int:
 
 def delete_profile(profile_id: int) -> None:
     db = get_db()
+    db.execute("DELETE FROM profile_narratives WHERE chart_id = ?",
+               (profile_id,))
     db.execute("DELETE FROM chart_planets WHERE chart_id = ?", (profile_id,))
     db.execute("DELETE FROM charts WHERE id = ?", (profile_id,))
     db.commit()

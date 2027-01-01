@@ -12,6 +12,7 @@ from PyQt6.QtWidgets import (QHBoxLayout, QLabel, QPushButton, QSpinBox,
 
 from jhora.calc import yearly_horoscope as yh
 from jhora.charts.chart import ChartData
+from jhora.io import narratives as narrative_store
 from jhora.types.graha import Graha
 from jhora.ui import theme
 from jhora.ui.richtext import md_document
@@ -69,7 +70,11 @@ class YearlyHoroscopeWidget(QWidget):
         super().__init__(parent)
         self._today = today or date.today
         self._ai_engine_factory = ai_engine_factory
-        self._narratives: dict = {}  # (chart id, year, name) -> text
+        self._narratives: dict = {}  # _key() -> text
+        self._saved: dict = {}  # _key() -> "saved ... · model" note
+        self._profile_id: Optional[int] = None
+        self._worker_profile: Optional[int] = None
+        self._worker_model = ""
         self._worker: Optional[_NarrativeWorker] = None
         self._worker_key = None
         self._stream = ""
@@ -148,16 +153,38 @@ class YearlyHoroscopeWidget(QWidget):
         self.views.addTab(self.detail, "Report")
         self.views.addTab(self.narrative, "AI Narrative")
         lay.addWidget(self.views, 1)
+        self.narrative_note = QLabel()
+        self.narrative_note.setObjectName("plannerFooter")
+        self.narrative_note.setWordWrap(True)
+        lay.addWidget(self.narrative_note)
         self._render_empty()
 
     # ── public ──
 
     def set_person(self, name: str, chart: Optional[ChartData],
-                   individual: bool = True):
+                   individual: bool = True,
+                   profile_id: Optional[int] = None):
+        """``profile_id``: the saved profile this chart belongs to, whose
+        narratives are loaded and saved; None keeps them in memory."""
         self._name = name.strip()
         self._chart = chart
         self._individual = individual
+        self._profile_id = profile_id
         self.refresh()
+
+    def attach_profile(self, profile_id: Optional[int]):
+        """The current chart was just saved as (or detached from) a
+        profile: keep the narratives already written for it."""
+        self._profile_id = profile_id
+        if profile_id is not None and self._chart is not None:
+            for key, text in list(self._narratives.items()):
+                if key[0] == id(self._chart) and key not in self._saved:
+                    self._store(profile_id, key[1], text, "")
+                    self._saved[key] = self._saved_note(
+                        narrative_store.get_narrative(
+                            profile_id, narrative_store.YEARLY, key[1]))
+        if self.report is not None:
+            self._show_narrative()
 
     @property
     def year(self) -> int:
@@ -192,6 +219,7 @@ class YearlyHoroscopeWidget(QWidget):
             chip.setToolTip("")
         self.detail.setHtml("")
         self.narrative.setHtml("")
+        self.narrative_note.setText("")
         self.ai_btn.setEnabled(False)
 
     def _render(self):
@@ -227,13 +255,53 @@ class YearlyHoroscopeWidget(QWidget):
     def busy(self) -> bool:
         return self._worker is not None
 
+    @staticmethod
+    def _saved_note(n) -> str:
+        if n is None:
+            return ""
+        note = f"Saved with the profile {n.created_at[:16]} UTC"
+        return note + (f" · {n.model}" if n.model else "")
+
+    def _store(self, profile_id: int, year: int, text: str, model: str):
+        try:
+            narrative_store.save_narrative(
+                profile_id, narrative_store.YEARLY, year, text, model)
+        except Exception:
+            pass  # a DB hiccup must not lose the on-screen narrative
+
+    def _load_saved(self):
+        """Pull the profile's saved narrative for this year into memory."""
+        key = self._key()
+        if self._profile_id is None or key in self._narratives:
+            return
+        try:
+            n = narrative_store.get_narrative(
+                self._profile_id, narrative_store.YEARLY, self.year)
+        except Exception:
+            n = None
+        if n is not None:
+            self._narratives[key] = n.text
+            self._saved[key] = self._saved_note(n)
+
     def _show_narrative(self):
-        """The cached narrative for this chart and year, or the hint."""
-        if self.busy and self._worker_key == self._key():
+        """The narrative for this chart and year (memory or profile), or
+        the hint."""
+        self._load_saved()
+        key = self._key()
+        if self.busy and self._worker_key == key:
             self._render_stream()
+            self.narrative_note.setText("")
         else:
-            text = self._narratives.get(self._key())
+            text = self._narratives.get(key)
             self.narrative.setHtml(md_document(text or NARRATIVE_HINT))
+            if text is None:
+                self.narrative_note.setText("")
+            elif key in self._saved:
+                self.narrative_note.setText(self._saved[key])
+            else:
+                self.narrative_note.setText(
+                    "Not saved: save this chart as a profile on Birth Data "
+                    "to keep its narratives.")
         self._update_ai_button()
 
     def _update_ai_button(self):
@@ -253,6 +321,11 @@ class YearlyHoroscopeWidget(QWidget):
             engine = self._ai_engine_factory()
         subject = self._name or ("you" if self._individual else "the chart")
         self._worker_key = self._key()
+        self._worker_profile = self._profile_id
+        cfg = getattr(engine, "config", None)
+        self._worker_model = (" ".join(
+            x for x in (getattr(cfg, "provider", ""),
+                        getattr(cfg, "model", "")) if x) if cfg else "")
         self._stream = ""
         self._worker = _NarrativeWorker(
             engine, self._chart, yh.report_facts(self.report), subject,
@@ -285,8 +358,20 @@ class YearlyHoroscopeWidget(QWidget):
 
     def _on_done(self, text: str):
         final = (text or self._stream).strip()
+        key = self._worker_key
         if final:
-            self._narratives[self._worker_key] = final
+            self._narratives[key] = final
+            self._saved.pop(key, None)
+            if self._worker_profile is not None:
+                self._store(self._worker_profile, key[1], final,
+                            self._worker_model)
+                try:
+                    self._saved[key] = self._saved_note(
+                        narrative_store.get_narrative(
+                            self._worker_profile, narrative_store.YEARLY,
+                            key[1]))
+                except Exception:
+                    pass
         self._finish()
 
     def _on_error(self, message: str):

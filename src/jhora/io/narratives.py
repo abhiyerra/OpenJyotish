@@ -1,0 +1,76 @@
+"""AI narratives saved with a profile (e.g. the yearly horoscope).
+
+One narrative per (profile, kind, year), stored in ``profile_narratives``
+and deleted with the profile. Narratives are written from the profile's
+chart, so :func:`jhora.io.profiles.save_profile` drops them when the
+birth data changes.
+"""
+
+from dataclasses import dataclass
+from typing import List, Optional
+
+from jhora.core.database import get_db
+
+YEARLY = "yearly"
+
+
+@dataclass(frozen=True)
+class Narrative:
+    profile_id: int
+    kind: str
+    year: int
+    text: str
+    model: str = ""
+    created_at: str = ""  # UTC, "YYYY-MM-DD HH:MM:SS"
+
+
+def _from_row(row) -> Narrative:
+    return Narrative(row["chart_id"], row["kind"], row["year"], row["text"],
+                     row["model"] or "", row["created_at"])
+
+
+def save_narrative(profile_id: int, kind: str, year: int, text: str,
+                   model: str = "") -> None:
+    """Insert or replace the narrative for this profile, kind and year."""
+    db = get_db()
+    db.execute(
+        "INSERT INTO profile_narratives (chart_id, kind, year, text, model) "
+        "VALUES (?, ?, ?, ?, ?) ON CONFLICT(chart_id, kind, year) DO UPDATE "
+        "SET text = excluded.text, model = excluded.model, "
+        "created_at = datetime('now')",
+        (profile_id, kind, year, text, model or ""))
+    db.commit()
+
+
+def get_narrative(profile_id: int, kind: str,
+                  year: int) -> Optional[Narrative]:
+    row = get_db().execute(
+        "SELECT * FROM profile_narratives WHERE chart_id = ? AND kind = ? "
+        "AND year = ?", (profile_id, kind, year)).fetchone()
+    return _from_row(row) if row else None
+
+
+def list_narratives(profile_id: int,
+                    kind: Optional[str] = None) -> List[Narrative]:
+    sql = "SELECT * FROM profile_narratives WHERE chart_id = ?"
+    args: tuple = (profile_id,)
+    if kind:
+        sql += " AND kind = ?"
+        args += (kind,)
+    return [_from_row(r) for r in
+            get_db().execute(sql + " ORDER BY kind, year", args)]
+
+
+def delete_narratives(profile_id: int, kind: Optional[str] = None,
+                      year: Optional[int] = None) -> None:
+    sql = "DELETE FROM profile_narratives WHERE chart_id = ?"
+    args: tuple = (profile_id,)
+    if kind:
+        sql += " AND kind = ?"
+        args += (kind,)
+    if year is not None:
+        sql += " AND year = ?"
+        args += (year,)
+    db = get_db()
+    db.execute(sql, args)
+    db.commit()

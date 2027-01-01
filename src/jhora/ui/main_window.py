@@ -794,6 +794,27 @@ class MainWindow(QMainWindow):
             type=self._form_profile_type().key,
         )
 
+    def _profile_id_for_chart(self, cd: Optional[ChartData]) -> Optional[int]:
+        """The current profile's id when ``cd`` was calculated from exactly
+        its saved birth data (so AI narratives can be kept with it)."""
+        if cd is None or self._current_profile_id is None:
+            return None
+        try:
+            p = profile_store.get_profile(self._current_profile_id)
+        except Exception:
+            return None
+        if p is None:
+            return None
+        born = datetime(p.year, p.month, p.day, p.hour, p.minute, p.second)
+        same = (abs((cd.birth_date - born).total_seconds()) < 2
+                and abs(cd.latitude - p.latitude) < 1e-6
+                and abs(cd.longitude - p.longitude) < 1e-6
+                and (cd.timezone or "").strip() == (p.tz or "").strip()
+                and (cd.ayanamsa_name or "").lower()
+                == (p.ayanamsa or "lahiri").lower()
+                and (cd.node_mode or "mean") == (p.nodes or "mean"))
+        return p.id if same else None
+
     def _form_profile_type(self) -> "profile_store.ProfileType":
         return profile_store.profile_type(self.profile_type_combo.currentData())
 
@@ -890,6 +911,10 @@ class MainWindow(QMainWindow):
             return
         self._current_profile_id = profile_id
         self._refresh_profiles()
+        # Narratives already written for the calculated chart now belong
+        # to this profile (only if the chart is the one just saved).
+        if self._profile_id_for_chart(self.chart_data) == profile_id:
+            self.yearly_horoscope.attach_profile(profile_id)
         self.setWindowTitle(f"OpenJyotish — {p.name}")
         verb = "Updated" if existing is not None else "Saved"
         self.statusBar().showMessage(f"{verb} profile: {p.name}")
@@ -907,6 +932,7 @@ class MainWindow(QMainWindow):
         profile_store.delete_profile(int(existing.id))
         if self._current_profile_id == existing.id:
             self._current_profile_id = None
+            self.yearly_horoscope.attach_profile(None)
         self._refresh_profiles()
         self.statusBar().showMessage(f"Deleted profile: {existing.name}")
 
@@ -1279,7 +1305,8 @@ class MainWindow(QMainWindow):
             self.yearly_horoscope.set_person(
                 self.name_input.text(), self.chart_data,
                 individual=(self._form_profile_type().key
-                            == profile_store.INDIVIDUAL))
+                            == profile_store.INDIVIDUAL),
+                profile_id=self._profile_id_for_chart(self.chart_data))
             self._sync_calendar_place()
             # A new chart means a new thread scope: the open threads (already
             # persisted) belong to the previous chart.

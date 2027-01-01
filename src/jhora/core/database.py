@@ -178,6 +178,19 @@ def _ensure_profile_columns(conn: sqlite3.Connection):
             changed = True
     if changed:
         conn.commit()
+    # AI narratives saved with a profile (see jhora.io.narratives).
+    conn.executescript("""
+        CREATE TABLE IF NOT EXISTS profile_narratives (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            chart_id INTEGER NOT NULL REFERENCES charts(id) ON DELETE CASCADE,
+            kind TEXT NOT NULL,
+            year INTEGER NOT NULL,
+            text TEXT NOT NULL,
+            model TEXT DEFAULT '',
+            created_at TEXT NOT NULL DEFAULT (datetime('now')),
+            UNIQUE (chart_id, kind, year)
+        );
+    """)
 
 
 def _run_migrations(conn: sqlite3.Connection):
