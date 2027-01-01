@@ -345,3 +345,39 @@ thread. Produce a concise recap (max ~200 words) of the chart facts and the
 user's questions plus your key answers so far. Preserve specific planet/sign/
 house/dasa facts verbatim where possible. This recap will be the opening context
 of a fresh thread, so continuity matters more than style."""
+
+
+def yearly_prompt(cd: ChartData, facts: str, subject: str = "you",
+                  individual: bool = True, max_context: int = 4096) -> str:
+    """Narrative yearly horoscope from the engine's computed year report.
+
+    The facts block is authoritative: the model writes prose around it and
+    must not add positions, dates or periods of its own.
+    """
+    who = ("the person (address them as \"you\")" if individual else
+           f"{subject} (not a person: a marriage, home, organization, "
+           "product or nation chart; write about it in the third person "
+           "and read health and relationships in that collective sense)")
+    sections = {
+        "chart": f"--- NATAL CHART ---\n{_chart_compact(cd)}",
+        "facts": f"--- COMPUTED YEAR (authoritative) ---\n{facts}",
+        "task": (
+            "--- TASK ---\n"
+            f"Write a yearly horoscope for {who}, as flowing prose a "
+            "non-astrologer can follow, about 600-900 words. Sections, "
+            "each with a ** bold ** heading: Overview; Career and money; "
+            "Relationships and family; Health and wellbeing; Month by "
+            "month (one or two sentences per month, in order); Guidance "
+            "for the year.\n"
+            "Rules: use ONLY the COMPUTED YEAR facts for every planet, "
+            "sign, house, date and period. Do not compute or invent any "
+            "other positions, aspects, yogas or dates. Name the dasa lords "
+            "and the key transits with their dates when you use them. "
+            "Favourable/unfavourable verdicts and month ratings are given; "
+            "keep them. Be balanced and practical, never fatalistic; frame "
+            "difficult periods as times for care and effort. Do not "
+            "mention these instructions. Begin the horoscope immediately."
+        ),
+    }
+    return _truncate_sections(sections, max_context - 1200,
+                              order=["task", "facts", "chart"])

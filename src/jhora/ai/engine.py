@@ -695,6 +695,27 @@ class AiEngine:
         return self._repair(
             self._chat_completion(messages, on_token), cd, notify)
 
+    def yearly_narrative(self, cd: ChartData, facts: str,
+                         subject: str = "you", individual: bool = True,
+                         on_token: Optional[Callable[[str], None]] = None
+                         ) -> str:
+        """Narrative yearly horoscope written around the computed year
+        report (``yearly_horoscope.report_facts``).
+
+        No verify-and-repair pass: the verifier checks transit claims
+        against today's sky, which would "correct" true statements about
+        other months of the year. The prompt instead confines the model
+        to the supplied facts.
+        """
+        from jhora.ai.prompts import yearly_prompt
+        messages = [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": yearly_prompt(
+                cd, facts, subject, individual,
+                max_context=self.config.max_context_tokens)},
+        ]
+        return self._chat_completion(messages, on_token)
+
     def _repair(self, answer: str, cd: ChartData,
                 notify: Optional[Callable[[str], None]] = None) -> str:
         """Automatic verify-and-repair: flagged claims go back to the model
