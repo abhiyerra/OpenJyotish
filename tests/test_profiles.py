@@ -331,22 +331,27 @@ class TestGui:
 class TestProfileTypes:
     def test_types_offered(self):
         labels = [t.label for t in ps.PROFILE_TYPES]
-        assert labels[0] == "Individual"
-        assert {"Marriage", "Organization", "Country"} <= set(labels)
+        assert labels == ["Person", "Marriage", "Home", "Organization",
+                          "Product", "Nation"]
+        assert [t.moment for t in ps.PROFILE_TYPES] == [
+            "Physical birth", "Solemnization", "Griha Pravesha",
+            "Incorporation", "Initial launch", "Founding or independence"]
         assert len({t.key for t in ps.PROFILE_TYPES}) == len(labels)
 
     @pytest.mark.parametrize("key, label", [
-        ("marriage", "Marriage"), ("COUNTRY", "Country"),
-        ("", "Individual"), (None, "Individual"), ("bogus", "Individual"),
+        ("marriage", "Marriage"), ("HOME", "Home"), ("product", "Product"),
+        ("", "Person"), (None, "Person"), ("bogus", "Person"),
+        # keys saved by the first version of profile types
+        ("individual", "Person"), ("country", "Nation"),
     ])
-    def test_lookup_defaults_to_individual(self, key, label):
+    def test_lookup_defaults_to_person(self, key, label):
         assert ps.profile_type(key).label == label
 
     def test_type_round_trips(self):
-        pid = ps.save_profile(_ravi(name="India", type="country",
+        pid = ps.save_profile(_ravi(name="India", type="nation",
                                     sex="Male"))
         got = ps.get_profile(pid)
-        assert got.type == "country" and not got.is_individual
+        assert got.type == "nation" and not got.is_individual
         assert got.sex == ""  # sex only applies to individuals
 
     def test_legacy_rows_are_individuals(self):
@@ -372,7 +377,12 @@ class TestProfileTypeGui:
         _set_type(window, "organization")
         assert not window._birth_form.isRowVisible(window._sex_row)
         assert window.name_input.placeholderText() == "Organization name"
-        assert "founding" in window.time_input.toolTip()
+        assert window.time_input.toolTip() == \
+            "Local time of the incorporation"
+        assert window.profile_moment_lbl.text() == \
+            "Chart moment: Incorporation"
+        _set_type(window, "home")
+        assert window.date_input.toolTip() == "Local date of the Griha Pravesha"
         assert window._form_sex() == ""
         _set_type(window, ps.INDIVIDUAL)
         assert window._birth_form.isRowVisible(window._sex_row)
@@ -401,22 +411,39 @@ class TestProfileTypeGui:
 
     def test_sidebar_groups_by_type(self, window):
         from PyQt6.QtCore import Qt
-        for name, key in (("Zed", ps.INDIVIDUAL), ("India", "country"),
+        for name, key in (("Zed", ps.INDIVIDUAL), ("India", "nation"),
                           ("Acme", "organization"), ("Ann", ps.INDIVIDUAL),
-                          ("Ravi & Sita", "marriage")):
+                          ("Ravi & Sita", "marriage"), ("Villa", "home"),
+                          ("Widget", "product")):
             _fill(window, name)
             _set_type(window, key)
             window._on_profile_save()
         assert [n.strip() for n in _names(window)] == [
-            "PEOPLE", "Ann", "Zed", "MARRIAGES", "Ravi & Sita",
-            "ORGANIZATIONS", "Acme", "COUNTRIES", "India"]
+            "PEOPLE", "Ann", "Zed", "MARRIAGES", "Ravi & Sita", "HOMES",
+            "Villa", "ORGANIZATIONS", "Acme", "PRODUCTS", "Widget",
+            "NATIONS", "India"]
         header = window.profile_list.item(0)
         assert header.flags() == Qt.ItemFlag.NoItemFlags
         window._on_profile_selected(header)  # ignored, no crash
-        assert "Country" in window.profile_list.item(8).toolTip()
+        assert "Nation" in window.profile_list.item(12).toolTip()
 
     def test_browse_load_restores_type(self, window):
         from jhora.io.jhd_parser import load_chart_from_db
         pid = ps.save_profile(_ravi(name="Wedding", type="marriage"))
         window._fill_form_from_saved_chart(load_chart_from_db(pid))
         assert window.profile_type_combo.currentData() == "marriage"
+
+
+def test_first_version_type_keys_still_load():
+    """Rows saved as 'individual' / 'country' read as Person / Nation, and
+    are rewritten with the new key on the next save."""
+    from jhora.core.database import get_db
+    pid = ps.save_profile(_ravi(name="Old"))
+    get_db().execute("UPDATE charts SET profile_type = 'country' "
+                     "WHERE id = ?", (pid,))
+    p = ps.get_profile(pid)
+    assert p.type == "nation"
+    ps.save_profile(p)
+    row = get_db().execute("SELECT profile_type FROM charts WHERE id = ?",
+                           (pid,)).fetchone()
+    assert row[0] == "nation"

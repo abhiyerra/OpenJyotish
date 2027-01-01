@@ -61,6 +61,7 @@ QListWidget#profiles::item:selected {{ background-color: {SIDEBAR_SEL};
 /* type group headers are disabled items */
 QListWidget#profiles::item:disabled {{ color: {DIM}; background: transparent;
                                       padding: 8px 6px 2px 6px; }}
+QLabel#profileMoment {{ color: {DIM}; font-size: 11px; }}
 QLabel#profileEmpty {{ color: {DIM}; font-size: 11px;
                       padding: 6px 22px; }}
 

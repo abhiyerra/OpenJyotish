@@ -220,8 +220,17 @@ class MainWindow(QMainWindow):
             self.profile_type_combo.addItem(t.label, t.key)
         self.profile_type_combo.setMaximumWidth(200)
         self.profile_type_combo.setToolTip(
-            "What this chart is for: a person, a marriage, an organization, "
-            "a country...")
+            "What this chart is for: a person, a marriage, a home, an "
+            "organization, a product or a nation")
+        self.profile_moment_lbl = QLabel()
+        self.profile_moment_lbl.setObjectName("profileMoment")
+        self.profile_moment_lbl.setToolTip(
+            "The moment to enter as the chart's date and time")
+        type_row = QHBoxLayout()
+        type_row.setSpacing(8)
+        type_row.addWidget(self.profile_type_combo)
+        type_row.addWidget(self.profile_moment_lbl)
+        type_row.addStretch()
         self.name_input = QLineEdit()
         self.name_input.setPlaceholderText("Person's name")
         self.name_input.setMaximumWidth(200)
@@ -244,7 +253,7 @@ class MainWindow(QMainWindow):
         name_row.addWidget(self.profile_delete_btn)
         name_row.addStretch()
 
-        form.addRow("Type:", self.profile_type_combo)
+        form.addRow("Type:", type_row)
         form.addRow("Name:", name_row)
         form.addRow("Date:", self.date_input)
         form.addRow("Time:", self.time_input)
@@ -804,8 +813,11 @@ class MainWindow(QMainWindow):
         individual = t.key == profile_store.INDIVIDUAL
         self._birth_form.setRowVisible(self._sex_row, individual)
         self.name_input.setPlaceholderText(t.name_hint)
-        self.date_input.setToolTip(f"Local date of the {t.time_label}")
-        self.time_input.setToolTip(f"Local time of the {t.time_label}")
+        self.profile_moment_lbl.setText(f"Chart moment: {t.moment}")
+        # "Griha Pravesha" is a proper name; the rest read lower-case.
+        moment = t.moment if t.key == "home" else t.moment.lower()
+        self.date_input.setToolTip(f"Local date of the {moment}")
+        self.time_input.setToolTip(f"Local time of the {moment}")
 
     def _fill_form_from_profile(self, p: "profile_store.Profile"):
         self._set_form_profile_type(p.type)

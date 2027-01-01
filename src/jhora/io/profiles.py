@@ -3,8 +3,8 @@
 A profile is a row in the existing ``charts`` table (so charts saved
 earlier via File → Save to Database appear as profiles too), plus the
 form fields needed to restore it exactly: sex, the timezone text as typed,
-the lunar-node mode, and the profile type (a person, a marriage, an
-organization, a country...).
+the lunar-node mode, and the profile type (a person, a marriage, a home,
+an organization, a product or a nation).
 
 Storage conventions match ``save_chart_to_db`` / JHD: ``tz_offset`` is
 east-positive hours (India = +5.5) and ``longitude`` is stored west-positive
@@ -25,33 +25,37 @@ class ProfileType(NamedTuple):
     label: str  # singular, for the Type selector
     plural: str  # sidebar group header
     name_hint: str  # Name field placeholder
-    time_label: str  # what the chart's moment is
+    moment: str  # the moment the chart is cast for
 
 
-INDIVIDUAL = "individual"
+PERSON = "person"
+INDIVIDUAL = PERSON  # the chart of one person (sex applies)
 
 PROFILE_TYPES = (
-    ProfileType(INDIVIDUAL, "Individual", "People", "Person's name",
-                "birth"),
+    ProfileType(PERSON, "Person", "People", "Person's name",
+                "Physical birth"),
     ProfileType("marriage", "Marriage", "Marriages", "Couple's names",
-                "wedding"),
+                "Solemnization"),
+    ProfileType("home", "Home", "Homes", "Home name or address",
+                "Griha Pravesha"),
     ProfileType("organization", "Organization", "Organizations",
-                "Organization name", "founding / incorporation"),
-    ProfileType("country", "Country", "Countries", "Country name",
-                "founding / independence"),
-    ProfileType("city", "City", "Cities", "City name", "founding"),
-    ProfileType("event", "Event", "Events", "Event name", "event"),
-    ProfileType("question", "Question", "Questions (Prasna)",
-                "The question asked", "question"),
+                "Organization name", "Incorporation"),
+    ProfileType("product", "Product", "Products", "Product name",
+                "Initial launch"),
+    ProfileType("nation", "Nation", "Nations", "Nation name",
+                "Founding or independence"),
 )
 _TYPES_BY_KEY = {t.key: t for t in PROFILE_TYPES}
+#: Keys written by earlier builds.
+_LEGACY_KEYS = {"individual": PERSON, "country": "nation"}
 
 
 def profile_type(key: Optional[str]) -> ProfileType:
-    """The type for a stored key; unknown or blank means Individual
-    (charts saved before profile types existed were people)."""
-    return _TYPES_BY_KEY.get((key or "").strip().lower(),
-                             _TYPES_BY_KEY[INDIVIDUAL])
+    """The type for a stored key. Blank or unknown means Person: charts
+    saved before profile types existed were people."""
+    k = (key or "").strip().lower()
+    k = _LEGACY_KEYS.get(k, k)
+    return _TYPES_BY_KEY.get(k, _TYPES_BY_KEY[PERSON])
 
 
 @dataclass
