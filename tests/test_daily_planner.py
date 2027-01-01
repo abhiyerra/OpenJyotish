@@ -171,10 +171,10 @@ def test_main_window_reports_page(qapp):
     try:
         labels = [win.nav_list.item(i).text()
                   for i in range(win.nav_list.count())]
-        assert labels[-1].endswith("Reports")
+        idx = next(i for i, t in enumerate(labels) if t.endswith("Reports"))
         win.name_input.setText("Tester")
         win._on_calculate()
-        win.nav_list.setCurrentRow(len(labels) - 1)
+        win.nav_list.setCurrentRow(idx)
         assert win.page_stack.currentWidget().widget(0) is win.daily_planner
         assert win.daily_planner.plan is not None
         assert win.daily_planner.greeting.text().endswith(", Tester")

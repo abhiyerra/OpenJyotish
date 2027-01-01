@@ -603,8 +603,10 @@ class MainWindow(QMainWindow):
         ai_sub.addTab(self._build_ai_teacher_tab(), "AI Teacher")
         ai_sub.addTab(self._build_knowledge_tab(), "Knowledge")
         ai_sub.addTab(self._build_interpreter_tab(), "Reading")
-        ai_sub.addTab(self._build_ai_settings_tab(), "Settings")
         self.page_stack.addWidget(ai_sub)
+        # Built here (it reads the AI Chat provider widgets); shown on the
+        # Settings page at the end of the sidebar.
+        ai_settings = self._build_ai_settings_tab()
 
         # 8. Tools
         tool_sub = QTabWidget()
@@ -623,6 +625,11 @@ class MainWindow(QMainWindow):
             ai_engine_factory=self._get_ai_engine)
         reports_sub.addTab(self.yearly_horoscope, "Yearly Horoscope")
         self.page_stack.addWidget(reports_sub)
+
+        # 11. Settings
+        self.settings_tabs = QTabWidget()
+        self.settings_tabs.addTab(ai_settings, "AI")
+        self.page_stack.addWidget(self.settings_tabs)
 
         right_layout.addWidget(self.page_stack)
 
@@ -665,9 +672,10 @@ class MainWindow(QMainWindow):
             ("⇄", "Transits"),
             ("♥", "Special"),
             ("✦", "AI & Learn"),
-            ("⚙", "Tools"),
+            ("⚒", "Tools"),
             ("☉", "Wheel"),
             ("☰", "Reports"),
+            ("⚙", "Settings"),
         ]:
             item = QListWidgetItem(f"{icon}  {label}")
             self.nav_list.addItem(item)
@@ -4813,7 +4821,7 @@ class MainWindow(QMainWindow):
         layout.setSpacing(6)
 
         # Status — reads provider from Settings tab
-        self.teach_status = QLabel("Configure provider in AI Settings tab")
+        self.teach_status = QLabel("Configure the provider in Settings → AI")
         self.teach_status.setStyleSheet("color:#888;font-size:12px;padding:4px;")
         layout.addWidget(self.teach_status)
 

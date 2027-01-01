@@ -129,7 +129,7 @@ All commands accept birth data as: `"YYYY-MM-DD HH:MM TZ LAT LON"`
 
 ## GUI
 
-`openjyotish gui` or `./run.sh` — 10 main categories with sub-tabs:
+`openjyotish gui` or `./run.sh` — 12 main categories with sub-tabs:
 
 | Category | Contains |
 |----------|----------|
@@ -143,6 +143,8 @@ All commands accept birth data as: `"YYYY-MM-DD HH:MM TZ LAT LON"`
 | **AI & Learn** | AI Chat, AI Teacher, Knowledge, Reading |
 | **Tools** | Ephemeris |
 | **Wheel** | Circular natal + transit bi-wheel (Lagna-left, glyphs, drishti) |
+| **Reports** | Daily Planner, Yearly Horoscope (with AI narrative) |
+| **Settings** | AI (provider, model, context, vector DB) |
 
 **Getting started**: Fill form → "Find" city → "Now" button → "Calculate"
 
@@ -167,7 +169,7 @@ Full audit trail, per-model scorecards and setup laws: `docs/AI_LESSONS.md`.
 ### Claude Code (optional, cloud)
 
 If you have [Claude Code](https://claude.com/claude-code) installed and
-logged in, choose **`claude-cli`** as the Provider in the AI Settings tab
+logged in, choose **`claude-cli`** as the Provider in **Settings → AI**
 (or pass `--provider claude-cli` to `ai` / `teach`). The app runs
 `claude -p` as a subprocess: no server to start and no API key to enter, since
 the CLI uses your existing login. Pick `default` (your Claude Code setting),

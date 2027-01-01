@@ -39,7 +39,7 @@ def _d(d: date) -> str:
 NARRATIVE_HINT = ("Click ✦ AI Narrative to have the AI write this year's "
                   "horoscope as a readable story. It uses only the "
                   "computed report, with the provider and model from "
-                  "AI & Learn → Settings.")
+                  "Settings → AI.")
 
 
 class _NarrativeWorker(QThread):
@@ -112,7 +112,7 @@ class YearlyHoroscopeWidget(QWidget):
         self.ai_btn = QPushButton("✦ AI Narrative")
         self.ai_btn.setToolTip(
             "Have the AI write this year's horoscope as prose, using only "
-            "the computed report (provider and model from AI Settings)")
+            "the computed report (provider and model from Settings → AI)")
         self.ai_btn.clicked.connect(self.generate_narrative)
         top.addWidget(self.ai_btn)
         lay.addLayout(top)

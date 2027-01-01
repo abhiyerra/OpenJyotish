@@ -180,7 +180,10 @@ def test_main_window_yearly_tab(qapp):
     try:
         win.name_input.setText("Tester")
         win._on_calculate()
-        reports = win.page_stack.widget(win.page_stack.count() - 1)
+        labels = [win.nav_list.item(i).text()
+                  for i in range(win.nav_list.count())]
+        idx = next(i for i, t in enumerate(labels) if t.endswith("Reports"))
+        reports = win.page_stack.widget(idx)
         assert reports.tabText(1) == "Yearly Horoscope"
         assert reports.widget(1) is win.yearly_horoscope
         assert win.yearly_horoscope.report is not None

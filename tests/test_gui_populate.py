@@ -954,7 +954,7 @@ def test_chakra_tab_populate(main_window, chart):
 
 def test_birthdata_page_and_landing(main_window):
     assert main_window.nav_list.item(0).text().endswith("Birth Data")
-    assert main_window.page_stack.count() == 11
+    assert main_window.page_stack.count() == 12
     assert main_window.chart_widget is not None
     main_window._on_calculate()
     assert main_window.chart_data is not None
@@ -1050,3 +1050,17 @@ def test_tajaka_tables_fit_content(main_window, chart):
         table = getattr(main_window, attr)
         assert table.rowCount() >= 3, attr
         assert table.minimumHeight() > 100, attr
+
+
+def test_settings_page_holds_ai_settings(main_window):
+    """AI settings live on their own Settings page, not under AI & Learn."""
+    labels = [main_window.nav_list.item(i).text()
+              for i in range(main_window.nav_list.count())]
+    assert labels[-1].endswith("Settings")
+    settings = main_window.page_stack.widget(len(labels) - 1)
+    assert settings is main_window.settings_tabs
+    assert settings.tabText(0) == "AI"
+    ai_idx = next(i for i, t in enumerate(labels) if t.endswith("AI & Learn"))
+    ai_page = main_window.page_stack.widget(ai_idx)
+    assert "Settings" not in [ai_page.tabText(i)
+                              for i in range(ai_page.count())]
