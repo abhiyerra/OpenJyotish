@@ -28,13 +28,39 @@ _STRIKE_RE = re.compile(r"~~([^~]+)~~")
 _SEP_CELL_RE = re.compile(r"^:?-{2,}:?$")
 
 
+def _ui_css() -> str:
+    """Installed UI font family for Qt rich text (no missing-family scan);
+    generic fallback when no QGuiApplication exists (plain HTML use)."""
+    try:
+        from PyQt6.QtGui import QGuiApplication
+        if QGuiApplication.instance() is not None:
+            from jhora.ui.fonts import ui_family
+            # Double quotes: these sit inside single-quoted style='…'.
+            return f'"{ui_family()}"'
+    except Exception:
+        pass
+    return "sans-serif"
+
+
+def _mono_css() -> str:
+    try:
+        from PyQt6.QtGui import QGuiApplication
+        if QGuiApplication.instance() is not None:
+            from jhora.ui.fonts import mono_family
+            return f'"{mono_family()}"'
+    except Exception:
+        pass
+    return "monospace"
+
+
 def _inline(text: str) -> str:
     """Escape and apply inline Markdown (code, bold, italic, strike, links)."""
     text = html.escape(text)
     text = _LINK_RE.sub(r'<a href="\2">\1</a>', text)
     text = _CODE_RE.sub(r"<code style='background:%(bg)s; padding:1px 4px; "
-                        r"border-radius:4px; font-family:Consolas,monospace;"
-                        r"'>\1</code>" % {"bg": CODE_BG}, text)
+                        r"border-radius:4px; font-family:%(mono)s;"
+                        r"'>\1</code>" % {"bg": CODE_BG,
+                                           "mono": _mono_css()}, text)
     text = _BOLD_RE.sub(lambda m: "<b>%s</b>" % (m.group(1) or m.group(2)), text)
     text = _ITALIC_RE.sub(lambda m: "<i>%s</i>" % (m.group(1) or m.group(2)), text)
     text = _STRIKE_RE.sub(r"<s>\1</s>", text)
@@ -67,7 +93,7 @@ def _render_code(lang: str, content: str) -> str:
     esc = html.escape(content)
     return (f"<pre style='background:{CODE_BG}; border:1px solid {BORDER}; "
             f"border-radius:6px; padding:8px; white-space:pre-wrap; "
-            f"font-family:Consolas,monospace;'>{esc}</pre>")
+            f"font-family:{_mono_css()};'>{esc}</pre>")
 
 
 def _render_table(rows: list) -> str:
@@ -206,7 +232,7 @@ def md_document(text: str, size_px: int = 15) -> str:
         "<!DOCTYPE HTML PUBLIC '-//W3C//DTD HTML 4.0//EN' "
         "'http://www.w3.org/TR/REC-html40/strict.dtd'>"
         "<html><head><meta charset='utf-8'></head>"
-        f"<body style='font-family:Segoe UI, sans-serif; font-size:{size_px}px; "
+        f"<body style='font-family:{_ui_css()}; font-size:{size_px}px; "
         f"color:{TEXT};'>{md_to_html(text)}</body></html>"
     )
 

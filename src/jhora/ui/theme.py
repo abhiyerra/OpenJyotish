@@ -202,6 +202,8 @@ QMessageBox QPushButton {{ background-color: {GOLD}; color: #14100a;
 
 def apply_theme(app) -> None:
     """Apply the OpenJyotish theme to a QApplication."""
-    from PyQt6.QtGui import QFont
+    from jhora.ui.fonts import ui_font
     app.setStyleSheet(STYLESHEET)
-    app.setFont(QFont("Segoe UI", 10))
+    # The platform UI font (a named family like "Segoe UI" is missing off
+    # Windows and costs Qt a font-alias scan on every launch).
+    app.setFont(ui_font(10))

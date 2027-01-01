@@ -7,6 +7,8 @@ from PyQt6.QtCore import Qt, QRectF
 from PyQt6.QtGui import QPainter, QColor, QFont, QPen, QBrush
 from PyQt6.QtWidgets import QWidget
 
+from jhora.ui.fonts import ui_font
+
 from jhora.charts.chart import ChartData
 from jhora.dasas.vimsottari import VimsottariDasa
 
@@ -96,7 +98,7 @@ class DasaTimelineWidget(QWidget):
 
             # Label
             p.setPen(QColor("#e0e0e0"))
-            font = QFont("sans-serif", 10)
+            font = ui_font(10)
             font.setBold(md.start_date <= self._now <= md.end_date)
             p.setFont(font)
             p.drawText(QRectF(0, y + i * (bar_h + gap), 130, bar_h),
@@ -111,7 +113,7 @@ class DasaTimelineWidget(QWidget):
                 p.drawLine(marker_x, y + i * (bar_h + gap) - 3,
                           marker_x, y + i * (bar_h + gap) + bar_h + 3)
                 p.setPen(QColor("#ffffff"))
-                p.setFont(QFont("sans-serif", 8))
+                p.setFont(ui_font(8))
                 p.drawText(marker_x - 15, y + i * (bar_h + gap) + bar_h + 14, "NOW")
 
             # Age labels (only when clear of the lord-name column)
@@ -119,7 +121,7 @@ class DasaTimelineWidget(QWidget):
             age_end = (md.end_date - self.chart_data.birth_date).total_seconds() / (365.25 * 86400) if self.chart_data else 0
             if bw > 64 and 10 + x > 140:
                 p.setPen(_label_pen(_PLANET_COLORS.get(md.lord_name, "#666")))
-                age_font = QFont("sans-serif", 9)
+                age_font = ui_font(9)
                 age_font.setBold(True)
                 p.setFont(age_font)
                 p.drawText(QRectF(10 + x + 4, y + i * (bar_h + gap), bw - 8, bar_h),
@@ -143,7 +145,7 @@ class DasaTimelineWidget(QWidget):
                     p.drawRoundedRect(QRectF(10 + ax, ad_y + j * (ad_h + 2), aw, ad_h), 2, 2)
                     if aw > 44:
                         p.setPen(_label_pen(ac_hex))
-                        ad_font = QFont("sans-serif", 8)
+                        ad_font = ui_font(8)
                         ad_font.setBold(True)
                         p.setFont(ad_font)
                         p.drawText(QRectF(10 + ax + 2, ad_y + j * (ad_h + 2), aw - 4, ad_h),

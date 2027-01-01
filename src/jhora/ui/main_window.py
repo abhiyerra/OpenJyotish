@@ -17,6 +17,7 @@ from PyQt6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox, Q
                              QTimeEdit, QVBoxLayout, QWidget)
 
 from jhora.ai.engine import PROVIDERS, AiConfig, AiEngine
+from jhora.ui.fonts import mono_family, mono_font, ui_font
 from jhora.ui.richtext import apply_output_font, md_document
 from jhora.calc.ashtakavarga import (_OCCUPANT_GRAHAS, all_bhinna_ashtakavarga,
                                      kakshya_bindu_table, sarva_ashtakavarga,
@@ -721,8 +722,7 @@ class MainWindow(QMainWindow):
         lay.addWidget(hint)
         row = QHBoxLayout()
         row.setSpacing(6)
-        mono = QFont("Menlo")
-        mono.setStyleHint(QFont.StyleHint.Monospace)
+        mono = mono_font()
         self.cli_birthdata = QLineEdit()
         self.cli_birthdata.setReadOnly(True)
         self.cli_birthdata.setFont(mono)
@@ -4206,7 +4206,7 @@ class MainWindow(QMainWindow):
                 item = QTableWidgetItem(text)
                 item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
                 item.setTextAlignment(Qt.AlignmentFlag.AlignCenter)
-                item.setFont(QFont("sans-serif", 11, QFont.Weight.Bold))
+                item.setFont(ui_font(11, QFont.Weight.Bold))
                 item.setToolTip(tip)
                 if idx == ref:
                     item.setForeground(black)
@@ -5812,7 +5812,7 @@ class MainWindow(QMainWindow):
                 return match.group(0) # Not a valid rich tag, leave alone
                 
             text = re.sub(r'\[([^/\[\]]+)\]', replacer, text)
-            return f"<div style='font-family: Consolas, monospace; font-size: 15px; white-space: pre-wrap; word-break: break-word;'>{text}</div>"
+            return f"<div style='font-family: \"{mono_family()}\"; font-size: 15px; white-space: pre-wrap; word-break: break-word;'>{text}</div>"
 
         from jhora.calc.muhurta import _tithi, _RAHU_PERIOD_INDEX
         now = datetime.now()

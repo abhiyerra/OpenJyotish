@@ -13,6 +13,8 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtGui import QBrush, QColor, QFont, QPainter, QPainterPath, QPen
 from PyQt6.QtWidgets import QToolTip, QWidget
 
+from jhora.ui.fonts import ui_font
+
 from jhora.calc.avastha import avastha_of
 from jhora.calc.combustion import combust_planets
 from jhora.calc.drishti import ALL_GRAHAS
@@ -119,7 +121,7 @@ class WheelWidget(QWidget):
         painter.fillRect(self.rect(), QColor(s.colors["background"]))
         if self.chart_data is None:
             painter.setPen(QColor(s.colors["text"]))
-            painter.setFont(QFont("sans-serif", 14))
+            painter.setFont(ui_font(14))
             painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter,
                              "Calculate a chart to open the wheel")
             return
@@ -163,11 +165,11 @@ class WheelWidget(QWidget):
                 break
         head, sub = self._details(g, lon, int(lagna // 30) % 12, natal)
         painter.setPen(QColor(s.colors["benefic"]))
-        painter.setFont(QFont("sans-serif", 13, QFont.Weight.Bold))
+        painter.setFont(ui_font(13, QFont.Weight.Bold))
         painter.drawText(int(cx) - 200, int(cy) - 34, 400, 24,
                          Qt.AlignmentFlag.AlignCenter, head)
         painter.setPen(QColor(s.colors["text"]))
-        painter.setFont(QFont("sans-serif", 10))
+        painter.setFont(ui_font(10))
         painter.drawText(int(cx) - 200, int(cy) - 8, 400, 22,
                          Qt.AlignmentFlag.AlignCenter, sub)
 
@@ -211,14 +213,14 @@ class WheelWidget(QWidget):
                              (inner + outer) / 2.0)
             text, family, is_glyph = glyphs.glyph_for_rasi(rasi)
             painter.setPen(QColor(s.colors["text"]))
-            font = QFont(family if family else "sans-serif",
-                         int(13 * s.symbol_scale))
+            font = (QFont(family, int(13 * s.symbol_scale)) if family
+                    else ui_font(int(13 * s.symbol_scale)))
             painter.setFont(font)
             painter.drawText(int(mx) - 20, int(my) - 20, 40, 40,
                              Qt.AlignmentFlag.AlignCenter, text)
             # Whole-sign house number at the segment's inner edge.
             hx, hy = project(start_lon + 15.0, lagna, cx, cy, inner + 2)
-            painter.setFont(QFont("sans-serif", int(9 * s.symbol_scale)))
+            painter.setFont(ui_font(int(9 * s.symbol_scale)))
             painter.setPen(QColor(s.colors["ring"]))
             painter.drawText(int(hx) - 20, int(hy) - 10, 40, 20,
                              Qt.AlignmentFlag.AlignCenter,
@@ -234,7 +236,7 @@ class WheelWidget(QWidget):
         _theta = _math.radians(180.0)
         _nx, _ny = _math.sin(_theta), _math.cos(_theta)
         painter.setPen(QColor(s.colors["benefic"]))
-        painter.setFont(QFont("sans-serif", int(9 * s.symbol_scale)))
+        painter.setFont(ui_font(int(9 * s.symbol_scale)))
         painter.drawText(int((lx0 + lx) / 2 + _nx * 16) - 40,
                          int((ly0 + ly) / 2 + _ny * 16) - 10, 80, 20,
                          Qt.AlignmentFlag.AlignCenter,
@@ -304,7 +306,7 @@ class WheelWidget(QWidget):
         for key, disp_lon, true_lon, overflow in placed:
             g = by_name[key]
             if overflow:
-                text, family = g.short_name, "sans-serif"
+                text, family = g.short_name, ""
             else:
                 text, family, _ = glyphs.glyph_for_graha(g)
             if dim:
@@ -317,11 +319,12 @@ class WheelWidget(QWidget):
                 color = s.colors["malefic"]
             x, y = project(disp_lon, lagna, cx, cy, ring_r)
             painter.setPen(QColor(color))
-            painter.setFont(QFont(family, glyph_px))
+            painter.setFont(QFont(family, glyph_px) if family
+                            else ui_font(glyph_px))
             painter.drawText(int(x) - 30, int(y) - 30, 60, 60,
                              Qt.AlignmentFlag.AlignCenter, text)
             # Inline annotation: degree + retro mark (LUNA grammar).
-            painter.setFont(QFont("sans-serif", int(9 * s.symbol_scale)))
+            painter.setFont(ui_font(int(9 * s.symbol_scale)))
             painter.setPen(QColor(s.colors["retro"]) if g in retro
                            else QColor(s.colors["text"]))
             painter.drawText(int(x) + 10, int(y) - 28, 48, 18,

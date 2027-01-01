@@ -5,6 +5,8 @@ from PyQt6.QtCore import Qt, QRectF, QPointF
 from PyQt6.QtGui import QPainter, QColor, QPen, QFont, QFontMetrics, QBrush
 from PyQt6.QtWidgets import QWidget
 
+from jhora.ui.fonts import ui_font
+
 from jhora.types.graha import Graha
 from jhora.types.rasi import Rasi
 from jhora.charts.chart import ChartData, VargaPosition
@@ -136,7 +138,7 @@ class ChartWidget(QWidget):
 
         if self.chart_data is None:
             painter.setPen(PALETTE["text_dim"])
-            painter.setFont(QFont("sans-serif", 16))
+            painter.setFont(ui_font(16))
             painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter,
                              "Enter birth data\nand click Calculate")
             return
@@ -200,7 +202,7 @@ class ChartWidget(QWidget):
         painter.setBrush(QBrush(PALETTE["cell_bg"]))
         painter.drawRect(cr.toRect())
         painter.setPen(PALETTE["text_dim"])
-        painter.setFont(QFont("sans-serif", 11))
+        painter.setFont(ui_font(11))
         painter.drawText(cr, Qt.AlignmentFlag.AlignCenter,
                          f"{self.chart_data.ayanamsa_name.title()}\n{self.chart_data.ayanamsa_value:.4f}°")
 
@@ -233,7 +235,7 @@ class ChartWidget(QWidget):
         painter.drawRect(cr.toRect())
 
         painter.setPen(PALETTE["accent"])
-        painter.setFont(QFont("sans-serif", 11, QFont.Weight.Bold))
+        painter.setFont(ui_font(11, QFont.Weight.Bold))
         painter.drawText(cr, Qt.AlignmentFlag.AlignCenter,
                          f"Asc\n{asc_rasi.short_name}")
 
@@ -272,8 +274,8 @@ class ChartWidget(QWidget):
         outer_r = size / 2
         mid_r = size * 0.36
         inner_r = size * 0.18
-        label_r = outer_r - QFontMetrics(QFont("sans-serif", 8, QFont.Weight.Bold)).height() - 4
-        offset_r = inner_r + QFontMetrics(QFont("sans-serif", 8, QFont.Weight.Bold)).height()
+        label_r = outer_r - QFontMetrics(ui_font(8, QFont.Weight.Bold)).height() - 4
+        offset_r = inner_r + QFontMetrics(ui_font(8, QFont.Weight.Bold)).height()
 
         import math
 
@@ -313,7 +315,7 @@ class ChartWidget(QWidget):
 
             lx = cx + label_r * math.cos(a)
             ly = cy + label_r * math.sin(a)
-            font = QFont("sans-serif", 8, QFont.Weight.Bold)
+            font = ui_font(8, QFont.Weight.Bold)
             painter.setFont(font)
             painter.setPen(PALETTE["lagna"] if is_asc else PALETTE["accent"])
             label = "Asc" if is_asc else rasi.short_name
@@ -331,7 +333,7 @@ class ChartWidget(QWidget):
                     self._draw_planet_glyph(painter, graha, px, py)
 
         painter.setPen(PALETTE["text_dim"])
-        painter.setFont(QFont("sans-serif", 9))
+        painter.setFont(ui_font(9))
         painter.drawText(int(cx - 40), int(cy),
                          f"{self.chart_data.ayanamsa_name.title()}\n{self.chart_data.ayanamsa_value:.4f}")
 
@@ -342,7 +344,7 @@ class ChartWidget(QWidget):
         painter.drawRect(rect.toRect())
 
     def _draw_header(self, painter: QPainter, rect: QRectF, rasi: Rasi, is_lagna: bool = False):
-        font = QFont("sans-serif", 9, QFont.Weight.Bold)
+        font = ui_font(9, QFont.Weight.Bold)
         painter.setFont(font)
         painter.setPen(PALETTE["lagna"] if is_lagna else PALETTE["accent"])
         label = "Asc" if is_lagna else rasi.short_name
@@ -354,12 +356,12 @@ class ChartWidget(QWidget):
     def _draw_house_label(self, painter: QPainter, rect: QRectF,
                           house_num: int, ras: Rasi, is_asc: bool):
         # House number top-left
-        painter.setFont(QFont("sans-serif", 8))
+        painter.setFont(ui_font(8))
         painter.setPen(PALETTE["accent"])
-        painter.drawText(int(rect.x() + 3), int(rect.y() + QFontMetrics(QFont("sans-serif", 8)).height()), str(house_num))
+        painter.drawText(int(rect.x() + 3), int(rect.y() + QFontMetrics(ui_font(8)).height()), str(house_num))
 
         # Rasi name centered
-        font = QFont("sans-serif", 9, QFont.Weight.Bold)
+        font = ui_font(9, QFont.Weight.Bold)
         painter.setFont(font)
         painter.setPen(PALETTE["lagna"] if is_asc else QColor("#ffffff"))
         label = f"Asc ({ras.short_name})" if is_asc else ras.short_name
@@ -371,10 +373,10 @@ class ChartWidget(QWidget):
     def _draw_planets(self, painter: QPainter, rect: QRectF,
                       planets: List[Tuple[Graha, float]]):
         planets.sort(key=lambda x: x[1])
-        font = QFont("sans-serif", 8, QFont.Weight.Bold)
+        font = ui_font(8, QFont.Weight.Bold)
         painter.setFont(font)
         fm = QFontMetrics(font)
-        nf = QFont("sans-serif", 7)
+        nf = ui_font(7)
         has_nav = self.navamsa_overlay and self.navamsa_data is not None
 
         n = len(planets)
@@ -420,7 +422,7 @@ class ChartWidget(QWidget):
     def _draw_markers(self, painter: QPainter, rect: QRectF,
                       markers: list):
         """Draw special lagna/upagraha labels at the bottom-right of a cell."""
-        font = QFont("sans-serif", 6)
+        font = ui_font(6)
         painter.setFont(font)
         fm = QFontMetrics(font)
         padding = 2

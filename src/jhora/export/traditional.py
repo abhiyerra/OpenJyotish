@@ -505,6 +505,7 @@ def _draw_north_indian(painter, x: float, y: float, size: float,
     """Classic North Indian diamond chart (black on white)."""
     from PyQt6.QtCore import QPointF, Qt
     from PyQt6.QtGui import QPen, QFont
+    from jhora.ui.fonts import ui_font
 
     s = size
     painter.setPen(QPen(ink, 2))
@@ -524,8 +525,8 @@ def _draw_north_indian(painter, x: float, y: float, size: float,
     painter.drawLine(QPointF(x, y), QPointF(x + s, y + s))
     painter.drawLine(QPointF(x, y + s), QPointF(x + s, y))
 
-    sign_font = QFont("Arial", 11)
-    planet_font = QFont("Arial", 13, QFont.Weight.Bold)
+    sign_font = ui_font(11)
+    planet_font = ui_font(13, QFont.Weight.Bold)
 
     for house in range(1, 13):
         sign_num = (lagna_rasi.value + house - 1) % 12 + 1  # Aries = 1
@@ -580,10 +581,11 @@ def _draw_table(painter, x: float, y: float, title: str,
     """
     from PyQt6.QtCore import QRectF, Qt
     from PyQt6.QtGui import QPen, QFont, QBrush
+    from jhora.ui.fonts import ui_font
 
-    title_font = QFont("Arial", 15, QFont.Weight.Bold)
-    head_font = QFont("Arial", 12, QFont.Weight.Bold)
-    cell_font = QFont("Arial", 12)
+    title_font = ui_font(15, QFont.Weight.Bold)
+    head_font = ui_font(12, QFont.Weight.Bold)
+    cell_font = ui_font(12)
 
     painter.setFont(title_font)
     painter.setPen(ink)
@@ -630,6 +632,7 @@ def render_traditional_report(cd: ChartData, name: str = "", sex: str = "",
     _ensure_qapp()
     from PyQt6.QtCore import QRectF, Qt
     from PyQt6.QtGui import QImage, QPainter, QColor, QPen, QFont
+    from jhora.ui.fonts import ui_font
 
     ink = QColor("#000000")
     dim = QColor("#444444")
@@ -682,7 +685,7 @@ def render_traditional_report(cd: ChartData, name: str = "", sex: str = "",
     y = M
 
     # ── Title ──
-    painter.setFont(QFont("Arial", 26, QFont.Weight.Bold))
+    painter.setFont(ui_font(26, QFont.Weight.Bold))
     painter.setPen(ink)
     painter.drawText(QRectF(0, y, W, 40), Qt.AlignmentFlag.AlignCenter,
                      "Traditional")
@@ -701,8 +704,8 @@ def render_traditional_report(cd: ChartData, name: str = "", sex: str = "",
     col_gap = 20
     col_w = (CW - 2 * pad - 3 * col_gap) / 4
     col_x = [M + pad + i * (col_w + col_gap) for i in range(4)]
-    label_font = QFont("Arial", 13, QFont.Weight.Bold)
-    value_font = QFont("Arial", 13)
+    label_font = ui_font(13, QFont.Weight.Bold)
+    value_font = ui_font(13)
     row_h = (header_h - 2 * pad) / 6.0
     for ci, col in enumerate(cols):
         ry = y + pad
@@ -719,7 +722,7 @@ def render_traditional_report(cd: ChartData, name: str = "", sex: str = "",
     y += header_h + GAP
 
     # ── Charts: Lagna (left 2/3) | Navamsa (right 1/3) ──
-    painter.setFont(QFont("Arial", 16, QFont.Weight.Bold))
+    painter.setFont(ui_font(16, QFont.Weight.Bold))
     painter.setPen(ink)
     painter.drawText(QRectF(M, y, left_w, 24),
                      Qt.AlignmentFlag.AlignCenter, "Lagna Chart")
@@ -770,7 +773,7 @@ def render_traditional_report(cd: ChartData, name: str = "", sex: str = "",
     y = chart_y + lagna_sz + GAP
 
     # ── Vimshottari Dasha (left 2/3, stretched) ──
-    painter.setFont(QFont("Arial", 16, QFont.Weight.Bold))
+    painter.setFont(ui_font(16, QFont.Weight.Bold))
     painter.setPen(ink)
     painter.drawText(QRectF(M, y, left_w, 26), Qt.AlignmentFlag.AlignCenter,
                      "Vimshottari Dasha")
@@ -779,8 +782,8 @@ def render_traditional_report(cd: ChartData, name: str = "", sex: str = "",
     boxes = _vimshottari_boxes(cd)
     box_gap = SGAP
     box_w = (left_w - 2 * box_gap) / 3.0
-    head_font = QFont("Arial", 13, QFont.Weight.Bold)
-    cell_font = QFont("Arial", 12)
+    head_font = ui_font(13, QFont.Weight.Bold)
+    cell_font = ui_font(12)
     for bi, box in enumerate(boxes):
         brow, bcol = divmod(bi, 3)
         bx = M + bcol * (box_w + box_gap)
@@ -809,7 +812,7 @@ def render_traditional_report(cd: ChartData, name: str = "", sex: str = "",
             ay += box_row_h
 
     # ── Footer ──
-    painter.setFont(QFont("Arial", 10))
+    painter.setFont(ui_font(10))
     painter.setPen(dim)
     now = datetime.now().strftime("%d/%m/%Y %H:%M")
     painter.drawText(QRectF(0, page_h - footer_h, W, 20),
