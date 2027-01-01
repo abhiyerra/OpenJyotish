@@ -1,9 +1,10 @@
-"""Chart Reading page: profile picker, nine topic cards, topic detail."""
+"""Chart Reading page: nine topic cards and topic detail for the profile
+selected in the sidebar."""
 
 from __future__ import annotations
 
 from html import escape
-from typing import Callable, Dict, List, Optional
+from typing import Callable, Dict, Optional
 
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtGui import QColor, QFont
@@ -18,7 +19,6 @@ from jhora.calc import chart_reading as cr
 from jhora.calc import yearly_horoscope as yh
 from jhora.charts.chart import ChartData
 from jhora.io import narratives as narrative_store
-from jhora.types.graha import Graha
 from jhora.ui import glyphs, theme
 from jhora.ui.fonts import ui_font
 from jhora.ui.narrative_panel import NarrativeMixin
@@ -111,8 +111,6 @@ class ChartReadingWidget(NarrativeMixin, QWidget):
     """Birth chart reading for the loaded chart."""
 
     NARRATIVE_KIND = narrative_store.CHART_READING
-    profile_requested = pyqtSignal(int)
-    add_profile_requested = pyqtSignal()
 
     def __init__(self, parent=None, ai_engine_factory: Optional[Callable] = None):
         super().__init__(parent)
@@ -131,23 +129,6 @@ class ChartReadingWidget(NarrativeMixin, QWidget):
         self.title.setObjectName("plannerGreeting")
         outer.addWidget(self.title)
 
-        # Profiles row
-        self.profile_row = QHBoxLayout()
-        self.profile_row.setSpacing(10)
-        row_host = QWidget()
-        row_host.setLayout(self.profile_row)
-        row_scroll = QScrollArea()
-        row_scroll.setWidget(row_host)
-        row_scroll.setWidgetResizable(True)
-        row_scroll.setFixedHeight(96)
-        row_scroll.setFrameShape(QFrame.Shape.NoFrame)
-        row_scroll.setVerticalScrollBarPolicy(
-            Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        row_scroll.setStyleSheet(_CLEAR_SCROLL)
-        outer.addWidget(row_scroll)
-        self.profile_buttons: List[QPushButton] = []
-        self.add_btn: Optional[QPushButton] = None
-
         self.pages = QStackedWidget()
         outer.addWidget(self.pages, 1)
 
@@ -162,8 +143,8 @@ class ChartReadingWidget(NarrativeMixin, QWidget):
             self.grid.addWidget(card, i // 2, i % 2)
             self.cards[t.key] = card
         self.grid.setRowStretch(len(cr.TOPICS) // 2 + 1, 1)
-        self.empty = QLabel("Calculate a chart, or pick a profile above, to "
-                            "see the reading.")
+        self.empty = QLabel("Pick a profile in the sidebar, or calculate a "
+                            "chart, to see the reading.")
         self.empty.setObjectName("plannerHeadline")
         self.empty.setWordWrap(True)
         cards_page = QWidget()
@@ -218,31 +199,6 @@ class ChartReadingWidget(NarrativeMixin, QWidget):
         else:
             self.show_cards()
 
-    def set_profiles(self, profiles, current_id: Optional[int] = None):
-        """Rebuild the avatar row: one button per saved profile + Add."""
-        while self.profile_row.count():
-            item = self.profile_row.takeAt(0)
-            old = item.widget()
-            if old is not None:
-                old.hide()  # gone now, not at the next event-loop pass
-                old.setParent(None)
-                old.deleteLater()
-        self.profile_buttons = []
-        for p in profiles:
-            b = self._avatar(p.name[:1].upper() or "?", p.name,
-                             selected=p.id == current_id)
-            b.setToolTip(f"Load {p.name}")
-            b.clicked.connect(lambda _c, pid=p.id:
-                              self.profile_requested.emit(int(pid)))
-            self.profile_row.addWidget(b)
-            self.profile_buttons.append(b)
-        add = self._avatar("+", "Add Profile", add=True)
-        add.setToolTip("Enter new birth data on the Birth Data page")
-        add.clicked.connect(self.add_profile_requested.emit)
-        self.profile_row.addWidget(add)
-        self.add_btn = add
-        self.profile_row.addStretch(1)
-
     def open_topic(self, key: str):
         r = self.readings.get(key)
         if r is None:
@@ -262,23 +218,6 @@ class ChartReadingWidget(NarrativeMixin, QWidget):
         self.pages.setCurrentIndex(0)
 
     # ── internals ──
-
-    def _avatar(self, letter: str, caption: str, selected: bool = False,
-                add: bool = False) -> QPushButton:
-        b = QPushButton()
-        b.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        b.setText(f"{letter}\n{caption}")
-        b.setFixedSize(92, 84)
-        ring = theme.GOLD if selected else theme.BORDER
-        fill = theme.GOLD if add else theme.BG_INPUT
-        fg = "#14100a" if add else theme.TEXT
-        b.setStyleSheet(
-            f"QPushButton {{ background: {fill}; color: {fg}; border: 2px "
-            f"solid {ring}; border-radius: 14px; font-weight: 600; "
-            f"padding: 4px; }}"
-            f"QPushButton:hover {{ border-color: {theme.GOLD}; }}")
-        b.setProperty("selected", selected)
-        return b
 
     def _render(self):
         has = bool(self.readings)

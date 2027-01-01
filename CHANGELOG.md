@@ -5,7 +5,7 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
 ## Unreleased
 
 ### Added
-- Chart Reading page: a profile picker and nine topic cards
+- Chart Reading page: nine topic cards for the profile selected in the sidebar
   (Personality/Lagna, True Essence/Moon, External Persona/Sun, Karmic
   Blueprint/Rahu-Ketu, then Mars, Mercury, Venus, Jupiter, Saturn). Each
   opens the placements (sign, whole-sign house, nakshatra, dignity,

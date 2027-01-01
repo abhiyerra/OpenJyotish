@@ -144,25 +144,6 @@ def test_widget_cards_and_detail(qapp, ref_chart):
     assert w.pages.currentIndex() == 0 and w.report is None
 
 
-def test_widget_profiles_row(qapp, ref_chart):
-    from jhora.io.profiles import Profile
-    from jhora.ui.chart_reading_widget import ChartReadingWidget
-    w = ChartReadingWidget()
-    people = [Profile(name="Abhi", year=1, month=1, day=1, id=1),
-              Profile(name="Naga", year=1, month=1, day=1, id=2)]
-    w.set_profiles(people, current_id=2)
-    assert [b.text() for b in w.profile_buttons] == ["A\nAbhi", "N\nNaga"]
-    assert w.profile_buttons[1].property("selected")
-    got, added = [], []
-    w.profile_requested.connect(got.append)
-    w.add_profile_requested.connect(lambda: added.append(1))
-    w.profile_buttons[0].click()
-    w.add_btn.click()
-    assert got == [1] and added == [1]
-    w.set_profiles(people[:1])
-    assert len(w.profile_buttons) == 1
-
-
 def test_widget_ai_reading_saved_per_topic(qapp, ref_chart):
     from jhora.io import profiles as ps
     from jhora.ui.chart_reading_widget import ChartReadingWidget
@@ -203,16 +184,15 @@ def test_main_window_chart_reading_page(qapp):
         pid = win._current_profile_id
         win._on_calculate()
         assert win.chart_reading.readings
-        assert [b.text() for b in win.chart_reading.profile_buttons] == \
-            ["T\nTester"]
-        # Avatar → loads that profile; Add Profile → fresh Birth Data form.
+        assert win.chart_reading._name == "Tester"
+        # Picking a profile in the sidebar drives the page.
         win.nav_list.setCurrentRow(idx)
-        win.chart_reading.profile_buttons[0].click()
-        assert win._current_profile_id == pid
+        win.name_input.setText("Other")
+        win._on_profile_save()
+        win._load_profile(pid)
+        assert win.chart_reading._name == "Tester"
         assert win.nav_list.currentRow() == idx  # stays on the page
-        win.chart_reading.add_btn.click()
-        assert win.nav_list.currentRow() == 0
-        assert win.name_input.text() == "" and win._current_profile_id is None
+        assert not hasattr(win.chart_reading, "profile_buttons")
         assert ps.get_profile(pid) is not None  # nothing deleted
     finally:
         win.close()

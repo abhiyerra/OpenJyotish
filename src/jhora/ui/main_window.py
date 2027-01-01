@@ -625,9 +625,6 @@ class MainWindow(QMainWindow):
         # 10. Chart Reading
         self.chart_reading = ChartReadingWidget(
             ai_engine_factory=self._get_ai_engine)
-        self.chart_reading.profile_requested.connect(self._load_profile)
-        self.chart_reading.add_profile_requested.connect(
-            self._start_new_profile)
         self.page_stack.addWidget(self.chart_reading)
 
         # 11. Reports
@@ -868,8 +865,6 @@ class MainWindow(QMainWindow):
         self.profile_empty.setVisible(not people)
         self.profile_list.setVisible(bool(people))
         self._update_profile_buttons()
-        if hasattr(self, "chart_reading"):
-            self.chart_reading.set_profiles(people, self._current_profile_id)
 
     def _update_profile_buttons(self, *_):
         """Delete appears only when the Name matches a saved profile."""
@@ -979,7 +974,7 @@ class MainWindow(QMainWindow):
 
     def _load_profile(self, profile_id: int):
         """Load a saved profile into the form and calculate, staying on
-        the current page (sidebar list and Chart Reading avatars)."""
+        the current page."""
         p = profile_store.get_profile(int(profile_id))
         if p is None:
             self._refresh_profiles()
@@ -989,17 +984,6 @@ class MainWindow(QMainWindow):
         self._fill_form_from_profile(p)
         self._on_calculate(land_on_chart=False)  # stay on the current page
         self.statusBar().showMessage(f"Loaded profile: {p.name}")
-
-    def _start_new_profile(self):
-        """Chart Reading → Add Profile: a fresh Person on Birth Data."""
-        self._current_profile_id = None
-        self._set_form_profile_type(profile_store.PERSON)
-        self.name_input.clear()
-        self._refresh_profiles()
-        self.nav_list.setCurrentRow(0)
-        self.name_input.setFocus()
-        self.statusBar().showMessage(
-            "New profile: enter the birth data, then Save Profile.")
 
     def _on_profile_save(self):
         name = self.name_input.text().strip()
