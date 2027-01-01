@@ -1,0 +1,275 @@
+"""Reports → Daily Planner: greeting, day colour, week strip, day detail."""
+
+from __future__ import annotations
+
+from datetime import date as Date, datetime, timedelta
+from html import escape
+from typing import List, Optional
+
+from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import (QHBoxLayout, QLabel, QPushButton, QTextBrowser,
+                             QToolButton, QVBoxLayout, QWidget)
+
+from jhora.calc import daily_planner as dp
+from jhora.charts.chart import ChartBuilder, ChartData
+from jhora.types.graha import Graha
+from jhora.ui import theme
+
+AMBER = "#e3a83b"
+RATING_COLOR = {
+    dp.DayRating.GREEN: theme.GREEN,
+    dp.DayRating.AMBER: AMBER,
+    dp.DayRating.RED: theme.RED,
+}
+
+
+def greeting_for(hour: int) -> str:
+    if hour < 12:
+        return "Good morning"
+    if hour < 17:
+        return "Good afternoon"
+    return "Good evening"
+
+
+class DailyPlannerWidget(QWidget):
+    """Personal day rating for the loaded chart's owner."""
+
+    def __init__(self, parent=None, today=None):
+        super().__init__(parent)
+        self._today = today or Date.today  # injectable for tests
+        self._chart: Optional[ChartData] = None
+        self._name = ""
+        self._place = ""
+        self._day: Date = self._today()
+        self.week: List[dp.DayRatingInfo] = []
+        self.plan: Optional[dp.DayPlan] = None
+
+        lay = QVBoxLayout(self)
+        lay.setContentsMargins(16, 12, 16, 12)
+        lay.setSpacing(10)
+
+        self.greeting = QLabel()
+        self.greeting.setObjectName("plannerGreeting")
+        lay.addWidget(self.greeting)
+        self.headline = QLabel()
+        self.headline.setObjectName("plannerHeadline")
+        self.headline.setTextFormat(Qt.TextFormat.RichText)
+        self.headline.setWordWrap(True)
+        lay.addWidget(self.headline)
+
+        strip = QHBoxLayout()
+        strip.setSpacing(6)
+        self.prev_btn = QPushButton("◀")
+        self.prev_btn.setToolTip("Previous week")
+        self.prev_btn.setFixedSize(36, 36)
+        self.prev_btn.setStyleSheet("padding: 0; font-size: 14px;")
+        self.prev_btn.clicked.connect(lambda: self._shift(-7))
+        strip.addWidget(self.prev_btn)
+        self.day_buttons: List[QToolButton] = []
+        for i in range(7):
+            b = QToolButton()
+            b.setObjectName("plannerDay")
+            b.setCheckable(True)
+            b.setFixedSize(58, 70)
+            b.clicked.connect(lambda _c, i=i: self._select_index(i))
+            strip.addWidget(b)
+            self.day_buttons.append(b)
+        self.next_btn = QPushButton("▶")
+        self.next_btn.setToolTip("Next week")
+        self.next_btn.setFixedSize(36, 36)
+        self.next_btn.setStyleSheet("padding: 0; font-size: 14px;")
+        self.next_btn.clicked.connect(lambda: self._shift(7))
+        strip.addWidget(self.next_btn)
+        self.today_btn = QPushButton("Today")
+        self.today_btn.clicked.connect(self.go_today)
+        strip.addWidget(self.today_btn)
+        strip.addStretch(1)
+        lay.addLayout(strip)
+
+        legend = QLabel(
+            f"<span style='color:{theme.GREEN}'>●</span> Good &nbsp; "
+            f"<span style='color:{AMBER}'>●</span> Mixed &nbsp; "
+            f"<span style='color:{theme.RED}'>●</span> Weak &nbsp; "
+            f"<span style='color:{theme.TEXT}'>▢</span> today &nbsp; "
+            "★ best day of the week")
+        legend.setObjectName("plannerLegend")
+        lay.addWidget(legend)
+
+        self.detail = QTextBrowser()
+        self.detail.setObjectName("plannerDetail")
+        self.detail.setOpenExternalLinks(False)
+        lay.addWidget(self.detail, 1)
+
+        self.footer = QLabel()
+        self.footer.setObjectName("plannerFooter")
+        self.footer.setWordWrap(True)
+        lay.addWidget(self.footer)
+
+        self._render_empty()
+
+    # ── public ──
+
+    def set_person(self, name: str, chart: Optional[ChartData],
+                   place: str = ""):
+        self._name = name.strip()
+        self._chart = chart
+        self._place = place.strip()
+        self.refresh()
+
+    def go_today(self):
+        self._day = self._today()
+        self.refresh()
+
+    def select_day(self, day: Date):
+        self._day = day
+        self.refresh()
+
+    @property
+    def selected_day(self) -> Date:
+        return self._day
+
+    def refresh(self):
+        if self._chart is None:
+            self._render_empty()
+            return
+        cd = self._chart
+        moon = cd.planets[Graha.MOON].longitude
+        try:
+            self.week = dp.rate_week(self._day, moon, cd.latitude,
+                                     cd.longitude, self._tz_for)
+            self.plan = dp.plan_day(self._day, moon, cd.latitude,
+                                    cd.longitude, self._tz_for(self._day))
+        except Exception as e:  # ephemeris missing, bad tz, ...
+            self.week, self.plan = [], None
+            self._render_empty(f"Could not build the planner: {e}")
+            return
+        self._render()
+
+    # ── internals ──
+
+    def _tz_for(self, day: Date) -> float:
+        assert self._chart is not None
+        noon = datetime(day.year, day.month, day.day, 12)
+        return -ChartBuilder._parse_tz(self._chart.timezone, noon)
+
+    def _shift(self, days: int):
+        self.select_day(self._day + timedelta(days=days))
+
+    def _select_index(self, i: int):
+        if i < len(self.week):
+            self.select_day(self.week[i].day)
+
+    def _render_empty(self, message: str = ""):
+        self.greeting.setText(greeting_for(datetime.now().hour))
+        self.headline.setText(
+            escape(message) if message else
+            "Calculate a chart, or pick a profile, to see your daily planner.")
+        for b in self.day_buttons:
+            b.setText("")
+            b.setStyleSheet("")
+            b.setEnabled(False)
+            b.setChecked(False)
+        for w in (self.prev_btn, self.next_btn, self.today_btn):
+            w.setEnabled(False)
+        self.detail.setHtml("")
+        self.footer.setText("")
+
+    def _render(self):
+        plan = self.plan
+        assert plan is not None
+        info = plan.info
+        today = self._today()
+        name = self._name or "there"
+        self.greeting.setText(f"{greeting_for(datetime.now().hour)}, {name}")
+        color = RATING_COLOR[info.rating]
+        when = ("today" if self._day == today else
+                f"on {self._day.strftime('%a %d %b %Y')}")
+        article = "an" if info.rating is dp.DayRating.AMBER else "a"
+        self.headline.setText(
+            f"It's {article} <b style='color:{color}'>{info.rating.value} "
+            f"day</b> {when} for you.")
+
+        best = dp.best_day(self.week)
+        for b, d in zip(self.day_buttons, self.week):
+            c = RATING_COLOR[d.rating]
+            star = "★" if d.day == best else " "
+            b.setText(f"{star}\n{d.day.strftime('%a')[0]}\n{d.day.day}")
+            selected = d.day == self._day
+            ring = (theme.GOLD if selected else
+                    theme.TEXT if d.day == today else "transparent")
+            b.setStyleSheet(
+                f"QToolButton {{ background:{c}; color:#10131c; "
+                f"border:3px solid {ring}; border-radius:14px; "
+                f"font-weight:600; }}")
+            b.setChecked(selected)
+            b.setEnabled(True)
+            b.setToolTip(
+                f"{d.day.strftime('%A %d %b')}"
+                f"{' (today)' if d.day == today else ''}: {d.rating.value}\n"
+                f"Moon in {dp.nakshatra_name(d.nakshatra)} "
+                f"({d.moon_rasi.full_name})\n"
+                f"Tara: {d.tara.value} · Chandra Bala: "
+                f"{d.chandra_bala.value} (house {d.chandra_house})")
+        for w in (self.prev_btn, self.next_btn, self.today_btn):
+            w.setEnabled(True)
+
+        self.detail.setHtml(self._detail_html(plan))
+        cd = self._chart
+        assert cd is not None
+        tz = cd.timezone
+        where = self._place or f"{cd.latitude:.2f}, {cd.longitude:.2f}"
+        self.footer.setText(
+            f"Times are local clock time for {where} (TZ {tz}), the birth "
+            "place. The day's Moon is taken at sunrise (Lahiri).")
+
+    def _detail_html(self, plan: dp.DayPlan) -> str:
+        info = plan.info
+        color = RATING_COLOR[info.rating]
+        dim = theme.DIM
+        nak = dp.nakshatra_name(info.nakshatra)
+        tara_ok = ("good" if info.tara.auspicious else
+                   "mixed" if info.tara is dp.Tara.JANMA else "weak")
+        tara_word, tara_text = dp.TARA_MEANING[info.tara]
+        heading = ("Today's insight" if info.day == self._today()
+                   else f"Insight for {info.day.strftime('%a %d %b')}")
+        avoid_rows = "".join(
+            f"<tr><td>{escape(w.kind)}</td><td>{w.text}</td></tr>"
+            for w in plan.avoid)
+        abhijit_note = (" <span style='color:%s'>(traditionally not used on "
+                        "Wednesdays)</span>" % dim
+                        if plan.weekday_name == "Wednesday" else "")
+        return f"""
+<div style='font-size:15px'>
+<h3 style='color:{theme.GOLD};margin:0'>{heading}</h3>
+<p style='font-size:17px;font-style:italic'>{escape(plan.insight)}</p>
+<p style='color:{dim}'>✦ Based on the Moon in {nak} at sunrise</p>
+
+<h3 style='color:{color};margin-bottom:2px'>Why {info.rating.value}?</h3>
+<p style='margin-top:2px'>{escape(info.rating.summary)}</p>
+<ul>
+<li><b>Tara Bala: {info.tara.value}</b> ({tara_word}, {tara_ok}):
+    {escape(tara_text)}</li>
+<li><b>Chandra Bala: {info.chandra_bala.value}</b>:
+    {escape(dp.CHANDRA_MEANING[info.chandra_bala])}; the Moon in
+    {info.moon_rasi.full_name} is house {info.chandra_house} from it.</li>
+</ul>
+
+<h3 style='color:{theme.GOLD};margin-bottom:2px'>Panchanga</h3>
+<table cellpadding='3'>
+<tr><td style='color:{dim}'>Vara</td><td>{plan.weekday_name}</td></tr>
+<tr><td style='color:{dim}'>Tithi</td>
+    <td>{plan.paksha} {escape(plan.tithi)}</td></tr>
+<tr><td style='color:{dim}'>Nakshatra</td>
+    <td>{nak} ({plan.nakshatra_class})</td></tr>
+<tr><td style='color:{dim}'>Yoga</td><td>{escape(plan.yoga)}</td></tr>
+<tr><td style='color:{dim}'>Karana</td><td>{escape(plan.karana)}</td></tr>
+<tr><td style='color:{dim}'>Sunrise / Sunset</td>
+    <td>{dp.format_hours(plan.sunrise)} / {dp.format_hours(plan.sunset)}</td></tr>
+</table>
+
+<h3 style='color:{theme.GREEN};margin-bottom:2px'>Best window</h3>
+<p style='margin-top:2px'>{plan.abhijit.kind}: {plan.abhijit.text}{abhijit_note}</p>
+
+<h3 style='color:{theme.RED};margin-bottom:2px'>Avoid starting things</h3>
+<table cellpadding='3'>{avoid_rows}</table>
+</div>"""

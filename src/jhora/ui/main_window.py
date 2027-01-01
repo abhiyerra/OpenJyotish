@@ -41,6 +41,7 @@ from jhora.types.rasi import Rasi
 from jhora.types.varga import VargaLevel, VargaVariant
 from jhora.ui.chart_widget import ChartStyle, ChartWidget
 from jhora.ui.dasa_timeline_widget import DasaTimelineWidget
+from jhora.ui.daily_planner_widget import DailyPlannerWidget
 from jhora.ui.wheel_widget import WheelWidget
 from jhora.ui import theme
 
@@ -591,6 +592,12 @@ class MainWindow(QMainWindow):
         # 9. Wheel
         self.page_stack.addWidget(self._build_wheel_page())
 
+        # 10. Reports
+        reports_sub = QTabWidget()
+        self.daily_planner = DailyPlannerWidget()
+        reports_sub.addTab(self.daily_planner, "Daily Planner")
+        self.page_stack.addWidget(reports_sub)
+
         right_layout.addWidget(self.page_stack)
 
         # --- Sidebar navigation rail ---
@@ -634,6 +641,7 @@ class MainWindow(QMainWindow):
             ("✦", "AI & Learn"),
             ("⚙", "Tools"),
             ("☉", "Wheel"),
+            ("☰", "Reports"),
         ]:
             item = QListWidgetItem(f"{icon}  {label}")
             self.nav_list.addItem(item)
@@ -1188,6 +1196,9 @@ class MainWindow(QMainWindow):
             self._populate_points_tab(self.chart_data)
             self._populate_chakra_tab(self.chart_data)
             self._populate_wheel_page(self.chart_data)
+            self.daily_planner.set_person(self.name_input.text(),
+                                          self.chart_data,
+                                          self.city_input.text())
             self._sync_calendar_place()
             # A new chart means a new thread scope: the open threads (already
             # persisted) belong to the previous chart.

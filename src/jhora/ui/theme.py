@@ -61,6 +61,13 @@ QListWidget#profiles::item:selected {{ background-color: {SIDEBAR_SEL};
 QLabel#profileEmpty {{ color: {DIM}; font-size: 11px;
                       padding: 6px 22px; }}
 
+/* ── Reports → Daily Planner ── */
+QLabel#plannerGreeting {{ color: {TEXT}; font-size: 26px; }}
+QLabel#plannerHeadline {{ color: {TEXT}; font-size: 20px; }}
+QLabel#plannerLegend, QLabel#plannerFooter {{ color: {DIM}; font-size: 11px; }}
+QTextBrowser#plannerDetail {{ background: {BG_PANEL}; border: 1px solid {BORDER};
+                              border-radius: 10px; padding: 10px; }}
+
 /* ── Group boxes → cards ── */
 QGroupBox {{ color: {GOLD}; font-weight: bold; font-size: 13px;
             background-color: {BG_PANEL};
