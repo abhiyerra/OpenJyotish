@@ -42,6 +42,7 @@ from jhora.types.varga import VargaLevel, VargaVariant
 from jhora.ui.chart_widget import ChartStyle, ChartWidget
 from jhora.ui.dasa_timeline_widget import DasaTimelineWidget
 from jhora.ui.daily_planner_widget import DailyPlannerWidget
+from jhora.ui.yearly_horoscope_widget import YearlyHoroscopeWidget
 from jhora.ui.wheel_widget import WheelWidget
 from jhora.ui import theme
 
@@ -609,6 +610,8 @@ class MainWindow(QMainWindow):
         self.daily_planner = DailyPlannerWidget(
             atlas_factory=self._init_atlas)
         reports_sub.addTab(self.daily_planner, "Daily Planner")
+        self.yearly_horoscope = YearlyHoroscopeWidget()
+        reports_sub.addTab(self.yearly_horoscope, "Yearly Horoscope")
         self.page_stack.addWidget(reports_sub)
 
         right_layout.addWidget(self.page_stack)
@@ -1258,6 +1261,10 @@ class MainWindow(QMainWindow):
             self.daily_planner.set_person(
                 self.name_input.text(), self.chart_data,
                 self.city_input.text(),
+                individual=(self._form_profile_type().key
+                            == profile_store.INDIVIDUAL))
+            self.yearly_horoscope.set_person(
+                self.name_input.text(), self.chart_data,
                 individual=(self._form_profile_type().key
                             == profile_store.INDIVIDUAL))
             self._sync_calendar_place()
