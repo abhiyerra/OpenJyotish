@@ -355,9 +355,9 @@ def yearly_prompt(cd: ChartData, facts: str, subject: str = "you",
     must not add positions, dates or periods of its own.
     """
     who = ("the person (address them as \"you\")" if individual else
-           f"{subject} (not a person: an organization, country, marriage "
-           "or event chart; write about it in the third person and read "
-           "health and relationships in that collective sense)")
+           f"{subject} (not a person: a marriage, home, organization, "
+           "product or nation chart; write about it in the third person "
+           "and read health and relationships in that collective sense)")
     sections = {
         "chart": f"--- NATAL CHART ---\n{_chart_compact(cd)}",
         "facts": f"--- COMPUTED YEAR (authoritative) ---\n{facts}",
