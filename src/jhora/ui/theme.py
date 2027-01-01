@@ -58,6 +58,9 @@ QListWidget#profiles::item {{ color: {TEXT}; padding: 6px 14px;
 QListWidget#profiles::item:hover {{ background-color: {BG_HOVER}; }}
 QListWidget#profiles::item:selected {{ background-color: {SIDEBAR_SEL};
                                       color: {GOLD}; }}
+/* type group headers are disabled items */
+QListWidget#profiles::item:disabled {{ color: {DIM}; background: transparent;
+                                      padding: 8px 6px 2px 6px; }}
 QLabel#profileEmpty {{ color: {DIM}; font-size: 11px;
                       padding: 6px 22px; }}
 

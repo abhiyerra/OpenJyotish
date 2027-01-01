@@ -104,6 +104,7 @@ class DailyPlannerWidget(QWidget):
         self._chart: Optional[ChartData] = None
         self._name = ""
         self._place = ""
+        self._individual = True
         self._loc: Optional[PlannerLocation] = None
         self._day: Date = self._today()
         self.week: List[dp.DayRatingInfo] = []
@@ -349,7 +350,10 @@ class DailyPlannerWidget(QWidget):
     # ── public ──
 
     def set_person(self, name: str, chart: Optional[ChartData],
-                   place: str = ""):
+                   place: str = "", individual: bool = True):
+        """``individual`` False (a marriage, organization, country...)
+        speaks about the chart by name instead of "you"."""
+        self._individual = individual
         self._name = name.strip()
         self._chart = chart
         self._place = place.strip()
@@ -425,15 +429,20 @@ class DailyPlannerWidget(QWidget):
         assert plan is not None
         info = plan.info
         today = self._today()
-        name = self._name or "there"
-        self.greeting.setText(f"{greeting_for(datetime.now().hour)}, {name}")
+        hello = greeting_for(datetime.now().hour)
+        if self._individual:
+            self.greeting.setText(f"{hello}, {self._name or 'there'}")
+            whom = "you"
+        else:
+            self.greeting.setText(hello)
+            whom = escape(self._name) if self._name else "this chart"
         color = RATING_COLOR[info.rating]
         when = ("today" if self._day == today else
                 f"on {self._day.strftime('%a %d %b %Y')}")
         article = "an" if info.rating is dp.DayRating.AMBER else "a"
         self.headline.setText(
             f"It's {article} <b style='color:{color}'>{info.rating.value} "
-            f"day</b> {when} for you.")
+            f"day</b> {when} for {whom}.")
 
         best = dp.best_day(self.week)
         for b, d in zip(self.day_buttons, self.week):

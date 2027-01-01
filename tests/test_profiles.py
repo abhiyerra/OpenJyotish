@@ -161,7 +161,7 @@ def test_columns_added_to_existing_charts_table(tmp_path):
     con.close()
     db.set_db_path(path)
     cols = {r[1] for r in db.get_db().execute("PRAGMA table_info(charts)")}
-    assert {"sex", "tz", "nodes"} <= cols
+    assert {"sex", "tz", "nodes", "profile_type"} <= cols
     assert [p.name for p in ps.list_profiles()] == ["Kept"]
 
 
@@ -324,3 +324,99 @@ class TestGui:
         window.resize(1200, 800)
         window.show()
         assert window.nav_list.verticalScrollBar().maximum() == 0
+
+
+# ── Profile types ───────────────────────────────────────────────────────
+
+class TestProfileTypes:
+    def test_types_offered(self):
+        labels = [t.label for t in ps.PROFILE_TYPES]
+        assert labels[0] == "Individual"
+        assert {"Marriage", "Organization", "Country"} <= set(labels)
+        assert len({t.key for t in ps.PROFILE_TYPES}) == len(labels)
+
+    @pytest.mark.parametrize("key, label", [
+        ("marriage", "Marriage"), ("COUNTRY", "Country"),
+        ("", "Individual"), (None, "Individual"), ("bogus", "Individual"),
+    ])
+    def test_lookup_defaults_to_individual(self, key, label):
+        assert ps.profile_type(key).label == label
+
+    def test_type_round_trips(self):
+        pid = ps.save_profile(_ravi(name="India", type="country",
+                                    sex="Male"))
+        got = ps.get_profile(pid)
+        assert got.type == "country" and not got.is_individual
+        assert got.sex == ""  # sex only applies to individuals
+
+    def test_legacy_rows_are_individuals(self):
+        from jhora.core.database import get_db
+        pid = ps.save_profile(_ravi())
+        get_db().execute("UPDATE charts SET profile_type = '' WHERE id = ?",
+                         (pid,))
+        assert ps.get_profile(pid).type == ps.INDIVIDUAL
+
+
+def _set_type(w, key):
+    w.profile_type_combo.setCurrentIndex(
+        w.profile_type_combo.findData(key))
+
+
+class TestProfileTypeGui:
+    def test_type_row_first_and_default_individual(self, window):
+        assert window.profile_type_combo.currentData() == ps.INDIVIDUAL
+        assert window._birth_form.isRowVisible(window._sex_row)
+        assert window.name_input.placeholderText() == "Person's name"
+
+    def test_non_individual_hides_sex_and_relabels(self, window):
+        _set_type(window, "organization")
+        assert not window._birth_form.isRowVisible(window._sex_row)
+        assert window.name_input.placeholderText() == "Organization name"
+        assert "founding" in window.time_input.toolTip()
+        assert window._form_sex() == ""
+        _set_type(window, ps.INDIVIDUAL)
+        assert window._birth_form.isRowVisible(window._sex_row)
+
+    def test_save_and_reload_keeps_type(self, window):
+        _fill(window, "Acme Corp")
+        _set_type(window, "organization")
+        window._on_profile_save()
+        _set_type(window, ps.INDIVIDUAL)
+        from PyQt6.QtCore import Qt
+        item = window.profile_list.findItems(
+            "Acme Corp", Qt.MatchFlag.MatchContains)[0]
+        window._on_profile_selected(item)
+        assert window.profile_type_combo.currentData() == "organization"
+        assert ps.find_profile("Acme Corp").sex == ""
+        # Planner speaks about the chart, not "you".
+        assert window.daily_planner.greeting.text().count(",") == 0
+        assert "for Acme Corp" in window.daily_planner.headline.text()
+
+    def test_sidebar_plain_list_with_one_type(self, window):
+        _fill(window, "Ravi")
+        window._on_profile_save()
+        _fill(window, "Sita")
+        window._on_profile_save()
+        assert _names(window) == ["Ravi", "Sita"]
+
+    def test_sidebar_groups_by_type(self, window):
+        from PyQt6.QtCore import Qt
+        for name, key in (("Zed", ps.INDIVIDUAL), ("India", "country"),
+                          ("Acme", "organization"), ("Ann", ps.INDIVIDUAL),
+                          ("Ravi & Sita", "marriage")):
+            _fill(window, name)
+            _set_type(window, key)
+            window._on_profile_save()
+        assert [n.strip() for n in _names(window)] == [
+            "PEOPLE", "Ann", "Zed", "MARRIAGES", "Ravi & Sita",
+            "ORGANIZATIONS", "Acme", "COUNTRIES", "India"]
+        header = window.profile_list.item(0)
+        assert header.flags() == Qt.ItemFlag.NoItemFlags
+        window._on_profile_selected(header)  # ignored, no crash
+        assert "Country" in window.profile_list.item(8).toolTip()
+
+    def test_browse_load_restores_type(self, window):
+        from jhora.io.jhd_parser import load_chart_from_db
+        pid = ps.save_profile(_ravi(name="Wedding", type="marriage"))
+        window._fill_form_from_saved_chart(load_chart_from_db(pid))
+        assert window.profile_type_combo.currentData() == "marriage"

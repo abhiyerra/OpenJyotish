@@ -163,6 +163,7 @@ _PROFILE_COLUMNS = (
     ("sex", "TEXT DEFAULT ''"),
     ("tz", "TEXT DEFAULT ''"),  # timezone exactly as typed in the form
     ("nodes", "TEXT DEFAULT ''"),  # mean | true ('' = app default)
+    ("profile_type", "TEXT DEFAULT ''"),  # see io.profiles.PROFILE_TYPES
 )
 
 

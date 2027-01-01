@@ -126,9 +126,9 @@ TARA_MEANING = {
 }
 
 CHANDRA_MEANING = {
-    ChandraBala.GOOD: "the Moon is well placed from your Moon sign",
-    ChandraBala.NEUTRAL: "the Moon is neutral from your Moon sign",
-    ChandraBala.BAD: "the Moon is weak from your Moon sign (4th, 8th "
+    ChandraBala.GOOD: "the Moon is well placed from the natal Moon sign",
+    ChandraBala.NEUTRAL: "the Moon is neutral from the natal Moon sign",
+    ChandraBala.BAD: "the Moon is weak from the natal Moon sign (4th, 8th "
                      "or 12th)",
 }
 

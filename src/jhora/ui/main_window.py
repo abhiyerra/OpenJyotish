@@ -214,6 +214,13 @@ class MainWindow(QMainWindow):
         # Profile row: person's name + save/delete (profiles list lives in
         # the sidebar; see _build_profiles_panel).
         self._current_profile_id: Optional[int] = None
+        self.profile_type_combo = QComboBox()
+        for t in profile_store.PROFILE_TYPES:
+            self.profile_type_combo.addItem(t.label, t.key)
+        self.profile_type_combo.setMaximumWidth(200)
+        self.profile_type_combo.setToolTip(
+            "What this chart is for: a person, a marriage, an organization, "
+            "a country...")
         self.name_input = QLineEdit()
         self.name_input.setPlaceholderText("Person's name")
         self.name_input.setMaximumWidth(200)
@@ -236,10 +243,15 @@ class MainWindow(QMainWindow):
         name_row.addWidget(self.profile_delete_btn)
         name_row.addStretch()
 
+        form.addRow("Type:", self.profile_type_combo)
         form.addRow("Name:", name_row)
         form.addRow("Date:", self.date_input)
         form.addRow("Time:", self.time_input)
         form.addRow("Sex:", sex_row)
+        self._birth_form, self._sex_row = form, sex_row
+        self.profile_type_combo.currentIndexChanged.connect(
+            self._on_profile_type_changed)
+        self._on_profile_type_changed()
         form.addRow("City:", city_row)
         form.addRow("TZ:", tz_row)
         form.addRow(latlon_row)
@@ -704,11 +716,29 @@ class MainWindow(QMainWindow):
             self.statusBar().showMessage(f"Could not load profiles: {e}")
         self.profile_list.blockSignals(True)
         self.profile_list.clear()
+        # Group by type (in PROFILE_TYPES order) once there is more than
+        # one; a list of only people stays a plain list.
+        grouped = len({p.type for p in people}) > 1
+        order = [t.key for t in profile_store.PROFILE_TYPES]
+        people.sort(key=lambda p: order.index(p.type))  # stable: keeps A-Z
+        last_type = None
         for p in people:
+            ptype = profile_store.profile_type(p.type)
+            if grouped and p.type != last_type:
+                header = QListWidgetItem(ptype.plural.upper())
+                header.setFlags(Qt.ItemFlag.NoItemFlags)
+                header.setForeground(QBrush(QColor(theme.DIM)))
+                hf = header.font()
+                hf.setPointSizeF(max(hf.pointSizeF() - 2, 7))
+                hf.setBold(True)
+                header.setFont(hf)
+                self.profile_list.addItem(header)
+                last_type = p.type
             item = QListWidgetItem(p.name)
             item.setData(Qt.ItemDataRole.UserRole, p.id)
             place = f" · {p.city}" if p.city else ""
-            item.setToolTip(f"{p.year:04d}-{p.month:02d}-{p.day:02d} "
+            item.setToolTip(f"{ptype.label} · "
+                            f"{p.year:04d}-{p.month:02d}-{p.day:02d} "
                             f"{p.hour:02d}:{p.minute:02d}{place}")
             self.profile_list.addItem(item)
             if p.id == self._current_profile_id:
@@ -745,12 +775,37 @@ class MainWindow(QMainWindow):
             hour=qt.hour(), minute=qt.minute(), second=qt.second(),
             tz=tz, latitude=float(lat_s), longitude=float(lon_s),
             city=self.city_input.text().strip(),
-            sex="Male" if self.sex_male.isChecked() else "Female",
+            sex=self._form_sex(),
             ayanamsa=self.ayanamsa_combo.currentText().lower(),
             nodes=self.nodes_combo.currentText(),
+            type=self._form_profile_type().key,
         )
 
+    def _form_profile_type(self) -> "profile_store.ProfileType":
+        return profile_store.profile_type(self.profile_type_combo.currentData())
+
+    def _form_sex(self) -> str:
+        """Sex only applies to an individual's chart."""
+        if self._form_profile_type().key != profile_store.INDIVIDUAL:
+            return ""
+        return "Male" if self.sex_male.isChecked() else "Female"
+
+    def _set_form_profile_type(self, key: Optional[str]):
+        idx = self.profile_type_combo.findData(
+            profile_store.profile_type(key).key)
+        self.profile_type_combo.setCurrentIndex(max(idx, 0))
+        self._on_profile_type_changed()
+
+    def _on_profile_type_changed(self, *_):
+        t = self._form_profile_type()
+        individual = t.key == profile_store.INDIVIDUAL
+        self._birth_form.setRowVisible(self._sex_row, individual)
+        self.name_input.setPlaceholderText(t.name_hint)
+        self.date_input.setToolTip(f"Local date of the {t.time_label}")
+        self.time_input.setToolTip(f"Local time of the {t.time_label}")
+
     def _fill_form_from_profile(self, p: "profile_store.Profile"):
+        self._set_form_profile_type(p.type)
         self.name_input.setText(p.name)
         self.date_input.setDate(QDate(p.year, p.month, p.day))
         self.time_input.setTime(QTime(p.hour, p.minute, p.second))
@@ -774,6 +829,8 @@ class MainWindow(QMainWindow):
 
     def _on_profile_selected(self, item: QListWidgetItem):
         profile_id = item.data(Qt.ItemDataRole.UserRole)
+        if profile_id is None:  # a type group header
+            return
         p = profile_store.get_profile(int(profile_id))
         if p is None:
             self._refresh_profiles()
@@ -788,7 +845,8 @@ class MainWindow(QMainWindow):
         name = self.name_input.text().strip()
         if not name:
             name, ok = QInputDialog.getText(
-                self, "Save Profile", "Person's name:",
+                self, "Save Profile",
+                f"{self._form_profile_type().name_hint}:",
                 text=self.city_input.text().strip())
             name = name.strip()
             if not ok or not name:
@@ -1168,7 +1226,7 @@ class MainWindow(QMainWindow):
             hour = qt.hour() + qt.minute() / 60.0 + qt.second() / 3600.0
 
             self.statusBar().showMessage("Calculating...")
-            sex_val = "Male" if self.sex_male.isChecked() else "Female"
+            sex_val = self._form_sex()
             self.chart_data = self.builder.build(
                 year=year, month=month, day=day,
                 hour=hour, lat=lat, lon=lon,
@@ -1197,9 +1255,11 @@ class MainWindow(QMainWindow):
             self._populate_points_tab(self.chart_data)
             self._populate_chakra_tab(self.chart_data)
             self._populate_wheel_page(self.chart_data)
-            self.daily_planner.set_person(self.name_input.text(),
-                                          self.chart_data,
-                                          self.city_input.text())
+            self.daily_planner.set_person(
+                self.name_input.text(), self.chart_data,
+                self.city_input.text(),
+                individual=(self._form_profile_type().key
+                            == profile_store.INDIVIDUAL))
             self._sync_calendar_place()
             # A new chart means a new thread scope: the open threads (already
             # persisted) belong to the previous chart.
@@ -3753,7 +3813,7 @@ class MainWindow(QMainWindow):
             tz_raw = self.tz_input.text().strip()
             lat = float(self.lat_input.text().strip())
             lon = float(self.lon_input.text().strip())
-            sex_val = "Male" if self.sex_male.isChecked() else "Female"
+            sex_val = self._form_sex()
             cd = builder.build(
                 year=qd.year(), month=qd.month(), day=qd.day(),
                 hour=hour, lat=lat, lon=lon, tz=tz_raw, ayanamsa=ay,
@@ -5084,6 +5144,7 @@ class MainWindow(QMainWindow):
         self.lon_input.setText(f"{-data['longitude']:.4f}")
         if data.get("city"):
             self.city_input.setText(data["city"])
+        self._set_form_profile_type(data.get("profile_type"))
         self.setWindowTitle(f"OpenJyotish — {data['name']}")
 
     def _on_chart_browse(self):

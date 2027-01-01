@@ -3,7 +3,8 @@
 A profile is a row in the existing ``charts`` table (so charts saved
 earlier via File → Save to Database appear as profiles too), plus the
 form fields needed to restore it exactly: sex, the timezone text as typed,
-and the lunar-node mode.
+the lunar-node mode, and the profile type (a person, a marriage, an
+organization, a country...).
 
 Storage conventions match ``save_chart_to_db`` / JHD: ``tz_offset`` is
 east-positive hours (India = +5.5) and ``longitude`` is stored west-positive
@@ -13,10 +14,44 @@ form's conventions: east-positive longitude and the timezone string.
 
 from dataclasses import dataclass
 from datetime import datetime
-from typing import List, Optional
+from typing import List, NamedTuple, Optional
 
 from jhora.charts.chart import ChartBuilder
 from jhora.core.database import get_db
+
+
+class ProfileType(NamedTuple):
+    key: str  # stored in charts.profile_type
+    label: str  # singular, for the Type selector
+    plural: str  # sidebar group header
+    name_hint: str  # Name field placeholder
+    time_label: str  # what the chart's moment is
+
+
+INDIVIDUAL = "individual"
+
+PROFILE_TYPES = (
+    ProfileType(INDIVIDUAL, "Individual", "People", "Person's name",
+                "birth"),
+    ProfileType("marriage", "Marriage", "Marriages", "Couple's names",
+                "wedding"),
+    ProfileType("organization", "Organization", "Organizations",
+                "Organization name", "founding / incorporation"),
+    ProfileType("country", "Country", "Countries", "Country name",
+                "founding / independence"),
+    ProfileType("city", "City", "Cities", "City name", "founding"),
+    ProfileType("event", "Event", "Events", "Event name", "event"),
+    ProfileType("question", "Question", "Questions (Prasna)",
+                "The question asked", "question"),
+)
+_TYPES_BY_KEY = {t.key: t for t in PROFILE_TYPES}
+
+
+def profile_type(key: Optional[str]) -> ProfileType:
+    """The type for a stored key; unknown or blank means Individual
+    (charts saved before profile types existed were people)."""
+    return _TYPES_BY_KEY.get((key or "").strip().lower(),
+                             _TYPES_BY_KEY[INDIVIDUAL])
 
 
 @dataclass
@@ -35,7 +70,12 @@ class Profile:
     sex: str = ""  # "Male" | "Female" | ""
     ayanamsa: str = "lahiri"
     nodes: str = "mean"
+    type: str = INDIVIDUAL  # a PROFILE_TYPES key
     id: Optional[int] = None
+
+    @property
+    def is_individual(self) -> bool:
+        return self.type == INDIVIDUAL
 
     @property
     def time_hours(self) -> float:
@@ -68,6 +108,8 @@ def _from_row(row) -> Profile:
         sex=(row["sex"] if "sex" in keys else "") or "",
         ayanamsa=row["ayanamsa"] or "lahiri",
         nodes=(row["nodes"] if "nodes" in keys else "") or "mean",
+        type=profile_type(row["profile_type"] if "profile_type" in keys
+                          else "").key,
     )
 
 
@@ -105,7 +147,9 @@ def save_profile(p: Profile) -> int:
         time_hours=p.time_hours, tz_offset=_east_offset(p.tz, p),
         latitude=p.latitude, longitude=-p.longitude,
         ayanamsa=p.ayanamsa or "lahiri", city=p.city or "",
-        sex=p.sex or "", tz=p.tz or "", nodes=p.nodes or "mean",
+        sex=(p.sex or "") if p.is_individual else "",
+        tz=p.tz or "", nodes=p.nodes or "mean",
+        profile_type=profile_type(p.type).key,
     )
     db = get_db()
     if p.id is None:
