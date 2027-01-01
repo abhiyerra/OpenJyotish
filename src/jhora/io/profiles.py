@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import List, Optional
 
+from jhora.charts.chart import ChartBuilder
 from jhora.core.database import get_db
 
 
@@ -41,19 +42,7 @@ class Profile:
         return self.hour + self.minute / 60.0 + self.second / 3600.0
 
 
-def format_tz_offset(east_hours: float) -> str:
-    """East-positive hours → unambiguous '+HHMM' / '-HHMM' (e.g. '-0500').
-
-    Signed decimals like '-5.0' are read as JHD west-positive by the
-    timezone parser, so legacy rows are restored in HHMM form instead.
-    """
-    sign = "+" if east_hours >= 0 else "-"
-    total = int(round(abs(east_hours) * 60))
-    return f"{sign}{total // 60:02d}{total % 60:02d}"
-
-
 def _east_offset(tz: str, p: Profile) -> float:
-    from jhora.charts.chart import ChartBuilder
     # _parse_tz is west-positive; the date resolves historical DST.
     ref = datetime(p.year, p.month, p.day, p.hour, p.minute)
     return -ChartBuilder._parse_tz(tz, ref)
@@ -63,8 +52,10 @@ def _from_row(row) -> Profile:
     keys = row.keys()
     total = int(round(float(row["time_hours"]) * 3600))
     total = min(max(total, 0), 24 * 3600 - 1)
+    # Legacy rows have no tz text: rebuild it unambiguously ('-0500'), as
+    # signed decimals like '-5.0' would parse as UTC+5.
     tz = (row["tz"] if "tz" in keys else "") or \
-        format_tz_offset(float(row["tz_offset"]))
+        ChartBuilder.format_tz(float(row["tz_offset"]))
     return Profile(
         id=row["id"],
         name=row["name"],

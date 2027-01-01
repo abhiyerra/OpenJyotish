@@ -113,9 +113,20 @@ class TestLegacyCharts:
                                             (5.75, "+0545"),
                                             (-3.5, "-0330")])
     def test_tz_rebuilt_unambiguously(self, east, text):
-        assert ps.format_tz_offset(east) == text
+        from jhora.core.database import get_db
+        pid = self._legacy(tz_offset=east, longitude=74.0)
+        get_db().execute("UPDATE charts SET tz = '' WHERE id = ?", (pid,))
+        tz = ps.get_profile(pid).tz
+        assert tz == text
         # What the form shows must parse back to the same UTC offset.
-        assert -ChartBuilder._parse_tz(text) == pytest.approx(east)
+        assert -ChartBuilder._parse_tz(tz) == pytest.approx(east)
+
+    def test_lmt_offset_keeps_fractional_minutes(self):
+        pid = self._legacy(tz_offset=4.654444, longitude=-69.82)
+        tz = ps.get_profile(pid).tz
+        assert tz == "+04:39.27"
+        assert -ChartBuilder._parse_tz(tz) == pytest.approx(4.654444,
+                                                            abs=1e-3)
 
     def test_legacy_row_loads_as_profile(self):
         pid = self._legacy(tz_offset=-5.0, longitude=74.0)
