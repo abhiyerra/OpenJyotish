@@ -610,7 +610,8 @@ class MainWindow(QMainWindow):
         self.daily_planner = DailyPlannerWidget(
             atlas_factory=self._init_atlas)
         reports_sub.addTab(self.daily_planner, "Daily Planner")
-        self.yearly_horoscope = YearlyHoroscopeWidget()
+        self.yearly_horoscope = YearlyHoroscopeWidget(
+            ai_engine_factory=self._get_ai_engine)
         reports_sub.addTab(self.yearly_horoscope, "Yearly Horoscope")
         self.page_stack.addWidget(reports_sub)
 

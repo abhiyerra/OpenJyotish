@@ -188,3 +188,123 @@ def test_main_window_yearly_tab(qapp):
     finally:
         win.close()
         win.deleteLater()
+
+
+# ── AI narrative ─────────────────────────────────────────────────────────
+
+def test_report_facts_cover_every_section(report):
+    facts = yh.report_facts(report)
+    assert "YEAR: 2027" in facts
+    for part in ("DASA PERIODS", "SLOW TRANSITS", "MONTHS", "VARSHAPHAL"):
+        assert part in facts
+    assert "Saturn transits Aries 2027-06-0" in facts
+    assert facts.count("\n- ") >= len(report.dasas) + len(report.spells) + 12
+
+
+def test_yearly_prompt_keeps_task_and_facts(ref_chart, report):
+    from jhora.ai.prompts import yearly_prompt
+    facts = yh.report_facts(report)
+    p = yearly_prompt(ref_chart, facts, max_context=8192)
+    assert "use ONLY the COMPUTED YEAR facts" in p
+    assert facts in p and "address them as" in p
+    corp = yearly_prompt(ref_chart, facts, "Acme", individual=False,
+                         max_context=8192)
+    assert "Acme" in corp and "third person" in corp
+    # A tiny budget truncates the chart/facts, never the task.
+    small = yearly_prompt(ref_chart, facts, max_context=1500)
+    assert "Begin the horoscope immediately" in small
+
+
+def test_engine_yearly_narrative_uses_facts_without_repair(ref_chart,
+                                                           report,
+                                                           monkeypatch):
+    from jhora.ai.engine import AiConfig, AiEngine
+    eng = AiEngine(AiConfig(max_context_tokens=8192))
+    seen = {}
+
+    def fake_completion(messages, on_token=None):
+        seen["messages"] = messages
+        on_token and on_token("**Overview**")
+        return "**Overview** A good year."
+    monkeypatch.setattr(eng, "_chat_completion", fake_completion)
+    monkeypatch.setattr(eng, "_repair", lambda *a, **k: pytest.fail(
+        "yearly narrative must not run the today-based repair pass"))
+    tokens = []
+    out = eng.yearly_narrative(ref_chart, yh.report_facts(report),
+                               on_token=tokens.append)
+    assert out == "**Overview** A good year." and tokens == ["**Overview**"]
+    assert seen["messages"][0]["role"] == "system"
+    assert "COMPUTED YEAR" in seen["messages"][1]["content"]
+
+
+class _FakeEngine:
+    def __init__(self, fail=False):
+        self.fail = fail
+        self.calls = []
+
+    def yearly_narrative(self, cd, facts, subject, individual,
+                         on_token=None):
+        self.calls.append((facts, subject, individual))
+        if self.fail:
+            raise RuntimeError("server offline")
+        on_token("**Overview** ")
+        on_token(f"{subject}'s year.")
+        return f"**Overview** {subject}'s year."
+
+
+def _wait(qapp, w):
+    import time
+    end = time.time() + 10
+    while w.busy and time.time() < end:
+        qapp.processEvents()
+        time.sleep(0.01)
+    qapp.processEvents()
+    assert not w.busy
+
+
+def test_widget_ai_narrative_streams_and_caches(qapp, ref_chart):
+    from jhora.ui.yearly_horoscope_widget import YearlyHoroscopeWidget
+    engine = _FakeEngine()
+    w = YearlyHoroscopeWidget(today=lambda: date(2027, 1, 1),
+                              ai_engine_factory=lambda: engine)
+    assert not w.ai_btn.isEnabled()  # no chart yet
+    w.set_person("Abhi", ref_chart)
+    assert w.ai_btn.isEnabled() and w.ai_btn.text() == "✦ AI Narrative"
+    assert "AI Narrative" in w.narrative.toPlainText()  # the hint
+
+    w.ai_btn.click()
+    assert w.views.currentWidget() is w.narrative
+    _wait(qapp, w)
+    assert "Abhi's year." in w.narrative.toPlainText()
+    facts, subject, individual = engine.calls[0]
+    assert "YEAR: 2027" in facts and subject == "Abhi" and individual
+    assert w.ai_btn.text() == "✦ Regenerate"
+
+    w.next_btn.click()  # 2028: nothing written yet
+    assert "Abhi's year." not in w.narrative.toPlainText()
+    assert w.ai_btn.text() == "✦ AI Narrative"
+    w.prev_btn.click()  # back to 2027: cached, no new call
+    assert "Abhi's year." in w.narrative.toPlainText()
+    assert len(engine.calls) == 1
+
+
+def test_widget_ai_narrative_error(qapp, ref_chart):
+    from jhora.ui.yearly_horoscope_widget import YearlyHoroscopeWidget
+    w = YearlyHoroscopeWidget(today=lambda: date(2027, 1, 1),
+                              ai_engine_factory=lambda: _FakeEngine(True))
+    w.set_person("Abhi", ref_chart)
+    w.generate_narrative()
+    _wait(qapp, w)
+    assert "server offline" in w.narrative.toPlainText()
+    assert w.ai_btn.isEnabled() and w.ai_btn.text() == "✦ AI Narrative"
+
+
+def test_widget_ai_narrative_collective_chart(qapp, ref_chart):
+    from jhora.ui.yearly_horoscope_widget import YearlyHoroscopeWidget
+    engine = _FakeEngine()
+    w = YearlyHoroscopeWidget(today=lambda: date(2027, 1, 1),
+                              ai_engine_factory=lambda: engine)
+    w.set_person("Acme", ref_chart, individual=False)
+    w.generate_narrative()
+    _wait(qapp, w)
+    assert engine.calls[0][1:] == ("Acme", False)

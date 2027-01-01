@@ -413,3 +413,53 @@ def yearly_report(cd: ChartData, year: int) -> YearlyReport:
     )
     report.highlights = _highlights(report)
     return report
+
+
+def report_facts(r: YearlyReport) -> str:
+    """The report as plain-text facts, for an AI narrative prompt."""
+    def d(x: date) -> str:
+        return x.strftime("%Y-%m-%d")
+
+    lines = [f"YEAR: {r.year} (calendar year, 1 January - 31 December)",
+             f"Natal Moon sign: {r.moon_sign.full_name}; natal Lagna: "
+             f"{r.lagna_sign.full_name}", "", "DASA PERIODS (Vimshottari):"]
+    for x in r.dasas:
+        where = f"natal house {x.house}" if x.house else "no house"
+        rules = (f", rules houses {', '.join(map(str, x.rules))}"
+                 if x.rules else "")
+        lines.append(f"- {x.level} {x.lord}: {d(x.start)} to {d(x.end)} "
+                     f"({where}{rules}; themes: {x.themes})")
+    lines += ["", "SLOW TRANSITS (sidereal sign, house from natal Moon / "
+              "from Lagna, verdict, Sarvashtakavarga bindus):"]
+    for s in r.spells:
+        start = d(s.start) if s.start_in_year else f"before {d(s.start)}"
+        end = d(s.end) if s.end_in_year else f"after {d(s.end)}"
+        retro = ", retrograde" if s.retrograde and not s.planet.is_node \
+            else ""
+        lines.append(
+            f"- {s.planet.name.title()} transits {s.sign.full_name} "
+            f"{start} to {end}{retro}: house {s.house_from_moon} from Moon "
+            f"({'favourable' if s.favourable else 'unfavourable'}), house "
+            f"{s.house_from_lagna} from Lagna "
+            f"({HOUSE_THEMES[s.house_from_lagna]}), SAV {s.sav}"
+            f"{' (strong sign)' if s.strong_sign else ''}")
+    if r.saturn_phases:
+        lines += ["", "SATURN FROM THE MOON:"]
+        lines += [f"- {p.kind}, Saturn {p.phase}: {d(p.start)} to "
+                  f"{d(p.end)}" for p in r.saturn_phases]
+    if r.varshaphal:
+        v = r.varshaphal
+        lines += ["", "VARSHAPHAL (Tajaka):",
+                  f"- Solar return {v.pravesh_local:%Y-%m-%d %H:%M} local; "
+                  f"year {v.age + 1} begins",
+                  f"- Muntha in {v.muntha_sign.full_name}, house "
+                  f"{v.muntha_house} from Lagna ({v.muntha_grade}; "
+                  f"{HOUSE_THEMES[v.muntha_house]})"]
+    lines += ["", "MONTHS (mid-month transits of Sun, Mars, Jupiter, Saturn, "
+              "Rahu from the natal Moon; house numbers from the Moon):"]
+    for m in r.months:
+        good = ", ".join(f"{g.name.title()} {h}" for g, h in m.good) or "none"
+        hard = ", ".join(f"{g.name.title()} {h}" for g, h in m.hard) or "none"
+        lines.append(f"- {m.name}: {m.rating.value}; supportive: {good}; "
+                     f"difficult: {hard}; Sun's focus: {m.focus}")
+    return "\n".join(lines)
