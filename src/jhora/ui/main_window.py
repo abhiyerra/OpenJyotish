@@ -32,6 +32,7 @@ from jhora.ephemeris.swe import SweEngine
 from jhora.io.atlas import (AtlasCity, AtlasReader, StaticAtlasReader,
                             open_default_atlas)
 from jhora.io import profiles as profile_store
+from jhora.io.birthdata import FORMAT_HINT, example_command, format_birthdata
 from jhora.io.jhd_parser import (JhdData, JhdFormat, delete_chart,
                                  export_chart_to_jhd, import_jhd_to_db,
                                  list_charts, load_chart_from_db, parse_jhd,
@@ -321,6 +322,8 @@ class MainWindow(QMainWindow):
             QListWidget::item:hover {{ background-color: #2a3350; }}
         """)
         left_layout.addWidget(self.city_results)
+        left_layout.addStretch(1)
+        left_layout.addWidget(self._build_cli_birthdata_box())
 
         # Chart
         self.chart_widget = ChartWidget()
@@ -705,6 +708,83 @@ class MainWindow(QMainWindow):
         ver.setObjectName("versionLbl")
         lay.addWidget(ver)
         return rail
+
+    # --- Command-line birth data ---
+
+    def _build_cli_birthdata_box(self) -> QGroupBox:
+        """The form as the CLI's birth-data argument, kept in sync."""
+        box = QGroupBox("Command line")
+        lay = QVBoxLayout(box)
+        lay.setSpacing(6)
+        hint = QLabel(f"Birth data for the CLI app ({FORMAT_HINT}):")
+        hint.setObjectName("cliHint")
+        lay.addWidget(hint)
+        row = QHBoxLayout()
+        row.setSpacing(6)
+        mono = QFont("Menlo")
+        mono.setStyleHint(QFont.StyleHint.Monospace)
+        self.cli_birthdata = QLineEdit()
+        self.cli_birthdata.setReadOnly(True)
+        self.cli_birthdata.setFont(mono)
+        self.cli_birthdata.setToolTip(
+            "Paste this as the birth data argument of any openjyotish "
+            "command")
+        row.addWidget(self.cli_birthdata, 1)
+        self.cli_copy_btn = QPushButton("Copy")
+        self.cli_copy_btn.setFixedWidth(80)
+        self.cli_copy_btn.setToolTip("Copy the birth data to the clipboard")
+        self.cli_copy_btn.clicked.connect(
+            lambda: self._copy_text(self.cli_birthdata.text()))
+        row.addWidget(self.cli_copy_btn)
+        lay.addLayout(row)
+        cmd_row = QHBoxLayout()
+        cmd_row.setSpacing(6)
+        self.cli_example = QLineEdit()
+        self.cli_example.setReadOnly(True)
+        self.cli_example.setFont(mono)
+        self.cli_example.setToolTip(
+            "Example: this chart with the ayanamsa and nodes chosen above "
+            "(only non-default options are added)")
+        cmd_row.addWidget(self.cli_example, 1)
+        self.cli_copy_cmd_btn = QPushButton("Copy")
+        self.cli_copy_cmd_btn.setFixedWidth(80)
+        self.cli_copy_cmd_btn.setToolTip("Copy the example command")
+        self.cli_copy_cmd_btn.clicked.connect(
+            lambda: self._copy_text(self.cli_example.text()))
+        cmd_row.addWidget(self.cli_copy_cmd_btn)
+        lay.addLayout(cmd_row)
+        for signal in (self.date_input.dateChanged,
+                       self.time_input.timeChanged,
+                       self.tz_input.textChanged, self.lat_input.textChanged,
+                       self.lon_input.textChanged,
+                       self.ayanamsa_combo.currentTextChanged,
+                       self.nodes_combo.currentTextChanged):
+            signal.connect(self._update_cli_birthdata)
+        self._update_cli_birthdata()
+        return box
+
+    def _update_cli_birthdata(self, *_):
+        qd, qt = self.date_input.date(), self.time_input.time()
+        text = format_birthdata(
+            qd.year(), qd.month(), qd.day(), qt.hour(), qt.minute(),
+            qt.second(), self.tz_input.text(), self.lat_input.text(),
+            self.lon_input.text())
+        self.cli_birthdata.setText(text or "")
+        self.cli_birthdata.setPlaceholderText(
+            "" if text else "Fill in TZ (one word), Lat and Lon")
+        self.cli_copy_btn.setEnabled(bool(text))
+        self.cli_copy_cmd_btn.setEnabled(bool(text))
+        self.cli_example.setText(
+            example_command(text, self.ayanamsa_combo.currentText(),
+                            self.nodes_combo.currentText())
+            if text else "")
+        self.cli_birthdata.setCursorPosition(0)
+        self.cli_example.setCursorPosition(0)
+
+    def _copy_text(self, text: str):
+        if text:
+            QApplication.clipboard().setText(text)
+            self.statusBar().showMessage(f"Copied: {text}")
 
     # --- Birth profiles ---
 
