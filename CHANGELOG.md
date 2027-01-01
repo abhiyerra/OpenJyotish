@@ -4,7 +4,21 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
 
 ## Unreleased
 
+### Changed
+- The project uses [uv](https://docs.astral.sh/uv/): `uv sync` sets up
+  `.venv` from the committed `uv.lock`, `uv run openjyotish gui` (or
+  `./run.sh`) launches the app, and `uv run pytest` runs the tests
+  (pytest now lives in a `dev` dependency group). CI, the Linux binary
+  build and the PyPI publish run through uv.
+
 ### Removed
+- Windows builds and instructions: the Inno Setup installer, the
+  portable zip, the Windows source zip (`release.yml`,
+  `make_release.sh`) and `install.bat` / `run.bat`. Releases ship Linux
+  binaries (`.deb`, `.tar.gz`); the binaries workflow now creates the
+  GitHub release itself.
+- `install.sh` and `requirements.txt` (replaced by `uv sync` and
+  `uv.lock`).
 - The terminal UI (`openjyotish tui`, `src/jhora/tui/`) and its
   `prompt_toolkit` dependency; the Windows installer no longer adds an
   "OpenJyotish TUI" Start Menu entry. The CLI and GUI are unchanged.

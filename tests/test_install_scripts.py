@@ -1,6 +1,7 @@
-"""Tests for install/run scripts — launchers must call real CLI commands."""
+"""Tests for the uv setup, launcher and Linux release packaging."""
 
 import os
+import tomllib
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -10,26 +11,74 @@ def _read(name):
         return fh.read()
 
 
-class TestLaunchers:
-    def test_run_sh_uses_gui_command(self):
+def _exists(name):
+    return os.path.exists(os.path.join(REPO, name))
+
+
+class TestUv:
+    def test_lockfile_is_tracked_next_to_pyproject(self):
+        assert _exists("uv.lock")
+        lock = _read("uv.lock")
+        assert 'name = "openjyotish"' in lock
+
+    def test_dev_group_provides_pytest(self):
+        project = tomllib.loads(_read("pyproject.toml"))
+        dev = project["dependency-groups"]["dev"]
+        assert any(d.startswith("pytest") for d in dev)
+
+    def test_pytest_finds_repo_tools_package(self):
+        # `uv run pytest` (unlike `python -m pytest`) does not put the
+        # repo root on sys.path; tests import tools/.
+        project = tomllib.loads(_read("pyproject.toml"))
+        assert "." in project["tool"]["pytest"]["ini_options"]["pythonpath"]
+
+    def test_pip_era_files_are_gone(self):
+        for name in ("requirements.txt", "install.sh", "install.bat",
+                     "run.bat", "make_release.sh"):
+            assert not _exists(name), name
+
+
+class TestLauncher:
+    def test_run_sh_uses_uv_and_gui_command(self):
         text = _read("run.sh")
-        assert "openjyotish gui" in text or "jhora gui" in text
+        assert "uv run openjyotish gui" in text
         assert "--gui" not in text
+        assert os.access(os.path.join(REPO, "run.sh"), os.X_OK)
 
-    def test_run_bat_uses_gui_command(self):
-        text = _read("run.bat")
-        assert "openjyotish gui" in text or "jhora gui" in text
-        assert "--gui" not in text
 
-    def test_install_bat_notices(self):
-        text = _read("install.bat")
-        assert "run.bat" in text
-        assert "openjyotish tui" not in text
+class TestWorkflows:
+    def test_ci_runs_the_suite_through_uv(self):
+        yml = _read(".github/workflows/ci.yml")
+        assert "astral-sh/setup-uv" in yml
+        assert "uv sync --locked" in yml
+        assert "uv run pytest" in yml
+        assert "pip install" not in yml
 
-    def test_install_sh_notices(self):
-        text = _read("install.sh")
-        assert "./run.sh" in text
-        assert "openjyotish tui" not in text
+    def test_binaries_are_linux_only(self):
+        yml = _read(".github/workflows/build-binaries.yml")
+        assert "runs-on: ubuntu-latest" in yml
+        for gone in ("windows-latest", "Inno Setup", ".exe",
+                     "Windows-portable", "pip install"):
+            assert gone not in yml, gone
+        assert "Linux-x86_64.tar.gz" in yml and "Linux-amd64.deb" in yml
+
+    def test_binaries_workflow_creates_the_release(self):
+        # release.yml (the Windows source zip) is gone; the binaries job
+        # must create the GitHub release before attaching to it.
+        assert not _exists(".github/workflows/release.yml")
+        yml = _read(".github/workflows/build-binaries.yml")
+        assert "gh release create" in yml
+
+    def test_pypi_builds_with_uv(self):
+        yml = _read(".github/workflows/publish-pypi.yml")
+        assert "uv build" in yml and "pip install" not in yml
+
+
+class TestBundle:
+    def test_no_windows_packaging(self):
+        assert not _exists("packaging/windows")
+        spec = _read("packaging/OpenJyotish.spec")
+        assert "win32" not in spec
 
     def test_frozen_bundle_includes_glyph_fonts(self):
         fonts = os.path.join(REPO, "src", "jhora", "ui", "assets", "fonts")
@@ -39,58 +88,10 @@ class TestLaunchers:
         spec = _read("packaging/OpenJyotish.spec")
         assert "ui\", \"assets" in spec or 'ui/assets' in spec
 
-    def test_windows_has_no_tui_shortcut(self):
-        iss = _read("packaging/windows/OpenJyotish.iss")
-        assert " tui" not in iss and "TUI" not in iss
-
-    def test_windows_upgrade_wipes_app_dir(self):
-        # Same-folder upgrades must not mix stale files/DLLs
-        # (v1.10.0 ghost exe + old Qt DLLs = half-styled window).
-        iss = _read("packaging/windows/OpenJyotish.iss")
-        assert "[InstallDelete]" in iss
-        assert '"{app}\\*"' in iss
-
-    def test_frozen_cli_name_avoids_windows_case_collision(self):
-        # Windows is case-insensitive: "openjyotish" would overwrite
-        # "OpenJyotish" (GUI) in dist (v1.10.0 shipped a CLI as the GUI).
+    def test_bundle_names_gui_and_cli(self):
         spec = _read("packaging/OpenJyotish.spec")
-        assert 'openjyotish-cli' in spec
-        yml = _read(".github/workflows/build-binaries.yml")
-        assert "openjyotish-cli.exe" in yml
-
-    def test_release_zip_packs_ephe_downloader(self):
-        yml = _read(".github/workflows/release.yml")
-        assert "download_ephe.py" in yml
-
-    def test_install_bat_echo_lines_have_no_parens(self):
-        # A ')' in an echo inside an if (...) block closes the block
-        # early: cmd.exe dies with ". was unexpected".
-        for line in _read("install.bat").splitlines():
-            s = line.strip()
-            if s.lower().startswith("echo ") or s.lower() == "echo":
-                assert "(" not in s and ")" not in s, s
-
-    def test_windows_portable_zip_published(self):
-        yml = _read(".github/workflows/build-binaries.yml")
-        assert "Windows-portable" in yml
-        # The v1.10.0 hollow-zip class: CI must assert both exes
-        # are inside the portable zip and fail otherwise.
-        assert "portable zip missing openjyotish-cli.exe" in yml
-        assert "portable zip missing OpenJyotish.exe" in yml
-
-    def test_release_zip_guards_required_files(self):
-        yml = _read(".github/workflows/release.yml")
-        assert "missing required files" in yml
-        assert "zip contents OK" in yml
-
-    def test_release_workflow_python_compiles(self):
-        # The release zip is assembled by inline `python3 -c` in the
-        # workflow — invisible to every other test. A syntax error
-        # there fails the release job on tag day (v1.10.1). Extract
-        # the block and compile it.
-        import re
-        import textwrap
-        yml = _read(".github/workflows/release.yml")
-        m = re.search(r'python3 -c "\n(.*?)\n\s*"', yml, re.DOTALL)
-        assert m, "embedded python block not found"
-        compile(textwrap.dedent(m.group(1)), "release.yml", "exec")
+        assert 'name="OpenJyotish"' in spec
+        # Linux (case-sensitive) CLI is "openjyotish"; elsewhere it must
+        # not collide with the GUI binary.
+        assert '"openjyotish" if sys.platform.startswith("linux")' in spec
+        assert '"openjyotish-cli"' in spec

@@ -17,6 +17,7 @@ data/jhora.db-wal
 data/jhora.db-shm
 
 # Python
+.venv/
 venv/
 __pycache__/
 *.pyc

@@ -22,10 +22,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
         with:
           python-version: '3.11'
+          enable-cache: true
 
       - name: System libs for headless Qt
         run: |
@@ -33,8 +34,8 @@ jobs:
           sudo apt-get install -y -q libegl1 libgl1 libxkbcommon0 \
             libdbus-1-3 libfontconfig1
 
-      - name: Install app
-        run: pip install -e . numpy pytest
+      - name: Install app (locked)
+        run: uv sync --locked
 
       - name: Download ephemeris (not in git)
         shell: bash
@@ -46,6 +47,4 @@ jobs:
           done
 
       - name: Full suite
-        run: >
-          PYTHONPATH=.:src python3 -m pytest tests/ -q --no-header
-          -p no:cacheprovider
+        run: uv run pytest tests/ -q --no-header -p no:cacheprovider

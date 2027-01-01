@@ -1,14 +1,12 @@
 # -*- mode: python ; coding: utf-8 -*-
 """PyInstaller bundle: OpenJyotish GUI (windowed) + CLI (console).
 
-Build on each target OS (binaries are platform-specific):
-    pyinstaller packaging/OpenJyotish.spec
+Build on the target OS (binaries are platform-specific); CI builds Linux:
+    uv run --with pyinstaller pyinstaller packaging/OpenJyotish.spec
 """
 
 import os
 import sys
-
-from PyInstaller.utils.hooks import collect_data_files
 
 # Spec-relative paths: bare relative paths resolve against the spec file's
 # own directory, so anchor everything at the repo root (SPECPATH is the
@@ -17,7 +15,6 @@ ROOT = os.path.dirname(os.path.abspath(SPECPATH))
 
 block_cipher = None
 
-# tzdata ships zoneinfo on Windows (no system database there).
 # ui/assets carries the bundled OFL glyph fonts (no system-font lookup).
 _wanted_datas = [
     (os.path.join(ROOT, "jhcore", "ephe"), "jhcore/ephe"),
@@ -31,11 +28,6 @@ for _src, _dst in _wanted_datas:
     else:
         print(f"WARNING: bundle data missing, skipping: {_src} "
               f"(ephemeris is downloaded in CI; see download_ephe.sh)")
-if sys.platform == "win32":
-    try:
-        datas += collect_data_files("tzdata")
-    except Exception:
-        pass
 
 binaries = []
 hiddenimports = []
@@ -75,11 +67,11 @@ gui_exe = EXE(
     console=False,
     disable_windowed_traceback=False,
 )
-# NOTE: on Windows the filesystem is case-insensitive, so the CLI
-# must NOT be called "openjyotish" — it would collide with and
-# overwrite "OpenJyotish" (GUI) in the same folder (this shipped a
-# CLI binary as OpenJyotish.exe in v1.10.0).
-cli_name = "openjyotish-cli" if sys.platform == "win32" else "openjyotish"
+# The GUI is "OpenJyotish"; on a case-insensitive filesystem (macOS by
+# default) a CLI named "openjyotish" would overwrite it in the same
+# folder, so only case-sensitive Linux gets the plain name.
+cli_name = "openjyotish" if sys.platform.startswith("linux") \
+    else "openjyotish-cli"
 cli_exe = EXE(
     cli_pyz, cli_analysis.scripts, [],
     exclude_binaries=True,

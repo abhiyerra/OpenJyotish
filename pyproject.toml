@@ -33,8 +33,9 @@ dependencies = [
     "tzdata>=2026.6; platform_system=='Windows'",
 ]
 
-[project.optional-dependencies]
-test = [
+[dependency-groups]
+# `uv sync` installs this group by default, so `uv run pytest` just works.
+dev = [
     "pytest>=9.2.0",
 ]
 
@@ -55,5 +56,6 @@ jhora = ["data/*", "data/books/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["."]  # tests import the repo's tools/ package
 python_files = ["test_*.py"]
 addopts = "-v --tb=short"

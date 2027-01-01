@@ -5,35 +5,26 @@ Vedic astrology toolkit — we welcome fixes, features, and documentation.
 
 ## Quick Start
 
-```bash
-# Linux / Mac
-git clone https://github.com/velteyn/OpenJyotish.git
-cd OpenJyotish
-./install.sh   # creates venv, installs deps, downloads ephemeris
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then:
 
-# Windows (PowerShell)
+```bash
 git clone https://github.com/velteyn/OpenJyotish.git
 cd OpenJyotish
-.\install.bat  # creates venv, installs deps, downloads ephemeris
+uv sync                           # .venv with locked deps + pytest
+uv run openjyotish download-ephe  # ephemeris (not in git)
 ```
+
+Add or change a dependency with `uv add <pkg>` (or edit `pyproject.toml`
+and run `uv lock`), and commit `uv.lock` with it.
 
 ## Running Tests
 
 ```bash
-# Linux / Mac
-source venv/bin/activate
-PYTHONPATH=src QT_QPA_PLATFORM=offscreen python -m pytest tests/ -q
-# Expected: 689 passed
-
-# Windows (PowerShell)
-$env:PYTHONPATH="src"; $env:QT_QPA_PLATFORM="offscreen"
-.\venv\Scripts\python.exe -m pytest tests/ -q
-# Expected: 689 passed
+QT_QPA_PLATFORM=offscreen uv run pytest tests/ -q
 ```
 
-> **Important**: Always use the **venv** Python (`.\venv\Scripts\python.exe` on Windows,
-> `venv/bin/python` on Linux/Mac). The system `python3` does not have `swisseph` and
-> will fail immediately.
+`uv run` uses the project's `.venv`, so the system Python (which lacks
+`swisseph` and PyQt6) never gets involved.
 
 Write tests for new features. Run the full suite before submitting.
 

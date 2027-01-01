@@ -1,6 +1,0 @@
-PyQt6>=6.12.2
-pyswisseph>=2.10.3.2
-typer>=0.29.5
-rich>=15.0.0
-requests>=2.34.2
-numpy>=2.4.6

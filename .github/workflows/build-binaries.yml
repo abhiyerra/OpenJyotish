@@ -1,8 +1,8 @@
 name: Binaries
 
-# Frozen executables must be built on their own OS: Windows installer and
-# Linux bundle. Tags attach everything to the GitHub release; PRs only
-# smoke-test the spec on Ubuntu.
+# Linux binaries (tarball + .deb) from the PyInstaller spec. Tags create
+# the GitHub release (if needed) and attach them; PRs only smoke-test the
+# spec.
 on:
   push:
     tags:
@@ -26,23 +26,18 @@ permissions:
 
 jobs:
   build:
-    strategy:
-      fail-fast: false
-      matrix:
-        # Windows installer + Linux bundle only (macOS pulled: Gatekeeper
-        # friction, unsigned builds not viable there yet).
-        os: [windows-latest, ubuntu-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
         with:
           python-version: '3.11'
+          enable-cache: true
 
-      - name: Install app + PyInstaller
-        run: pip install . pyinstaller
+      - name: Install app (locked)
+        run: uv sync --locked --no-dev
 
       - name: Download ephemeris (not in git)
         shell: bash
@@ -65,67 +60,27 @@ jobs:
           elif [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
             RAW="${{ inputs.release_tag }}"
           else
-            RAW="v$(python -c 'import jhora; print(jhora.__version__)')"
+            RAW="v$(uv run --no-dev python -c 'import jhora; print(jhora.__version__)')"
           fi
           echo "version=${RAW#v}" >> "$GITHUB_OUTPUT"
 
       - name: PyInstaller bundle
-        run: pyinstaller packaging/OpenJyotish.spec --noconfirm
+        run: uv run --no-dev --with pyinstaller pyinstaller packaging/OpenJyotish.spec --noconfirm
 
       - name: Smoke test (CLI boots)
-        shell: bash
         run: |
           # NOTE: no pipes here — `| head` SIGPIPEs the frozen binary into
           # a false failure.
           ls dist/OpenJyotish/
-          if [ "$RUNNER_OS" = "Windows" ]; then
-            test -f dist/OpenJyotish/OpenJyotish.exe
-            test -f dist/OpenJyotish/openjyotish-cli.exe
-            timeout 300 ./dist/OpenJyotish/openjyotish-cli.exe --version
-          else
-            test -f dist/OpenJyotish/openjyotish
-            timeout 300 ./dist/OpenJyotish/openjyotish --version
-          fi
-
-      - name: Windows installer (Inno Setup)
-        if: runner.os == 'Windows'
-        shell: pwsh
-        env:
-          APP_VERSION: ${{ steps.ver.outputs.version }}
-        run: |
-          choco install innosetup -y
-          & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" packaging\windows\OpenJyotish.iss
-
-      - name: Windows portable zip
-        if: runner.os == 'Windows'
-        shell: pwsh
-        env:
-          APP_VERSION: ${{ steps.ver.outputs.version }}
-        run: |
-          Compress-Archive -Path dist\OpenJyotish `
-            -DestinationPath "OpenJyotish-$env:APP_VERSION-Windows-portable.zip"
-          # Guard the v1.10.0 failure class (zip without exes): fail
-          # the job instead of shipping a hollow portable build.
-          # NOTE: -clike (case-SENSITIVE): -like matched OpenJyotish.exe
-          # for openjyotish.exe and let the hollow zip through once.
-          Add-Type -AssemblyName System.IO.Compression.FileSystem
-          $zipPath = "OpenJyotish-$env:APP_VERSION-Windows-portable.zip"
-          $zip = [IO.Compression.ZipFile]::OpenRead($zipPath)
-          $names = $zip.Entries | ForEach-Object { $_.FullName }
-          $zip.Dispose()
-          if (-not ($names -clike '*/openjyotish-cli.exe')) {
-            Write-Error 'portable zip missing openjyotish-cli.exe'; exit 1 }
-          if (-not ($names -clike '*/OpenJyotish.exe')) {
-            Write-Error 'portable zip missing OpenJyotish.exe'; exit 1 }
-          Write-Output 'portable zip contents OK'
+          test -f dist/OpenJyotish/OpenJyotish
+          test -f dist/OpenJyotish/openjyotish
+          timeout 300 ./dist/OpenJyotish/openjyotish --version
 
       - name: Linux tarball
-        if: runner.os == 'Linux'
         run: |
           tar -czf "OpenJyotish-${{ steps.ver.outputs.version }}-Linux-x86_64.tar.gz" -C dist OpenJyotish
 
       - name: Debian package
-        if: runner.os == 'Linux'
         run: |
           V="${{ steps.ver.outputs.version }}"
           PKG="pkgroot"
@@ -160,10 +115,8 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           if-no-files-found: error
-          name: binaries-${{ runner.os }}
+          name: binaries-linux
           path: |
-            dist-installer/*.exe
-            OpenJyotish-*-Windows-portable.zip
             OpenJyotish-*.tar.gz
             OpenJyotish-*.deb
 
@@ -192,6 +145,11 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           ls -R to-release/
+          tag="${{ steps.tag.outputs.tag }}"
+          # Create the release on first use (replaces the old release.yml).
+          gh release view "$tag" --repo "${{ github.repository }}" >/dev/null 2>&1 || \
+            gh release create "$tag" --repo "${{ github.repository }}" \
+              --title "OpenJyotish $tag" --generate-notes --verify-tag
           mapfile -t files < <(find to-release -type f)
           gh release upload "${{ steps.tag.outputs.tag }}" "${files[@]}" \
             --repo "${{ github.repository }}" --clobber

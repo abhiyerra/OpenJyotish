@@ -30,15 +30,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v6
         with:
           python-version: '3.11'
 
       - name: Check whether this version is already on PyPI
         id: pypi_check
         run: |
-          version="$(python -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")"
+          version="$(uv run --no-project python -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")"
           echo "version=${version}"
           if curl -fsS "https://pypi.org/pypi/openjyotish/${version}/json" >/dev/null; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
@@ -49,9 +49,7 @@ jobs:
 
       - name: Build sdist + wheel
         if: steps.pypi_check.outputs.exists == 'false'
-        run: |
-          pip install build
-          python -m build
+        run: uv build
 
       - name: Publish to PyPI
         if: steps.pypi_check.outputs.exists == 'false'

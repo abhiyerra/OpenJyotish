@@ -16,65 +16,49 @@ Free, open-source, cross-platform Vedic astrology software.
 
 ## Quick Install
 
-### Option 1: Release (Windows — no Python needed)
-From [Releases](https://github.com/velteyn/OpenJyotish/releases):
-- `OpenJyotish-<ver>-Windows-Setup.exe` — installer (recommended).
-  Start Menu gets OpenJyotish (GUI).
-- `OpenJyotish-<ver>-Windows-portable.zip` — unzip anywhere,
-  double-click `OpenJyotish.exe` (GUI) or run `openjyotish-cli.exe`
-  (terminal/CLI). No install, no admin rights.
+### From source with uv (Linux and macOS)
 
-Both include the app, glyph fonts and ephemeris data.
-
-### Option 1b: Release source zip (needs Python 3.11+)
-`openjyotish-v*-windows.zip`: extract, run `install.bat`
-(auto-downloads ephemeris data), then `OpenJyotish.bat`.
-
-### Option 2: From source (Linux / Mac / Windows with Python)
+OpenJyotish uses [uv](https://docs.astral.sh/uv/) for its environment and
+dependencies. Install uv once
+([instructions](https://docs.astral.sh/uv/getting-started/installation/)),
+then:
 
 ```bash
-# Linux / Mac
 git clone https://github.com/velteyn/OpenJyotish.git
 cd OpenJyotish
-./install.sh
-./run.sh
-
-# Windows
-git clone https://github.com/velteyn/OpenJyotish.git
-cd OpenJyotish
-install.bat
-run.bat
+uv sync                    # creates .venv with the locked dependencies
+uv run openjyotish gui     # or ./run.sh
 ```
 
-**Requires**: Python 3.11+
+uv downloads a suitable Python (3.11+) if you don't have one. Run any
+command through uv (`uv run openjyotish chart "…"`), or put `openjyotish`
+on your PATH with `uv tool install .` so the examples below work as
+written.
 
-Ephemeris data is auto-downloaded by `install.bat` on Windows (2 files, ~1MB).
-On Linux/Mac the app offers the one-time download on first Calculate
-(or Tools → Ephemeris → Download, or `openjyotish download-ephe`). Your own
-textbook `.txt` files go in the books folder inside your per-user data
-directory (Knowledge tab → "Import books…" or `openjyotish knowledge-import
-f.txt`), then Build/Rebuild the Vector DB. The public repo ships a clean
-database (schema + city atlas, no book texts): your library stays yours.
-Out of the box you still get a working library: our 10-chapter OpenJyotish
+Ephemeris data (2 files, ~1 MB) is offered as a one-time download on
+your first Calculate (or Tools → Ephemeris → Download, or
+`uv run openjyotish download-ephe`). Your own textbook `.txt` files go
+in the books folder inside your per-user data directory (Knowledge tab →
+"Import books…" or `openjyotish knowledge-import f.txt`), then
+Build/Rebuild the Vector DB. The public repo ships a clean database
+(schema + city atlas, no book texts): your library stays yours. Out of
+the box you still get a working library: our 10-chapter OpenJyotish
 Primer plus four public-domain classics (Iyer's Brihat Jataka 1885 and
 Brihat Samhita 1884, Burgess's Surya Siddhanta 1860, Sastri's Siddhanta
 Siromani 1861 — provenance in src/jhora/data/books/SOURCES-PD.md). The
-vector build loads them automatically on first run, so the Guru and Learn
-cite real textbooks with zero setup.
+vector build loads them automatically on first run, so the Guru and
+Learn cite real textbooks with zero setup.
 
-### No-Python downloads (Windows & macOS)
+### Linux binaries (no Python needed)
 
 Each [release](https://github.com/velteyn/OpenJyotish/releases) ships
-ready-to-run binaries — no Python, pip or terminal needed:
+ready-to-run Linux builds that include the app, glyph fonts and
+ephemeris data:
 
-| Platform | Files |
-|----------|-------|
-| Windows | `OpenJyotish-<ver>-Windows-Setup.exe` (installer: wizard, Start menu, uninstaller) |
-| Linux | `OpenJyotish-<ver>-Linux-amd64.deb` (`sudo dpkg -i`, menu entry + `openjyotish` CLI) or `-Linux-x86_64.tar.gz` |
-
-Notes: the apps are unsigned, so Windows SmartScreen will ask once
-("More info" → Run). Your charts live per-user (`%APPDATA%\OpenJyotish`
-on Windows).
+| File | Install |
+|------|---------|
+| `OpenJyotish-<ver>-Linux-amd64.deb` | `sudo dpkg -i …` (menu entry + `openjyotish` CLI) |
+| `OpenJyotish-<ver>-Linux-x86_64.tar.gz` | unpack anywhere; run `OpenJyotish` (GUI) or `openjyotish` (CLI) |
 
 ## One-Minute Examples
 
@@ -111,7 +95,7 @@ openjyotish teach "How do I read my 7th house?" --chart "birthdata"
 openjyotish analyze "1990-01-15 17:30 +0530 12.9716 77.5946" > chart.json
 
 # Launch desktop app
-./run.sh
+./run.sh      # same as: uv run openjyotish gui
 ```
 
 ## Birth Data Format
@@ -129,7 +113,7 @@ All commands accept birth data as: `"YYYY-MM-DD HH:MM TZ LAT LON"`
 
 ## GUI
 
-`openjyotish gui` or `./run.sh` — 12 main categories with sub-tabs:
+`uv run openjyotish gui` or `./run.sh` — 12 main categories with sub-tabs:
 
 | Category | Contains |
 |----------|----------|
