@@ -48,6 +48,8 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
 - Muhurta → Muhurta takes its timezone and place from the current profile
   (the calculated chart) and starts at today's date and time, instead of
   the startup example's birth data.
+- Muhurta → Muhurta has a City search (Find) that fills its timezone,
+  latitude and longitude, like the Birth form's.
 - The Special sidebar item is now called Muhurta (same tabs).
 - On start the app opens the Dashboard with the last profile used (or the
   first) when there are saved profiles, and the Birth form when there

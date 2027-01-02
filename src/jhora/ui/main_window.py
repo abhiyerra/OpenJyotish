@@ -3297,6 +3297,27 @@ class MainWindow(QMainWindow):
         self.muhurta_time.setTime(self.time_input.time())
         form.addRow("Time:", self.muhurta_time)
 
+        # City search: fills TZ / Lat / Lon below, like the Birth form's
+        self.muhurta_city = QLineEdit()
+        self.muhurta_city.setPlaceholderText("Search city...")
+        self.muhurta_city.returnPressed.connect(self._on_muhurta_city_search)
+        self.muhurta_city_btn = QPushButton("Find")
+        self.muhurta_city_btn.setFixedWidth(80)
+        self.muhurta_city_btn.setToolTip("Search city")
+        self.muhurta_city_btn.clicked.connect(self._on_muhurta_city_search)
+        city_row = QHBoxLayout()
+        city_row.setSpacing(4)
+        city_row.addWidget(self.muhurta_city, 1)
+        city_row.addWidget(self.muhurta_city_btn)
+        form.addRow("City:", city_row)
+        self.muhurta_city_results = QListWidget()
+        self.muhurta_city_results.setHidden(True)
+        self.muhurta_city_results.setMaximumHeight(160)
+        self.muhurta_city_results.setMinimumWidth(560)
+        self.muhurta_city_results.itemClicked.connect(
+            self._on_muhurta_city_selected)
+        form.addRow("", self.muhurta_city_results)
+
         self.muhurta_tz = QLineEdit()
         self.muhurta_tz.setPlaceholderText("-2.0 or +0530")
         self.muhurta_tz.setText(self.tz_input.text() or "-2.0")
@@ -3378,6 +3399,45 @@ class MainWindow(QMainWindow):
                          (self.lon_input, self.muhurta_lon)):
             if src.text().strip():
                 dst.setText(src.text().strip())
+        self.muhurta_city.setText(self.city_input.text().strip())
+        self.muhurta_city_results.setHidden(True)
+
+    def _on_muhurta_city_search(self):
+        text = self.muhurta_city.text().strip()
+        results_list = self.muhurta_city_results
+        if len(text) < 2:
+            results_list.setHidden(True)
+            self.statusBar().showMessage(
+                "Enter at least 2 letters to search for a city.")
+            return
+        atlas = self._init_atlas()
+        if atlas is None:
+            return
+        results = atlas.search(text, max_results=15)
+        results_list.clear()
+        for city in results:
+            ns = "N" if city.latitude >= 0 else "S"
+            ew = "E" if city.longitude >= 0 else "W"
+            item = QListWidgetItem(
+                f"{city.display_name}  —  {abs(city.latitude):.2f}°{ns}  "
+                f"{abs(city.longitude):.2f}°{ew}  "
+                f"TZ={city.tz_offset:+.1f}h")
+            item.setData(Qt.ItemDataRole.UserRole, city)
+            results_list.addItem(item)
+        results_list.setHidden(not results)
+        self.statusBar().showMessage(
+            f"Found {len(results)} city match(es) for '{text}'." if results
+            else f"No city matches found for '{text}'.")
+
+    def _on_muhurta_city_selected(self, item: QListWidgetItem):
+        city: AtlasCity = item.data(Qt.ItemDataRole.UserRole)
+        self.muhurta_lat.setText(f"{city.latitude:.4f}")
+        self.muhurta_lon.setText(f"{city.longitude:.4f}")
+        # Atlas offsets are east-positive (India = +5.5).
+        self.muhurta_tz.setText(ChartBuilder.format_tz(city.tz_offset))
+        self.muhurta_city.setText(city.name)
+        self.muhurta_city_results.setHidden(True)
+        self.statusBar().showMessage(f"Muhurta place: {city.display_name}")
 
     def _get_muhurta_inputs(self):
         from datetime import datetime

@@ -315,8 +315,30 @@ class TestGui:
         window._load_profile(ravi)
         assert window.muhurta_date.date() == QDate.currentDate()
         assert window.muhurta_tz.text() == "+0530"
+        assert window.muhurta_city.text() == "Chennai"
         assert window.muhurta_lat.text() == "13.0827"
         assert window.muhurta_lon.text() == "80.2707"
+
+    def test_muhurta_find_city(self, window):
+        from jhora.io.atlas import AtlasCity, StaticAtlasReader
+        window._atlas = StaticAtlasReader([
+            AtlasCity("Berlin", 52.52, 13.405, 1.0, "DE",
+                      country_name="Germany")])
+        window.muhurta_city.setText("Berl")
+        window.muhurta_city_btn.click()
+        results = window.muhurta_city_results
+        assert not results.isHidden() and results.count() >= 1
+        item = results.item(0)
+        window._on_muhurta_city_selected(item)
+        city = item.data(0x0100)  # Qt.UserRole
+        assert window.muhurta_lat.text() == f"{city.latitude:.4f}"
+        assert window.muhurta_lon.text() == f"{city.longitude:.4f}"
+        assert window.muhurta_tz.text() == "+0100"
+        assert window.muhurta_city.text() == "Berlin"
+        assert results.isHidden()
+        window.muhurta_city.setText("C")
+        window.muhurta_city_btn.click()
+        assert results.isHidden()
 
     def test_compare_picks_another_profile_as_b(self, window):
         from PyQt6.QtCore import QDate, QTime
