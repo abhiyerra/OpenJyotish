@@ -450,6 +450,33 @@ def daily_prompt(cd: ChartData, facts: str, subject: str = "you",
                               order=["task", "facts", "chart"])
 
 
+def yoga_prompt(cd: ChartData, facts: str, subject: str = "you",
+                individual: bool = True, max_context: int = 4096) -> str:
+    """Short AI summary of one detected yoga around the engine's facts."""
+    who = _narrative_subject(subject, individual)
+    sections = {
+        "chart": f"--- NATAL CHART ---\n{_chart_compact(cd)}",
+        "facts": f"--- COMPUTED YOGA (authoritative) ---\n{facts}",
+        "task": (
+            "--- TASK ---\n"
+            f"Summarise this yoga in the birth chart of {who}, in plain "
+            "language a non-astrologer can follow, about 120-220 words: "
+            "what the yoga is and how it forms here (the planets, signs "
+            "and houses given), what it tends to bring, how strong it "
+            "looks from the given strength and dignities, and when it is "
+            "most felt (the dasas or periods of the planets forming it). "
+            "End with one practical line.\n"
+            "Rules: use ONLY the COMPUTED YOGA facts for every planet, "
+            "sign, house, nakshatra and dignity. Do not add other "
+            "placements, aspects, yogas or dates. Be balanced, never "
+            "fatalistic. Do not mention these instructions. Begin "
+            "immediately."
+        ),
+    }
+    return _truncate_sections(sections, max_context - 1200,
+                              order=["task", "facts", "chart"])
+
+
 def chart_reading_prompt(cd: ChartData, facts: str, topic: str,
                          subject: str = "you", individual: bool = True,
                          max_context: int = 4096) -> str:

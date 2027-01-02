@@ -1940,12 +1940,42 @@ class MainWindow(QMainWindow):
         self.yoga_table.setHorizontalHeaderLabels(headers)
         self.yoga_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
         self.yoga_table.setAlternatingRowColors(True)
-        layout.addWidget(self.yoga_table)
+        self.yoga_table.setEditTriggers(
+            QTableWidget.EditTrigger.NoEditTriggers)
+        self.yoga_table.setSelectionBehavior(
+            QTableWidget.SelectionBehavior.SelectRows)
+        self.yoga_table.setSelectionMode(
+            QTableWidget.SelectionMode.SingleSelection)
+        self.yoga_table.setToolTip("Click a yoga for an AI summary below")
+        self.yoga_table.itemSelectionChanged.connect(self._on_yoga_selected)
+        self._yogas: list = []
+        from jhora.ui.yoga_summary_widget import YogaSummaryPanel
+        self.yoga_summary = YogaSummaryPanel(
+            ai_engine_factory=self._get_ai_engine)
+        split = QSplitter(Qt.Orientation.Vertical)
+        split.addWidget(self.yoga_table)
+        split.addWidget(self.yoga_summary)
+        split.setStretchFactor(0, 3)
+        split.setStretchFactor(1, 2)
+        split.setChildrenCollapsible(False)
+        layout.addWidget(split)
         return w
+
+    def _on_yoga_selected(self):
+        rows = {i.row() for i in self.yoga_table.selectedItems()}
+        row = min(rows) if rows else -1
+        if 0 <= row < len(self._yogas):
+            self.yoga_summary.show_yoga(self._yogas[row])
 
     def _populate_yoga_table(self, cd: ChartData):
         from jhora.calc.yogas import detect_all
         yogas = detect_all(cd)
+        self._yogas = yogas
+        self.yoga_summary.set_chart(
+            cd, self.name_input.text(),
+            self._form_profile_type().key == profile_store.INDIVIDUAL)
+        self.yoga_table.blockSignals(True)
+        self.yoga_table.clearSelection()
         self.yoga_table.setRowCount(len(yogas))
         white = QBrush(QColor("#ffffff"))
         bg = QBrush(QColor("#151a28"))
@@ -1957,6 +1987,7 @@ class MainWindow(QMainWindow):
                 item.setForeground(white)
                 item.setBackground(bg_alt if i % 2 else bg)
                 self.yoga_table.setItem(i, col, item)
+        self.yoga_table.blockSignals(False)
         self.yoga_table.resizeColumnsToContents()
 
     # --- Shadbala ---

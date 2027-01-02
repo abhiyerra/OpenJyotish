@@ -5,6 +5,11 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
 ## Unreleased
 
 ### Added
+- Chart & Varga → Yogas: click a yoga for a short AI summary under the
+  table (how it forms here, what it brings, its strength, when it is
+  felt), written only from the detected yoga and its planets'
+  placements, with verify-and-repair on. Summaries are cached per chart
+  for the session.
 - Reports → Daily Planner is now **Daily Horoscope**, with a ✦ AI Narrative
   button like the Monthly and Yearly Horoscopes. The AI writes the chosen
   day from the computed facts only (day rating and why, Moon nakshatra and

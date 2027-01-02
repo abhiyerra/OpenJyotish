@@ -683,3 +683,31 @@ def _kala_sarpa(
             planets=(Graha.RAHU, Graha.KETU), strength="medium",
         )]
     return []
+
+
+def report_facts(cd: ChartData, y: YogaResult) -> str:
+    """One detected yoga and the placements of its planets, as plain text
+    for an AI summary prompt."""
+    from jhora.calc import chart_reading as cr
+    from jhora.calc import yearly_horoscope as yh
+    lines = [f"YOGA: {y.name}",
+             f"Category: {y.category}; strength as detected: {y.strength}",
+             f"Rule / meaning (engine): {y.description}",
+             f"Natal Lagna: {cd.lagna.rasi.full_name}; natal Moon: "
+             f"{cd.moon.rasi_name}"]
+    if y.planets:
+        lines += ["", "PLANETS FORMING IT:"]
+        for g in y.planets:
+            p = cr.placement(cd, g)
+            bits = [f"{p.sign.full_name} {p.degrees:.1f}°",
+                    f"house {p.house} from Lagna "
+                    f"({yh.HOUSE_THEMES[p.house]})",
+                    f"nakshatra {p.nakshatra} pada {p.pada}"]
+            if p.dignity:
+                bits.append(f"dignity {p.dignity}")
+            if p.retrograde and not g.is_node:
+                bits.append("retrograde")
+            if p.rules:
+                bits.append("rules houses " + ", ".join(map(str, p.rules)))
+            lines.append(f"- {p.name}: " + "; ".join(bits))
+    return "\n".join(lines)
