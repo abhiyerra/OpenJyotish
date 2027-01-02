@@ -30,7 +30,8 @@ uv sync                    # creates .venv with the locked dependencies
 uv run openjyotish gui     # or ./run.sh
 ```
 
-uv downloads a suitable Python (3.11+) if you don't have one. Run any
+uv uses Python 3.15 (pinned in `.python-version`) and downloads it if you
+don't have it; any Python 3.11+ still works. Run any
 command through uv (`uv run openjyotish chart "…"`), or put `openjyotish`
 on your PATH with `uv tool install .` so the examples below work as
 written.

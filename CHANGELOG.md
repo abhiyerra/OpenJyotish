@@ -18,6 +18,10 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
   share a small registry (`jhora.ai.cli_providers`).
 
 ### Changed
+- Python 3.15 is the default: `.python-version` pins it for `uv sync`,
+  and CI, the Linux binaries and the PyPI publish use it. CI also runs
+  the suite on 3.11, the oldest supported version (`requires-python`
+  stays `>=3.11`).
 - The project uses [uv](https://docs.astral.sh/uv/): `uv sync` sets up
   `.venv` from the committed `uv.lock`, `uv run openjyotish gui` (or
   `./run.sh`) launches the app, and `uv run pytest` runs the tests

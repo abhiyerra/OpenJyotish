@@ -33,7 +33,7 @@ jobs:
       - name: Set up uv
         uses: astral-sh/setup-uv@v6
         with:
-          python-version: '3.11'
+          python-version: '3.15'
 
       - name: Check whether this version is already on PyPI
         id: pypi_check

@@ -15,7 +15,14 @@ permissions:
 
 jobs:
   pytest:
+    # The 3.15 job keeps the plain "pytest" name the main-branch ruleset
+    # requires; 3.11 guards the oldest supported Python (requires-python).
+    name: ${{ matrix.python == '3.15' && 'pytest' || format('pytest ({0})', matrix.python) }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.15', '3.11']
     env:
       # Headless runner: Qt needs offscreen (same as local dev runs).
       QT_QPA_PLATFORM: offscreen
@@ -25,7 +32,7 @@ jobs:
       - name: Set up uv
         uses: astral-sh/setup-uv@v6
         with:
-          python-version: '3.11'
+          python-version: ${{ matrix.python }}
           enable-cache: true
 
       - name: System libs for headless Qt
