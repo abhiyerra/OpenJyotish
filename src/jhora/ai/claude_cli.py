@@ -1,6 +1,7 @@
 """Claude Code CLI backend — runs ``claude -p`` as a subprocess.
 
-Lets the AI Chat / Teacher tabs use the locally installed, already
+Lets the app's AI features (narratives, summaries, the ``ai`` and ``teach``
+commands) use the locally installed, already
 authenticated ``claude`` command-line tool instead of an OpenAI-compatible
 HTTP server. No API key is handled by the app: the CLI uses whatever login
 the user set up (``claude`` → /login, or ANTHROPIC_API_KEY in its env).

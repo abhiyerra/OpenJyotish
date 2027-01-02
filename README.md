@@ -124,7 +124,6 @@ All commands accept birth data as: `"YYYY-MM-DD HH:MM TZ LAT LON"`
 | **Dasas** | Dasa Periods with interactive bar chart |
 | **Transits & Tajaka** | Transits, Tajaka & TP, Mundane, Chakras |
 | **Special** | Matchmaking, Prasna, Muhurta (incl. Choghadiya), Calendar, KP, Remedies, Points & Maitri (incl. Marana, Vaiseshikamsa) |
-| **AI & Learn** | AI Chat, AI Teacher |
 | **Settings** | AI (provider, model, context, vector DB); Knowledge (books library, import, search); Ephemeris (planet-position tables, Swiss files download) |
 
 **Getting started**: Fill form → "Find" city → "Now" button → "Calculate"
@@ -156,8 +155,8 @@ features work with no further setup. To stay local/offline, pick `ollama`,
 `lmstudio` or `unsloth` in Settings → AI (or pass `--provider`). The app runs
 `claude -p` as a subprocess: no server to start and no API key to enter, since
 the CLI uses your existing login. Pick `default` (your Claude Code setting),
-`sonnet`, `opus` or `haiku` in the Model box. Answers stream into AI Chat and
-AI Teacher and go through the same verify-repair as local models.
+`sonnet`, `opus` or `haiku` in the Model box. The app's AI narratives and
+summaries, and the `ai` and `teach` commands, all use it.
 
 Notes:
 - Chart data is sent to Anthropic, so this is not a local/offline option.
@@ -292,7 +291,7 @@ Matchmaking (10 Porutham + Ashta Koota 36pt) · Muhurta · Monthly calendar · C
 
 ### AI & Data
 Local LLM (Ollama/LM Studio/Unsloth) or Claude Code / Codex CLI · RAG pipeline with textbook citations ·
-AI Teacher mode · 8 AI topic templates · Context budgeting for small models ·
+AI Teacher (`teach` command) · 8 AI topic templates · Context budgeting for small models ·
 LM Studio setup guard (preferred model auto-load with VRAM-safe context) ·
 Mechanical answer verification (every reading checked against computed data) ·
 Unified SQLite DB (atlas 34K cities + knowledge + charts) · HTML export ·

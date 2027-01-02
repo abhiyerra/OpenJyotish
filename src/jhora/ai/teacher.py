@@ -59,9 +59,11 @@ invent flags; BIRTHDATA is 'YYYY-MM-DD HH:MM:SS TZ LAT LON'):
 - jhora ai --topic relationship "BIRTHDATA"
 - jhora gui (full desktop app)
 
-GUI tabs: Planets, Houses, Dasa, Varga, Yogas, Shadbala (with Bhava+Vimsopaka),
-Arudha & Karaka, Ashtakavarga, Transit, Tajaka (+Tithi Pravesha + Progressions),
-Matchmaking, Prasna, Muhurta, Knowledge, Reading, AI Chat, Mundane, Ephemeris.
+GUI pages: Dashboard (Daily/Monthly/Yearly Horoscope), Birth (form + reading,
+Chart View, Compare, Planets, Houses, Varga, Strengths: Shadbala / Arudha &
+Karaka / Ashtakavarga, Yogas, Wheel), Dasas, Transits (Tajaka, Mundane,
+Chakras), Special (Matchmaking, Prasna, Muhurta, Calendar, KP, Remedies),
+Settings (AI, Knowledge, Ephemeris).
 
 DOWNLOADS YOU CAN TEACH (exact steps — never invent others):
 - Swiss ephemeris (precision planet data, ~1.8 MB, once): app Settings →

@@ -85,6 +85,9 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
   build and the PyPI publish run through uv.
 
 ### Removed
+- AI & Learn (the AI Chat and AI Teacher tabs) is removed from the app.
+  The `ai` and `teach` commands still work, and Settings → AI still sets
+  the provider for every AI feature.
 - Windows builds and instructions: the Inno Setup installer, the
   portable zip, the Windows source zip (`release.yml`,
   `make_release.sh`) and `install.bat` / `run.bat`. Releases ship Linux

@@ -43,9 +43,9 @@ _SCRIPT = textwrap.dedent('''
     from jhora.export.traditional import render_traditional_report
     render_traditional_report(w.chart_data, name="T")
     from jhora.ui.richtext import md_document
-    w.ai_output.setHtml(md_document("**bold** and `code`\\n\\n```\\nx\\n```"))
+    w.yoga_summary.text.setHtml(md_document("**bold** and `code`\\n\\n```\\nx\\n```"))
     app.processEvents()
-    w.ai_output.grab()
+    w.yoga_summary.text.grab()
     bad = [m for m in msgs if "missing font family" in m]
     print("\\n".join(bad) if bad else "CLEAN")
     sys.exit(1 if bad else 0)
