@@ -88,6 +88,7 @@ def _wait(qapp, panel):
 
 
 def test_main_window_planet_and_house_clicks_are_saved(qapp):
+    from datetime import date
     from jhora.io import narratives as ns
     from jhora.ui.main_window import MainWindow
     engine = _Engine()
@@ -104,16 +105,18 @@ def test_main_window_planet_and_house_clicks_are_saved(qapp):
         win.planet_table.selectRow(6)  # Saturn
         _wait(qapp, win.planet_summary)
         assert engine.calls == ["BODY: Saturn"]
-        assert ns.get_narrative(pid, ns.PLANET, int(Graha.SATURN) + 1) \
+        year = date.today().year
+        assert ns.get_narrative(pid, ns.PLANET,
+                                year * 1000 + int(Graha.SATURN) + 1) \
             .text == "About BODY: Saturn."
         win.planet_table.selectRow(len(win._planet_bodies) - 1)
         _wait(qapp, win.planet_summary)
         assert engine.calls[-1] == "BODY: Lagna"
-        assert ns.get_narrative(pid, ns.PLANET, 100) is not None
+        assert ns.get_narrative(pid, ns.PLANET, year * 1000 + 100) \
+            is not None
         win.house_table.selectRow(6)
         _wait(qapp, win.house_summary)
         assert engine.calls[-1].startswith("HOUSE: 7 (")
-        from datetime import date
         assert ns.get_narrative(pid, ns.HOUSE,
                                 date.today().year * 100 + 7) is not None
         assert "House 7" in win.house_summary.title.text()
@@ -238,3 +241,73 @@ def test_house_panel_saves_per_year_with_timing(qapp, ref_chart):
     nxt.show_house(4)  # a new year: a new prediction is written
     _wait(qapp, nxt)
     assert seen["timing"].startswith("PREDICTION WINDOW: 2028-03-01")
+
+
+def test_planet_timing_facts(ref_chart):
+    from datetime import date
+    t = pr.planet_timing_facts(ref_chart, Graha.SATURN, date(2027, 1, 1))
+    assert t.startswith("PREDICTION WINDOW: 2027-01-01 to 2028-01-01")
+    assert "RUNNING DASAS:" in t
+    assert "SLOW TRANSITS OVER NATAL SATURN" in t
+    assert "SATURN'S OWN TRANSIT" in t
+    moon = pr.planet_timing_facts(ref_chart, Graha.MOON, date(2027, 1, 1))
+    assert "MOON'S OWN TRANSIT" not in moon  # too fast to list
+    lagna = pr.planet_timing_facts(ref_chart, None, date(2027, 1, 1))
+    assert "SLOW TRANSITS OVER THIS HOUSE" in lagna  # the 1st house
+
+
+def test_dasa_relation_words(ref_chart):
+    from jhora.calc.placement_reading import _relation
+    assert _relation(ref_chart, Graha.SATURN, Graha.SATURN) == \
+        "this planet's own period"
+    assert _relation(ref_chart, Graha.SUN, Graha.MOON)  # never empty
+
+
+def test_planet_prompt_and_split_repair(ref_chart, monkeypatch):
+    from jhora.ai.engine import AiConfig, AiEngine
+    from jhora.ai.prompts import planet_prompt
+    pf = pr.planet_facts(ref_chart, Graha.MARS)
+    assert "**Prediction**" not in planet_prompt(ref_chart, pf,
+                                                 max_context=8192)
+    p = planet_prompt(ref_chart, pf, max_context=8192, timing="T")
+    assert "**Prediction**" in p and "--- TIMING" in p
+    eng = AiEngine(AiConfig(max_context_tokens=8192))
+    monkeypatch.setattr(eng, "_chat_completion", lambda m, on_token=None:
+                        "Sum.\n\n**Prediction**\nSaturn transits Aries.")
+    seen = []
+    monkeypatch.setattr(eng, "_repair", lambda a, cd, notify=None:
+                        seen.append(a) or a.strip() + " ok")
+    out = eng.planet_narrative(ref_chart, pf, timing="T")
+    assert seen == ["Sum.\n\n"]
+    assert out.endswith("**Prediction**\nSaturn transits Aries.")
+
+
+def test_planet_panel_passes_timing_and_saves_per_year(qapp, ref_chart):
+    from datetime import date
+    from jhora.io import narratives as ns
+    from jhora.io import profiles as ps
+    from jhora.ui.placement_summary_widget import PlanetSummaryPanel
+    pid = ps.save_profile(ps.Profile(
+        name="Ravi", year=1970, month=4, day=4, hour=17, minute=48,
+        tz="+0530", latitude=13.08, longitude=80.27))
+    seen = {}
+
+    class E:
+        class config:
+            provider, model = "claude-cli", ""
+
+        def planet_narrative(self, cd, facts, subject, individual,
+                             on_token=None, timing=""):
+            seen["timing"] = timing
+            on_token("x")
+            return "x"
+    panel = PlanetSummaryPanel(ai_engine_factory=E,
+                               today=lambda: date(2027, 1, 1))
+    panel.set_chart(ref_chart, "Ravi", profile_id=pid)
+    panel.show_body(Graha.JUPITER)
+    _wait(qapp, panel)
+    assert "JUPITER'S OWN TRANSIT" in seen["timing"]
+    assert ns.get_narrative(pid, ns.PLANET, 2027 * 1000 + 5) is not None
+    panel.show_body(None)
+    _wait(qapp, panel)
+    assert "SLOW TRANSITS OVER THIS HOUSE" in seen["timing"]

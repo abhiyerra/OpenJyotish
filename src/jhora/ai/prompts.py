@@ -500,18 +500,36 @@ def _placement_summary_prompt(cd: ChartData, facts: str, heading: str,
                               order=["task", "facts", "chart"])
 
 
+PREDICTION_HEADING = "**Prediction**"
+
+
+def _with_prediction(text: str, timing: str, focus: str) -> str:
+    """Append the timing facts and the Prediction task to a summary
+    prompt (Birth → Planets / Houses)."""
+    if not timing:
+        return text
+    return (text + "\n\n--- TIMING (authoritative, for the Prediction only) "
+            f"---\n{timing}\n\n--- PREDICTION ---\nAfter the summary, add "
+            f"a {PREDICTION_HEADING} heading and 80-150 words on what "
+            f"{focus} is likely to bring in the window given: how the "
+            "running dasa lords relate to it, and when the listed periods "
+            "and transits activate it (name the months). Use ONLY the "
+            "TIMING facts for dates, dasas and transits; do not invent "
+            "dates or other transits. Be balanced: tendencies, not "
+            "certainties.")
+
+
 def planet_prompt(cd: ChartData, facts: str, subject: str = "you",
-                  individual: bool = True, max_context: int = 4096) -> str:
+                  individual: bool = True, max_context: int = 4096,
+                  timing: str = "") -> str:
     """Short AI summary of one planet (or the Lagna) around the engine's
-    facts (Birth → Planets)."""
-    return _placement_summary_prompt(
+    facts (Birth → Planets), then a Prediction from the timing facts."""
+    text = _placement_summary_prompt(
         cd, facts, "COMPUTED PLACEMENT", "this planet (or the Lagna)",
         "what it signifies, how its sign, house, nakshatra and dignity "
         "colour it here, the houses it rules, and what its conjunctions and "
         "aspects add.", subject, individual, max_context)
-
-
-PREDICTION_HEADING = "**Prediction**"
+    return _with_prediction(text, timing, "this planet (or the Lagna)")
 
 
 def house_prompt(cd: ChartData, facts: str, subject: str = "you",
@@ -524,16 +542,7 @@ def house_prompt(cd: ChartData, facts: str, subject: str = "you",
         "what the house governs, how its sign colours it, where its lord "
         "sits and how strong it is, and what the planets in it and "
         "aspecting it add.", subject, individual, max_context)
-    if not timing:
-        return text
-    return (text + "\n\n--- TIMING (authoritative, for the Prediction only) "
-            f"---\n{timing}\n\n--- PREDICTION ---\nAfter the summary, add "
-            f"a {PREDICTION_HEADING} heading and 80-150 words on what this "
-            "house is likely to bring in the window given: which running "
-            "dasa lords touch it, and when the listed transits activate it "
-            "(name the months). Use ONLY the TIMING facts for dates, dasas "
-            "and transits; do not invent dates or other transits. Be "
-            "balanced: tendencies, not certainties.")
+    return _with_prediction(text, timing, "this house")
 
 
 def tldr_prompt(cd: ChartData, facts: str, subject: str = "you",

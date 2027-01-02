@@ -928,8 +928,8 @@ class AiEngine:
     def planet_narrative(self, cd: ChartData, facts: str,
                          subject: str = "you", individual: bool = True,
                          on_token: Optional[Callable[[str], None]] = None,
-                         notify: Optional[Callable[[str], None]] = None
-                         ) -> str:
+                         notify: Optional[Callable[[str], None]] = None,
+                         timing: str = "") -> str:
         """Short summary of one planet (or the Lagna) around
         ``placement_reading.planet_facts``. Natal claims, so
         verify-and-repair applies."""
@@ -938,10 +938,22 @@ class AiEngine:
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": planet_prompt(
                 cd, facts, subject, individual,
-                max_context=self.config.max_context_tokens)},
+                max_context=self.config.max_context_tokens, timing=timing)},
         ]
-        return self._repair(self._chat_completion(messages, on_token), cd,
-                            notify)
+        return self._repair_before_prediction(
+            self._chat_completion(messages, on_token), cd, notify)
+
+    def _repair_before_prediction(self, text: str, cd: ChartData,
+                                  notify=None) -> str:
+        """Verify-and-repair checks natal claims (and transit claims
+        against today's sky); a Prediction talks about future transits, so
+        only the summary before its heading is repaired."""
+        from jhora.ai.prompts import PREDICTION_HEADING
+        i = text.find(PREDICTION_HEADING)
+        if i < 0:
+            return self._repair(text, cd, notify)
+        head, tail = text[:i], text[i:]
+        return self._repair(head, cd, notify).rstrip() + "\n\n" + tail
 
     def house_narrative(self, cd: ChartData, facts: str,
                         subject: str = "you", individual: bool = True,
@@ -951,22 +963,15 @@ class AiEngine:
         """Short summary of one house around
         ``placement_reading.house_facts``. Natal claims, so verify-and-
         repair applies."""
-        from jhora.ai.prompts import PREDICTION_HEADING, house_prompt
+        from jhora.ai.prompts import house_prompt
         messages = [
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": house_prompt(
                 cd, facts, subject, individual,
                 max_context=self.config.max_context_tokens, timing=timing)},
         ]
-        text = self._chat_completion(messages, on_token)
-        # Verify-and-repair checks natal claims (and transit claims against
-        # today's sky); the Prediction talks about future transits, so only
-        # the summary before its heading is repaired.
-        i = text.find(PREDICTION_HEADING)
-        if i < 0:
-            return self._repair(text, cd, notify)
-        head, tail = text[:i], text[i:]
-        return self._repair(head, cd, notify).rstrip() + "\n\n" + tail
+        return self._repair_before_prediction(
+            self._chat_completion(messages, on_token), cd, notify)
 
     def varga_narrative(self, cd: ChartData, facts: str,
                         subject: str = "you", individual: bool = True,

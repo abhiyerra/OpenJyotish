@@ -26,8 +26,8 @@ YOGA = "yoga"
 #: Varga summaries (Birth → Varga); the period is :func:`varga_period` of
 #: the divisional chart, variant and body.
 VARGA = "varga"
-#: Planet summaries (Birth → Planets); the period is the planet's
-#: Graha value + 1, or 100 for the Lagna.
+#: Planet summaries with a yearly Prediction (Birth → Planets); the period
+#: is year * 1000 + (Graha value + 1, or 100 for the Lagna).
 PLANET = "planet"
 #: House summaries with a yearly Prediction (Birth → Houses); the period
 #: is year * 100 + house (e.g. 202707).

@@ -19,28 +19,38 @@ from jhora.ui.ai_summary_panel import AiSummaryPanel
 LAGNA_PERIOD = 100
 
 
-def planet_period(body: Optional[Graha]) -> int:
-    return LAGNA_PERIOD if body is None else int(body) + 1
+def planet_period(body: Optional[Graha], year: int = 0) -> int:
+    """year * 1000 + (Graha value + 1, or 100 for the Lagna)."""
+    base = LAGNA_PERIOD if body is None else int(body) + 1
+    return year * 1000 + base
 
 
 class PlanetSummaryPanel(AiSummaryPanel):
-    """Items are a :class:`Graha`, or ``None`` for the Lagna."""
+    """Items are ``("body", Graha or None)``; None is the Lagna. Each
+    summary ends with a Prediction for the 12 months from when it is
+    written, so it is saved per year."""
     KIND = narrative_store.PLANET
     HINT = ("Click a planet (or the Lagna) above for an AI summary of it in "
-            "this chart. It uses only the computed placement, lordships, "
-            "conjunctions and aspects, with the provider and model from "
-            "Settings → AI.")
+            "this chart, with a Prediction for the next 12 months. It uses "
+            "only the computed placement, lordships, conjunctions and "
+            "aspects, and the dasas and transits that touch it, with the "
+            "provider and model from Settings → AI.")
     WHAT = "planet summaries"
+
+    def __init__(self, *args, today=None, **kwargs):
+        from datetime import date
+        self._today = today or date.today
+        super().__init__(*args, **kwargs)
 
     def show_body(self, body: Optional[Graha]):
         # None is a real item here (the Lagna), so wrap it.
         self.show_item(("body", body))
 
     def item_key(self, item):
-        return item
+        return (item, self._today().year)
 
     def item_period(self, item) -> int:
-        return planet_period(item[1])
+        return planet_period(item[1], self._today().year)
 
     def item_title(self, item) -> str:
         return "Lagna" if item[1] is None else item[1].name.title()
@@ -49,8 +59,11 @@ class PlanetSummaryPanel(AiSummaryPanel):
         return pr.planet_facts(chart, item[1])
 
     def request(self, eng, chart, facts, subject, individual, on_token):
+        name = facts.splitlines()[0][len("BODY: "):].upper()
+        body = None if name == "LAGNA" else Graha[name]
+        timing = pr.planet_timing_facts(chart, body, self._today())
         return eng.planet_narrative(chart, facts, subject, individual,
-                                    on_token=on_token)
+                                    on_token=on_token, timing=timing)
 
 
 class HouseSummaryPanel(AiSummaryPanel):

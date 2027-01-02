@@ -233,3 +233,128 @@ def house_timing_facts(cd: ChartData, house: int, today=None) -> str:
         lines.append("- none of Jupiter, Saturn, Rahu or Ketu touches this "
                      "house in the window")
     return "\n".join(lines)
+
+
+# ── Birth → Planets: timing facts for a Prediction ──────────────────────
+
+def _relation(cd: ChartData, lord: Graha, body: Graha) -> str:
+    """How a dasa lord relates to a natal planet."""
+    from jhora.calc import chart_reading as cr
+    from jhora.calc.drishti import aspects_from
+    if lord == body:
+        return "this planet's own period"
+    ls = _sign(cd.planets[lord].longitude)
+    bs = _sign(cd.planets[body].longitude)
+    bits = []
+    if ls == bs:
+        bits.append("conjunct it")
+    if any(a.target_sign_index == bs for a in aspects_from(lord, ls)):
+        bits.append("aspects it")
+    if cr._lord_of(Rasi(bs)) == lord:
+        bits.append("rules the sign it sits in")
+    return ", ".join(bits) or "no direct link"
+
+
+def _periods_of(cd: ChartData, body: Graha, start, end):
+    """Antardashas and Pratyantardashas of ``body`` starting in the
+    window."""
+    from jhora.calc import dasa_reading as dr
+    out = []
+    for md in dr._spans(cd):
+        if md.end_date.date() < start or md.start_date.date() > end:
+            continue
+        for ad in md.sub_periods or []:
+            if ad.end_date.date() < start or ad.start_date.date() > end:
+                continue
+            if ad.lord_name.upper() == body.name and \
+                    start < ad.start_date.date() <= end:
+                out.append(("Antardasha", md.lord_name, ad.start_date.date(),
+                            ad.end_date.date()))
+            for pd in ad.sub_periods or []:
+                if pd.lord_name.upper() == body.name and \
+                        start < pd.start_date.date() <= end:
+                    out.append(("Pratyantardasha", ad.lord_name,
+                                pd.start_date.date(), pd.end_date.date()))
+    return sorted(out, key=lambda x: x[2])
+
+
+def planet_timing_facts(cd: ChartData, body: Optional[Graha],
+                        today=None) -> str:
+    """Dasa and transit timing for one natal planet (or the Lagna) over
+    the next 12 months, as plain text for the AI's Prediction."""
+    from datetime import date, timedelta
+    from jhora.calc import dasa_reading as dr
+    from jhora.calc import yearly_horoscope as yh
+    from jhora.calc.drishti import aspects_from
+    today = today or date.today()
+    if body is None:  # the Lagna: the 1st house's timing
+        return house_timing_facts(cd, 1, today)
+    until = today + timedelta(days=365)
+    natal = _sign(cd.planets[body].longitude)
+    moon = cd.moon.rasi.value
+    lagna = cd.lagna.rasi.value
+    lines = [f"PREDICTION WINDOW: {today:%Y-%m-%d} to {until:%Y-%m-%d}"]
+
+    cur = dr.current_dasas(cd, today)
+    if cur is not None:
+        lines.append("RUNNING DASAS:")
+        periods = [cur.mahadasha, cur.antardasha]
+        if cur.pratyantardasha is not None:
+            periods.append(cur.pratyantardasha)
+        for s in periods:
+            lines.append(f"- {s.level} of {s.lord.title()} until "
+                         f"{s.end:%Y-%m-%d}: "
+                         f"{_relation(cd, Graha[s.lord.upper()], body)}")
+    own = _periods_of(cd, body, today, until)
+    if own:
+        lines.append(f"{body.name.title().upper()}'S OWN PERIODS STARTING "
+                     "IN THE WINDOW:")
+        lines += [f"- {lvl} of {body.name.title()} (within "
+                  f"{parent.title()}): {a:%Y-%m-%d} to {b:%Y-%m-%d}"
+                  for lvl, parent, a, b in own[:6]]
+
+    lines.append(f"SLOW TRANSITS OVER NATAL {body.name.upper()} (in "
+                 f"{Rasi(natal).full_name}; dates approximate):")
+    hit = False
+    for g in SLOW:
+        if g == body:
+            continue
+        for s, a, b in _transit_spells(cd, g, today):
+            if s == natal:
+                how = "over it (same sign)"
+            elif any(x.target_sign_index == natal
+                     for x in aspects_from(g, s)):
+                how = f"aspecting it from {Rasi(s).full_name}"
+            else:
+                continue
+            hit = True
+            lines.append(f"- {g.name.title()} {how}: {a:%Y-%m-%d} to "
+                         f"{min(b, until):%Y-%m-%d}")
+    if not hit:
+        lines.append("- none in the window")
+
+    if body is not Graha.MOON:  # the Moon changes sign every ~2.5 days
+        lines.append(f"{body.name.upper()}'S OWN TRANSIT (house from the "
+                     "Moon / from the Lagna; gochara verdict from the "
+                     "Moon):")
+        for s, a, b in _transit_spells(cd, body, today, step=2):
+            hm = yh._house(s, moon)
+            ok = hm in yh.TRANSIT_GOOD.get(body, ())
+            lines.append(f"- {Rasi(s).full_name} {a:%Y-%m-%d} to "
+                         f"{min(b, until):%Y-%m-%d}: house {hm} / "
+                         f"{yh._house(s, lagna)} - "
+                         f"{'favourable' if ok else 'unfavourable'}")
+        if not body.is_node:
+            pos = yh._position_fn(cd)
+            prev, d = None, today
+            stations = []
+            while d <= until:
+                retro = pos(body, yh._jd(d))[1]
+                if prev is not None and retro != prev:
+                    stations.append(f"{d:%Y-%m-%d} turns "
+                                    f"{'retrograde' if retro else 'direct'}")
+                prev = retro
+                d += timedelta(days=2)
+            if stations:
+                lines.append("Stations: " + "; ".join(stations))
+    return "\n".join(lines)

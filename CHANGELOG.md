@@ -5,6 +5,14 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
 ## Unreleased
 
 ### Added
+- Birth → Planets: each planet's AI summary ends with a **Prediction** for
+  the next 12 months, from timing facts only: how the running dasa lords
+  relate to the planet (its own period, conjunct, aspecting, sign lord),
+  its own Antardashas and Pratyantardashas starting in the window, the
+  slow transits over its natal sign, its own transit through the houses
+  with the gochara verdict, and its retrograde stations (the Lagna uses
+  the 1st house's timing). As with Houses, only the summary is repaired
+  and summaries are saved per year.
 - Dashboard → TL;DR (last tab): the next 30 days as exactly three
   things to focus on and three to avoid, written by the AI from computed
   timing only: running dasas and any change in the window, each planet's
