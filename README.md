@@ -119,7 +119,7 @@ All commands accept birth data as: `"YYYY-MM-DD HH:MM TZ LAT LON"`
 
 | Category | Contains |
 |----------|----------|
-| **Birth Data** | Birth form + confirmation chart (Calculate lands on Chart View); Reading (rule-based chart reading) |
+| **Birth Data** | Birth form + confirmation chart (Calculate lands on Chart View); Reading (rule-based chart reading, written automatically) |
 | **Dashboard** | Current dasa, transits, strengths, upcoming |
 | **Chart & Varga** | Chart View (Planets & Data, Ashtakavarga), Compare, Planets, Houses & Chalit, Varga Charts, Yogas |
 | **Strengths** | Shadbala, Arudha & Karaka, Ashtakavarga |

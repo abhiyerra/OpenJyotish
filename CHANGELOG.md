@@ -33,6 +33,9 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
 ### Changed
 - The rule-based Reading moved from AI & Learn to a Reading tab on the
   Birth Data page (next to the birth form).
+- The Reading tab writes the reading automatically when a chart is
+  calculated or a profile is picked. The Style menu (concise and detailed
+  gave the same text) and the Generate Reading button are gone.
 - The Marriage profile type is now Partnership, covering business
   partnerships and marriages (chart moment: solemnization or signing).
   Saved Marriage profiles become Partnerships automatically. Each type

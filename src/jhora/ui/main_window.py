@@ -1449,6 +1449,7 @@ class MainWindow(QMainWindow):
             self._update_cons_navamsa(self.chart_data)
             self._populate_dashboard(self.chart_data)
             self._populate_points_tab(self.chart_data)
+            self._populate_reading(self.chart_data)
             self._populate_chakra_tab(self.chart_data)
             self._populate_wheel_page(self.chart_data)
             report_args = dict(
@@ -3658,41 +3659,25 @@ class MainWindow(QMainWindow):
             f"Loaded {KnowledgeBase().loaded} sources")
 
     def _build_interpreter_tab(self):
+        """Birth Data → Reading: the rule-based reading of the chart,
+        written automatically whenever a chart is calculated."""
         w = QWidget()
         layout = QVBoxLayout(w)
         layout.setContentsMargins(8, 8, 8, 8)
         layout.setSpacing(8)
 
-        row = QHBoxLayout()
-        self.int_style_combo = QComboBox()
-        self.int_style_combo.addItems(["concise", "detailed"])
-        row.addWidget(QLabel("Style:"))
-        row.addWidget(self.int_style_combo)
-
-        self.int_generate_btn = QPushButton("Generate Reading")
-        self.int_generate_btn.clicked.connect(self._on_interpreter_generate)
-        row.addWidget(self.int_generate_btn)
-        row.addStretch()
-        layout.addLayout(row)
-
         self.int_output = QTextEdit()
         self.int_output.setReadOnly(True)
+        self.int_output.setPlaceholderText(
+            "Calculate a chart or pick a profile to see its reading.")
         apply_output_font(self.int_output)
         layout.addWidget(self.int_output, stretch=1)
 
         return w
 
-    def _on_interpreter_generate(self):
+    def _populate_reading(self, cd: ChartData):
         from jhora.interpreter.engine import ChartInterpreter
-
-        cd = self._get_chart_data()
-        if cd is None:
-            return
-
-        style = self.int_style_combo.currentText()
-        interpreter = ChartInterpreter()
-        text = interpreter.interpret_text(cd, style=style)
-        self.int_output.setText(text)
+        self.int_output.setText(ChartInterpreter().interpret_text(cd))
 
     def _build_points_tab(self):
         w = QWidget()

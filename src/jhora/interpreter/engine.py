@@ -21,7 +21,7 @@ class ChartInterpreter:
     def __init__(self):
         self.kb = KnowledgeBase()
 
-    def interpret(self, cd: ChartData, style: str = "concise") -> Dict:
+    def interpret(self, cd: ChartData) -> Dict:
         """Generate a full chart interpretation."""
         return {
             "overview": self._overview(cd),
@@ -32,7 +32,7 @@ class ChartInterpreter:
             "yogas": self._detect_yogas(cd),
         }
 
-    def interpret_text(self, cd: ChartData, style: str = "concise") -> str:
+    def interpret_text(self, cd: ChartData) -> str:
         """Generate a plain text reading."""
         parts = [self._overview_text(cd)]
         parts.append("\n=== Planetary Placements ===")

@@ -1133,11 +1133,21 @@ def test_reading_tab_lives_on_birth_data(main_window):
     assert birth is main_window.birth_tabs
     assert [birth.tabText(i) for i in range(birth.count())] == [
         "Birth Data", "Reading"]
-    assert birth.widget(1).isAncestorOf(main_window.int_generate_btn)
+    assert birth.widget(1).isAncestorOf(main_window.int_output)
     ai_idx = next(i for i, t in enumerate(labels) if t.endswith("AI & Learn"))
     ai_page = main_window.page_stack.widget(ai_idx)
     assert [ai_page.tabText(i) for i in range(ai_page.count())] == [
         "AI Chat", "AI Teacher", "Knowledge"]
+
+
+def test_reading_is_written_automatically(main_window):
+    """No Style menu or Generate button: calculating writes the reading."""
+    assert not hasattr(main_window, "int_style_combo")
+    assert not hasattr(main_window, "int_generate_btn")
+    main_window._on_calculate(land_on_chart=False)
+    text = main_window.int_output.toPlainText()
+    assert "=== Planetary Placements ===" in text
+    assert "=== Lagna Analysis ===" in text
 
 
 def test_new_profile_shows_the_form_tab(main_window):
