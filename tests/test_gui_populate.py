@@ -629,7 +629,9 @@ def test_dashboard_holds_the_reports(main_window):
     dash = main_window.page_stack.widget(0)
     assert dash is main_window.dashboard_tabs
     assert [dash.tabText(i) for i in range(dash.count())] == [
-        "Daily Horoscope", "Monthly Horoscope", "Yearly Horoscope"]
+        "Daily Horoscope", "Monthly Horoscope", "Yearly Horoscope",
+        "TL;DR"]
+    assert dash.widget(3) is main_window.tldr
     assert dash.widget(0) is main_window.daily_planner
     # The old Dashboard overview is now Transits → Upcoming, first.
     tr = main_window.transit_tabs

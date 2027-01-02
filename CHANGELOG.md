@@ -5,6 +5,13 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
 ## Unreleased
 
 ### Added
+- Dashboard → TL;DR (last tab): the next 30 days as exactly three
+  things to focus on and three to avoid, written by the AI from computed
+  timing only: running dasas and any change in the window, each planet's
+  transit house from the Moon and Lagna with its gochara verdict, sign
+  changes and retrograde stations, Sade Sati, and the best and hardest
+  days (Tara and Chandra Bala). Lists are put back to three if needed;
+  saved with the profile per day.
 - Birth → Houses: each house's AI summary ends with a **Prediction** for
   the next 12 months, built only from timing facts: which running
   Mahadasha/Antardasha/Pratyantardasha lords rule, occupy or aspect the

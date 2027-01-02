@@ -41,6 +41,9 @@ INTERPRETATION = "interpretation"
 #: Birth → Nakshatras report on the Janma nakshatra; one per profile
 #: (period 1).
 NAKSHATRA = "nakshatra"
+#: Dashboard → TL;DR (next 30 days); the period is :func:`day_period` of
+#: the window's first day.
+TLDR = "tldr"
 
 
 def month_period(year: int, month: int) -> int:

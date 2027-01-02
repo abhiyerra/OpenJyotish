@@ -185,7 +185,8 @@ def test_main_window_yearly_tab(qapp):
         idx = next(i for i, t in enumerate(labels) if t.endswith("Dashboard"))
         reports = win.page_stack.widget(idx)
         assert [reports.tabText(i) for i in range(reports.count())] == [
-            "Daily Horoscope", "Monthly Horoscope", "Yearly Horoscope"]
+            "Daily Horoscope", "Monthly Horoscope", "Yearly Horoscope",
+            "TL;DR"]
         assert reports.widget(2) is win.yearly_horoscope
         assert win.yearly_horoscope.report is not None
         assert "for Tester" in win.yearly_horoscope.title.text()

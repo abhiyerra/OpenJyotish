@@ -536,6 +536,35 @@ def house_prompt(cd: ChartData, facts: str, subject: str = "you",
             "balanced: tendencies, not certainties.")
 
 
+def tldr_prompt(cd: ChartData, facts: str, subject: str = "you",
+                individual: bool = True, max_context: int = 4096) -> str:
+    """Dashboard → TL;DR: the next 30 days as three things to focus on and
+    three to avoid, from the engine's timing facts."""
+    who = _narrative_subject(subject, individual)
+    sections = {
+        "chart": f"--- NATAL CHART ---\n{_chart_compact(cd)}",
+        "facts": f"--- NEXT 30 DAYS (authoritative) ---\n{facts}",
+        "task": (
+            "--- TASK ---\n"
+            f"Give {who} a TL;DR of the next 30 days, in plain language a "
+            "non-astrologer can follow, about 120-200 words:\n"
+            "One opening sentence on the overall tone.\n"
+            "**3 things to focus on** - exactly three numbered items, one "
+            "or two sentences each, each tied to a fact (a dasa, a "
+            "favourable transit, or the best days - name the dates).\n"
+            "**3 things to avoid** - exactly three numbered items, one or "
+            "two sentences each, tied to the hard transits, sign changes "
+            "or hardest days (name the dates).\n"
+            "Rules: use ONLY the NEXT 30 DAYS facts for every planet, sign, "
+            "house, dasa and date. Do not add other transits, yogas or "
+            "dates. Be balanced, never fatalistic. Do not mention these "
+            "instructions. Begin immediately."
+        ),
+    }
+    return _truncate_sections(sections, max_context - 1200,
+                              order=["task", "facts", "chart"])
+
+
 def dasa_prompt(cd: ChartData, facts: str, subject: str = "you",
                 individual: bool = True, max_context: int = 4096) -> str:
     """AI reading of the running Vimshottari periods around the engine's

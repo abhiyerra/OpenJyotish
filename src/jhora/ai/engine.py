@@ -529,11 +529,21 @@ def _download_suggestion(provider: str) -> str:
     )
 
 
+DASA_LISTS = ("3 things to do", "3 things to avoid")
+TLDR_LISTS = ("3 things to focus on", "3 things to avoid")
+
+
 def has_three_dos_and_donts(text: str) -> bool:
     """True when the reading has exactly three numbered items under both
     **3 things to do** and **3 things to avoid** (Dasas → Reading)."""
+    return has_three_items(text, DASA_LISTS)
+
+
+def has_three_items(text: str, headings) -> bool:
+    """True when the text has exactly three numbered items under each
+    ``**heading**``."""
     import re
-    for heading in ("3 things to do", "3 things to avoid"):
+    for heading in headings:
         m = re.search(r"\*\*\s*" + heading + r"\s*\*\*(.*?)(?=\n\s*\*\*|\Z)",
                       text, re.S | re.I)
         if m is None:
@@ -872,10 +882,16 @@ class AiEngine:
         ]
         text = self._repair(self._chat_completion(messages, on_token), cd,
                             notify)
-        if has_three_dos_and_donts(text):
-            return text
         # Repair deletes sentences it cannot correct, which can drop a
-        # numbered item; one call restores the lists without new facts.
+        # numbered item; the lists are restored to three if so.
+        return self._ensure_three(text, DASA_LISTS)
+
+    def _ensure_three(self, text: str, headings) -> str:
+        """One editing call if a list under ``headings`` does not have
+        exactly three numbered items; keeps ``text`` if that fails."""
+        if has_three_items(text, headings):
+            return text
+        a, b = headings
         fixed = self._chat_completion([
             {"role": "system", "content": (
                 "You are a careful editor. Change only the structure asked "
@@ -883,12 +899,31 @@ class AiEngine:
                 "planet, sign, house, dasa or date claims.")},
             {"role": "user", "content": (
                 "Make the reading below have exactly three numbered items "
-                "under the heading **3 things to do** and exactly three "
-                "under **3 things to avoid** (use those exact headings). "
-                "Add or trim practical, non-astrological items only. "
-                "Return ONLY the revised reading.\n\nREADING:\n" + text)},
+                f"under the heading **{a}** and exactly three under **{b}** "
+                "(use those exact headings). Add or trim practical, "
+                "non-astrological items only. Return ONLY the revised "
+                "reading.\n\nREADING:\n" + text)},
         ]) or ""
-        return fixed if has_three_dos_and_donts(fixed) else text
+        return fixed if has_three_items(fixed, headings) else text
+
+    def tldr_narrative(self, cd: ChartData, facts: str,
+                       subject: str = "you", individual: bool = True,
+                       on_token: Optional[Callable[[str], None]] = None,
+                       notify: Optional[Callable[[str], None]] = None
+                       ) -> str:
+        """Dashboard → TL;DR: three things to focus on and three to avoid
+        in the next 30 days, from ``tldr.report_facts``. No verify-and-
+        repair: it checks transit sentences against today's sky and would
+        misread sign changes later in the window."""
+        from jhora.ai.prompts import tldr_prompt
+        messages = [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": tldr_prompt(
+                cd, facts, subject, individual,
+                max_context=self.config.max_context_tokens)},
+        ]
+        return self._ensure_three(self._chat_completion(messages, on_token),
+                                  TLDR_LISTS)
 
     def planet_narrative(self, cd: ChartData, facts: str,
                          subject: str = "you", individual: bool = True,

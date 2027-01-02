@@ -608,6 +608,8 @@ class MainWindow(QMainWindow):
         # ── Pages (order must match the sidebar nav) ──
         # 0. Dashboard: the horoscope reports
         self.dashboard_tabs = QTabWidget()
+        from jhora.ui.tldr_widget import TldrWidget
+        self.tldr = TldrWidget(ai_engine_factory=self._get_ai_engine)
         self.daily_planner = DailyPlannerWidget(
             atlas_factory=self._init_atlas,
             ai_engine_factory=self._get_ai_engine)
@@ -620,6 +622,7 @@ class MainWindow(QMainWindow):
         self.yearly_horoscope = YearlyHoroscopeWidget(
             ai_engine_factory=self._get_ai_engine)
         self.dashboard_tabs.addTab(self.yearly_horoscope, "Yearly Horoscope")
+        self.dashboard_tabs.addTab(self.tldr, "TL;DR")
         self.page_stack.addWidget(self.dashboard_tabs)
 
         # 1. Birth: the form, the Reading, and the chart tabs (Chart, where
@@ -1118,6 +1121,7 @@ class MainWindow(QMainWindow):
             self.chart_reading.attach_profile(profile_id)
             self.interpretation.attach_profile(profile_id)
             self.nakshatra_page.attach_profile(profile_id)
+            self.tldr.attach_profile(profile_id)
             self.dasa_reading.attach_profile(profile_id)
             self.yearly_horoscope.attach_profile(profile_id)
         self.setWindowTitle(f"OpenJyotish — {p.name}")
@@ -1146,6 +1150,7 @@ class MainWindow(QMainWindow):
             self.chart_reading.attach_profile(None)
             self.interpretation.attach_profile(None)
             self.nakshatra_page.attach_profile(None)
+            self.tldr.attach_profile(None)
             self.dasa_reading.attach_profile(None)
             self.yearly_horoscope.attach_profile(None)
         self._refresh_profiles()
@@ -1530,7 +1535,8 @@ class MainWindow(QMainWindow):
                 self.city_input.text(), **report_args)
             for report in (self.monthly_horoscope, self.yearly_horoscope,
                            self.chart_reading, self.interpretation,
-                           self.nakshatra_page, self.dasa_reading):
+                           self.nakshatra_page, self.dasa_reading,
+                           self.tldr):
                 report.set_person(self.name_input.text(), self.chart_data,
                                   **report_args)
             self._sync_calendar_place()
