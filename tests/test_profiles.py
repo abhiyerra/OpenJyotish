@@ -280,16 +280,18 @@ class TestGui:
     def test_loading_profile_keeps_current_page(self, window):
         _fill(window, "Ravi")
         window.profile_save_btn.click()
-        window.nav_list.setCurrentRow(4)  # Dasas
+        window.nav_list.setCurrentRow(3)  # Dasas
         window._on_profile_selected(window.profile_list.item(0))
-        assert window.nav_list.currentRow() == 4
+        assert window.nav_list.currentRow() == 3
         assert window.chart_data is not None
 
     def test_calculate_button_still_lands_on_chart(self, window):
         _fill(window)
         window.nav_list.setCurrentRow(1)  # Birth Data
         window.calc_btn.click()
-        assert window.nav_list.currentRow() == 2
+        assert window.nav_list.currentRow() == 1
+        assert window.birth_tabs.tabText(
+            window.birth_tabs.currentIndex()) == "Chart View"
 
     def test_delete_removes_from_sidebar(self, window, auto_yes):
         _fill(window)

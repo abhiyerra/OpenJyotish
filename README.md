@@ -120,8 +120,7 @@ All commands accept birth data as: `"YYYY-MM-DD HH:MM TZ LAT LON"`
 | Category | Contains |
 |----------|----------|
 | **Dashboard** | Daily, Monthly and Yearly Horoscope (each with an AI narrative saved to the profile); Dashboard (current dasa, transits, strengths, upcoming) |
-| **Birth Data** | Birth form + confirmation chart (Calculate lands on Chart View); Reading (rule-based chart reading, written automatically) |
-| **Chart & Varga** | Chart View (Planets & Data, Ashtakavarga), Compare, Planets, Houses & Chalit, Varga Charts, Yogas |
+| **Birth Data** | Birth form + confirmation chart; Reading (rule-based chart reading, written automatically); Chart View (Planets & Data, Ashtakavarga; Calculate lands here), Compare, Planets, Houses & Chalit, Varga Charts, Yogas |
 | **Strengths** | Shadbala, Arudha & Karaka, Ashtakavarga |
 | **Dasas** | Dasa Periods with interactive bar chart |
 | **Transits & Tajaka** | Transits, Tajaka & TP, Mundane, Chakras |

@@ -71,7 +71,7 @@ def _janma_ghatis(birth_hours: float, sunrise_hours: float) -> float:
 
 
 #: Sidebar rows (page_stack indexes) that code navigates to.
-NAV_DASHBOARD, NAV_BIRTH_DATA, NAV_CHART = 0, 1, 2
+NAV_DASHBOARD, NAV_BIRTH_DATA = 0, 1
 
 
 class MainWindow(QMainWindow):
@@ -580,35 +580,33 @@ class MainWindow(QMainWindow):
         self.dashboard_tabs.addTab(self._build_dashboard_tab(), "Dashboard")
         self.page_stack.addWidget(self.dashboard_tabs)
 
-        # 1. Birth Data: the form, plus the rule-based Reading of the chart
+        # 1. Birth Data: the form, the rule-based Reading, and the chart
+        # tabs (Chart View, where Calculate lands, through Yogas)
         self.birth_tabs = QTabWidget()
         self.birth_tabs.addTab(birth_page, "Birth Data")
         self.birth_tabs.addTab(self._build_interpreter_tab(), "Reading")
+        self.chart_view_tab = self.birth_tabs.addTab(
+            self._build_consolidated_tab(), "Chart View")
+        self.birth_tabs.addTab(self._build_compare_tab(), "Compare")
+        self.birth_tabs.addTab(self.planet_table, "Planets")
+        self.birth_tabs.addTab(self.house_widget, "Houses && Chalit")
+        self.birth_tabs.addTab(self.varga_widget, "Varga Charts")
+        self.birth_tabs.addTab(self._build_yoga_tab(), "Yogas")
         self.page_stack.addWidget(self.birth_tabs)
 
-        # 2. Chart & Varga
-        chart_sub = QTabWidget()
-        chart_sub.addTab(self._build_consolidated_tab(), "Chart View")
-        chart_sub.addTab(self._build_compare_tab(), "Compare")
-        chart_sub.addTab(self.planet_table, "Planets")
-        chart_sub.addTab(self.house_widget, "Houses && Chalit")
-        chart_sub.addTab(self.varga_widget, "Varga Charts")
-        chart_sub.addTab(self._build_yoga_tab(), "Yogas")
-        self.page_stack.addWidget(chart_sub)
-
-        # 3. Strengths
+        # 2. Strengths
         str_sub = QTabWidget()
         str_sub.addTab(self._build_shadbala_tab(), "Shadbala")
         str_sub.addTab(self._build_arudha_tab(), "Arudha && Karaka")
         str_sub.addTab(self._build_ashtakavarga_tab(), "Ashtakavarga")
         self.page_stack.addWidget(str_sub)
 
-        # 4. Dasas
+        # 3. Dasas
         dasa_sub = QTabWidget()
         dasa_sub.addTab(self.dasa_widget, "Dasa Periods")
         self.page_stack.addWidget(dasa_sub)
 
-        # 5. Transits & Tajaka
+        # 4. Transits & Tajaka
         trans_sub = QTabWidget()
         trans_sub.addTab(self._build_transit_tab(), "Transits")
         trans_sub.addTab(self._build_tajaka_tab(), "Tajaka && TP")
@@ -616,7 +614,7 @@ class MainWindow(QMainWindow):
         trans_sub.addTab(self._build_chakra_tab(), "Chakras")
         self.page_stack.addWidget(trans_sub)
 
-        # 6. Special Topics
+        # 5. Special Topics
         spec_sub = QTabWidget()
         spec_sub.addTab(self._build_kuta_tab(), "Matchmaking")
         spec_sub.addTab(self._build_prasna_tab(), "Prasna")
@@ -627,7 +625,7 @@ class MainWindow(QMainWindow):
         spec_sub.addTab(self._build_points_tab(), "Points && Maitri")
         self.page_stack.addWidget(spec_sub)
 
-        # 7. AI & Knowledge
+        # 6. AI & Knowledge
         ai_sub = QTabWidget()
         ai_sub.addTab(self._build_ai_chat_tab(), "AI Chat")
         ai_sub.addTab(self._build_ai_teacher_tab(), "AI Teacher")
@@ -637,22 +635,22 @@ class MainWindow(QMainWindow):
         # Settings page at the end of the sidebar.
         ai_settings = self._build_ai_settings_tab()
 
-        # 8. Tools
+        # 7. Tools
         tool_sub = QTabWidget()
         tool_sub.addTab(self._build_ephemeris_tab(), "Ephemeris")
         self.page_stack.addWidget(tool_sub)
 
-        # 9. Wheel
+        # 8. Wheel
         self.page_stack.addWidget(self._build_wheel_page())
 
-        # 10. Chart Reading
+        # 9. Chart Reading
         self.chart_reading_sub = QTabWidget()
         self.chart_reading = ChartReadingWidget(
             ai_engine_factory=self._get_ai_engine)
         self.chart_reading_sub.addTab(self.chart_reading, "Birth Chart")
         self.page_stack.addWidget(self.chart_reading_sub)
 
-        # 11. Settings
+        # 10. Settings
         self.settings_tabs = QTabWidget()
         self.settings_tabs.addTab(ai_settings, "AI")
         self.page_stack.addWidget(self.settings_tabs)
@@ -692,7 +690,6 @@ class MainWindow(QMainWindow):
         for icon, label in [
             ("◉", "Dashboard"),
             ("✎", "Birth Data"),
-            ("▦", "Chart & Varga"),
             ("▲", "Strengths"),
             ("☾", "Dasas"),
             ("⇄", "Transits"),
@@ -1477,9 +1474,10 @@ class MainWindow(QMainWindow):
 
             self._on_varga_show()
             self.statusBar().showMessage("Done")
-            # Birth data lives on its own page now: land on the chart.
+            # Land on the Chart View tab of Birth Data.
             if land_on_chart:
-                self.nav_list.setCurrentRow(NAV_CHART)
+                self.nav_list.setCurrentRow(NAV_BIRTH_DATA)
+                self.birth_tabs.setCurrentIndex(self.chart_view_tab)
         except Exception as e:
             import traceback
             detail = traceback.format_exc()

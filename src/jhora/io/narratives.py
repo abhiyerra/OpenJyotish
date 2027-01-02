@@ -20,7 +20,7 @@ DAILY = "daily"
 #: Chart Reading topics; the period is the topic's 1-based position in
 #: ``chart_reading.TOPICS``.
 CHART_READING = "chart_reading"
-#: Yoga summaries (Chart & Varga → Yogas); the period is
+#: Yoga summaries (Birth Data → Yogas); the period is
 #: :func:`yoga_period` of the yoga.
 YOGA = "yoga"
 

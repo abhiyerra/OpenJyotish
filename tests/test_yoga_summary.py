@@ -1,4 +1,4 @@
-"""Chart & Varga → Yogas: click a yoga for an AI summary."""
+"""Birth Data → Yogas: click a yoga for an AI summary."""
 
 import sys
 import time

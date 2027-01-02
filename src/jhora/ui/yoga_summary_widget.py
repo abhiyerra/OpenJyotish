@@ -1,4 +1,4 @@
-"""Chart & Varga → Yogas: AI summary of the yoga clicked in the table.
+"""Birth Data → Yogas: AI summary of the yoga clicked in the table.
 
 Clicking a row calls :meth:`YogaSummaryPanel.show_yoga`, which streams a
 short AI summary built only from ``yogas.report_facts`` (the yoga and the

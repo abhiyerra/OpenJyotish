@@ -31,6 +31,9 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
   share a small registry (`jhora.ai.cli_providers`).
 
 ### Changed
+- Chart & Varga merged into Birth Data: its tabs (Chart View, Compare,
+  Planets, Houses & Chalit, Varga Charts, Yogas) follow Birth Data and
+  Reading. Calculate lands on the Chart View tab.
 - Reports merged into Dashboard, now the first sidebar item (above Birth
   Data). Its tabs are Daily Horoscope, Monthly Horoscope, Yearly Horoscope
   and the chart overview (Dashboard) last. The app still opens on Birth
