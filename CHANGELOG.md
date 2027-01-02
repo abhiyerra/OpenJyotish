@@ -5,6 +5,11 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
 ## Unreleased
 
 ### Added
+- Birth → Planets and Birth → Houses: click a row for a short AI summary
+  of that planet (or the Lagna) or house, built only from the computed
+  placement, nakshatra, lordships, conjunctions and aspects (houses:
+  sign, lord, occupants, aspects). Checked by verify-and-repair and saved
+  with the profile.
 - Birth → Varga (was Varga Charts): click a planet or the Lagna for a short
   AI summary of its placement in the chosen divisional chart, built only
   from the computed varga and natal placements (what the varga is read
@@ -40,6 +45,10 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
   share a small registry (`jhora.ai.cli_providers`).
 
 ### Changed
+- On start the app opens the Dashboard with the last profile used (or the
+  first) when there are saved profiles, and the Birth form when there
+  are none.
+- Birth → Chart View is now Chart, and Compare is the last Birth tab.
 - Strengths moved from the sidebar to a Strengths tab on Birth (after
   Varga), keeping its Shadbala, Arudha & Karaka and Ashtakavarga sub-tabs.
 - The rule-based reading moved from Birth → Reading to the bottom of the

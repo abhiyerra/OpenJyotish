@@ -802,6 +802,42 @@ class AiEngine:
         return self._repair(self._chat_completion(messages, on_token), cd,
                             notify)
 
+    def planet_narrative(self, cd: ChartData, facts: str,
+                         subject: str = "you", individual: bool = True,
+                         on_token: Optional[Callable[[str], None]] = None,
+                         notify: Optional[Callable[[str], None]] = None
+                         ) -> str:
+        """Short summary of one planet (or the Lagna) around
+        ``placement_reading.planet_facts``. Natal claims, so
+        verify-and-repair applies."""
+        from jhora.ai.prompts import planet_prompt
+        messages = [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": planet_prompt(
+                cd, facts, subject, individual,
+                max_context=self.config.max_context_tokens)},
+        ]
+        return self._repair(self._chat_completion(messages, on_token), cd,
+                            notify)
+
+    def house_narrative(self, cd: ChartData, facts: str,
+                        subject: str = "you", individual: bool = True,
+                        on_token: Optional[Callable[[str], None]] = None,
+                        notify: Optional[Callable[[str], None]] = None
+                        ) -> str:
+        """Short summary of one house around
+        ``placement_reading.house_facts``. Natal claims, so verify-and-
+        repair applies."""
+        from jhora.ai.prompts import house_prompt
+        messages = [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": house_prompt(
+                cd, facts, subject, individual,
+                max_context=self.config.max_context_tokens)},
+        ]
+        return self._repair(self._chat_completion(messages, on_token), cd,
+                            notify)
+
     def varga_narrative(self, cd: ChartData, facts: str,
                         subject: str = "you", individual: bool = True,
                         on_token: Optional[Callable[[str], None]] = None,

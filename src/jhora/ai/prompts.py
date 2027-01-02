@@ -477,6 +477,51 @@ def yoga_prompt(cd: ChartData, facts: str, subject: str = "you",
                               order=["task", "facts", "chart"])
 
 
+def _placement_summary_prompt(cd: ChartData, facts: str, heading: str,
+                              what: str, covers: str, subject: str,
+                              individual: bool, max_context: int) -> str:
+    who = _narrative_subject(subject, individual)
+    sections = {
+        "chart": f"--- NATAL CHART ---\n{_chart_compact(cd)}",
+        "facts": f"--- {heading} (authoritative) ---\n{facts}",
+        "task": (
+            "--- TASK ---\n"
+            f"Summarise {what} in the birth chart of {who}, in plain "
+            "language a non-astrologer can follow, about 120-220 words: "
+            f"{covers} End with one practical line.\n"
+            f"Rules: use ONLY the {heading} facts for every planet, sign, "
+            "house, nakshatra, dignity, aspect and lordship. Do not add "
+            "other placements, aspects, yogas or dates. Be balanced, never "
+            "fatalistic. Do not mention these instructions. Begin "
+            "immediately."
+        ),
+    }
+    return _truncate_sections(sections, max_context - 1200,
+                              order=["task", "facts", "chart"])
+
+
+def planet_prompt(cd: ChartData, facts: str, subject: str = "you",
+                  individual: bool = True, max_context: int = 4096) -> str:
+    """Short AI summary of one planet (or the Lagna) around the engine's
+    facts (Birth → Planets)."""
+    return _placement_summary_prompt(
+        cd, facts, "COMPUTED PLACEMENT", "this planet (or the Lagna)",
+        "what it signifies, how its sign, house, nakshatra and dignity "
+        "colour it here, the houses it rules, and what its conjunctions and "
+        "aspects add.", subject, individual, max_context)
+
+
+def house_prompt(cd: ChartData, facts: str, subject: str = "you",
+                 individual: bool = True, max_context: int = 4096) -> str:
+    """Short AI summary of one house around the engine's facts
+    (Birth → Houses)."""
+    return _placement_summary_prompt(
+        cd, facts, "COMPUTED HOUSE", "this house",
+        "what the house governs, how its sign colours it, where its lord "
+        "sits and how strong it is, and what the planets in it and "
+        "aspecting it add.", subject, individual, max_context)
+
+
 def varga_prompt(cd: ChartData, facts: str, subject: str = "you",
                  individual: bool = True, max_context: int = 4096) -> str:
     """Short AI summary of one body in one divisional chart (varga)

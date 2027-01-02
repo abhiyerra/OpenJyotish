@@ -97,8 +97,9 @@ class TestWheelPage:
         assert not any("Wheel" in label for label in labels)
         assert main_window.page_stack.count() == 6
         tabs = main_window.birth_tabs
-        assert tabs.tabText(tabs.count() - 1) == "Wheel"
-        assert tabs.widget(tabs.count() - 1).isAncestorOf(
+        names = [tabs.tabText(i) for i in range(tabs.count())]
+        assert names[-2:] == ["Wheel", "Compare"]  # Compare is last
+        assert tabs.widget(names.index("Wheel")).isAncestorOf(
             main_window.wheel_widget)
 
     def test_populate(self, main_window, chart):

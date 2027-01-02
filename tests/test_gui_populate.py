@@ -583,16 +583,19 @@ def test_reading_tab_lives_on_birth_data(main_window):
     birth = main_window.page_stack.widget(1)
     assert birth is main_window.birth_tabs
     assert [birth.tabText(i) for i in range(birth.count())] == [
-        "Birth", "Reading", "Chart View", "Compare", "Planets",
-        "Houses && Chalit", "Varga", "Strengths", "Yogas", "Wheel"]
+        "Birth", "Reading", "Chart", "Planets", "Houses && Chalit",
+        "Varga", "Strengths", "Yogas", "Wheel", "Compare"]
     assert not any(t.endswith("Strengths") for t in labels)
     st = main_window.strengths_tabs
-    assert birth.widget(7) is st
+    assert birth.widget(6) is st
     assert [st.tabText(i) for i in range(st.count())] == [
         "Shadbala", "Arudha && Karaka", "Ashtakavarga"]
     assert not any(t.endswith("Chart & Varga") for t in labels)
-    assert birth.widget(4) is main_window.planet_table
-    assert birth.widget(8).isAncestorOf(main_window.yoga_summary)
+    assert birth.widget(3).isAncestorOf(main_window.planet_table)
+    assert birth.widget(3).isAncestorOf(main_window.planet_summary)
+    assert birth.widget(4).isAncestorOf(main_window.house_summary)
+    assert birth.widget(7).isAncestorOf(main_window.yoga_summary)
+    assert birth.widget(9).isAncestorOf(main_window.cmp_profile_combo)
     assert birth.widget(0).isAncestorOf(main_window.int_output)
 
 

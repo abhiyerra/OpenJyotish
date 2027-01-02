@@ -291,7 +291,7 @@ class TestGui:
         window.calc_btn.click()
         assert window.nav_list.currentRow() == 1
         assert window.birth_tabs.tabText(
-            window.birth_tabs.currentIndex()) == "Chart View"
+            window.birth_tabs.currentIndex()) == "Chart"
 
     def test_compare_picks_another_profile_as_b(self, window):
         from PyQt6.QtCore import QDate, QTime

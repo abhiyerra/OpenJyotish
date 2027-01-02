@@ -71,6 +71,8 @@ def _janma_ghatis(birth_hours: float, sunrise_hours: float) -> float:
 
 #: Sidebar rows (page_stack indexes) that code navigates to.
 NAV_DASHBOARD, NAV_BIRTH_DATA = 0, 1
+#: Preference holding the id of the profile loaded last (reopened on start).
+LAST_PROFILE_PREF = "last_profile_id"
 
 
 class MainWindow(QMainWindow):
@@ -81,6 +83,25 @@ class MainWindow(QMainWindow):
         self.builder = ChartBuilder()
         self._init_ui()
         self._create_menu_bar()
+        self._open_start_page()
+
+    def _open_start_page(self):
+        """With saved profiles, open the last one used (or the first) on
+        the Dashboard; with none, open the Birth form."""
+        try:
+            people = profile_store.list_profiles()
+        except Exception:
+            people = []
+        if not people:
+            self.nav_list.setCurrentRow(NAV_BIRTH_DATA)
+            return
+        from jhora.core.database import get_preference
+        last = str(get_preference(LAST_PROFILE_PREF) or "")
+        ids = {p.id for p in people}
+        pid = int(last) if last.isdigit() and int(last) in ids \
+            else people[0].id
+        self.nav_list.setCurrentRow(NAV_DASHBOARD)
+        self._load_profile(pid)
 
     def _init_ui(self):
         self.setWindowTitle("OpenJyotish — Vedic Astrology")
@@ -332,8 +353,16 @@ class MainWindow(QMainWindow):
 
         self.page_stack = QStackedWidget()
 
-        # Planet tab
+        # Planet tab: the table, and an AI summary of the clicked row
+        from jhora.ui.placement_summary_widget import (HouseSummaryPanel,
+                                                       PlanetSummaryPanel)
         self.planet_table = QTableWidget()
+        self._planet_bodies: list = []  # one per row; None = Lagna
+        self.planet_summary = PlanetSummaryPanel(
+            ai_engine_factory=self._get_ai_engine)
+        self.planet_page = self._table_with_summary(
+            self.planet_table, self.planet_summary, self._on_planet_selected,
+            "Click a planet for an AI summary below")
 
         # House tab — house cusps left, chalit panel right
         self.house_widget = QWidget()
@@ -385,7 +414,17 @@ class MainWindow(QMainWindow):
         hl.addLayout(chalit_col, stretch=4)
 
         house_scroll.setWidget(house_body)
-        house_outer.addWidget(house_scroll)
+        self.house_summary = HouseSummaryPanel(
+            ai_engine_factory=self._get_ai_engine)
+        self._setup_summary_table(self.house_table, self._on_house_selected,
+                                  "Click a house for an AI summary below")
+        house_split = QSplitter(Qt.Orientation.Vertical)
+        house_split.addWidget(house_scroll)
+        house_split.addWidget(self.house_summary)
+        house_split.setStretchFactor(0, 3)
+        house_split.setStretchFactor(1, 2)
+        house_split.setChildrenCollapsible(False)
+        house_outer.addWidget(house_split)
 
         # Dasa tab (scrollable: options + tree + timeline + tables)
         self.dasa_widget = QWidget()
@@ -584,18 +623,17 @@ class MainWindow(QMainWindow):
         self.dashboard_tabs.addTab(self._build_dashboard_tab(), "Dashboard")
         self.page_stack.addWidget(self.dashboard_tabs)
 
-        # 1. Birth: the form, the Reading, and the chart tabs (Chart View,
-        # where Calculate lands, through Varga, Strengths, Yogas and Wheel)
+        # 1. Birth: the form, the Reading, and the chart tabs (Chart, where
+        # Calculate lands, through Yogas and Wheel), then Compare last
         self.birth_tabs = QTabWidget()
         self.birth_tabs.addTab(birth_page, "Birth")
         self.birth_tabs.addTab(self._build_chart_reading_tab(), "Reading")
         self.chart_view_tab = self.birth_tabs.addTab(
-            self._build_consolidated_tab(), "Chart View")
-        self.birth_tabs.addTab(self._build_compare_tab(), "Compare")
-        self.birth_tabs.addTab(self.planet_table, "Planets")
+            self._build_consolidated_tab(), "Chart")
+        self.birth_tabs.addTab(self.planet_page, "Planets")
         self.birth_tabs.addTab(self.house_widget, "Houses && Chalit")
         self.birth_tabs.addTab(self.varga_widget, "Varga")
-        # Strengths: its own sub-tabs, like Chart View's
+        # Strengths: its own sub-tabs, like Chart's
         self.strengths_tabs = QTabWidget()
         self.strengths_tabs.addTab(self._build_shadbala_tab(), "Shadbala")
         self.strengths_tabs.addTab(self._build_arudha_tab(),
@@ -605,6 +643,7 @@ class MainWindow(QMainWindow):
         self.birth_tabs.addTab(self.strengths_tabs, "Strengths")
         self.birth_tabs.addTab(self._build_yoga_tab(), "Yogas")
         self.birth_tabs.addTab(self._build_wheel_page(), "Wheel")
+        self.birth_tabs.addTab(self._build_compare_tab(), "Compare")
         self.page_stack.addWidget(self.birth_tabs)
 
         # 2. Dasas
@@ -986,10 +1025,19 @@ class MainWindow(QMainWindow):
             self._refresh_profiles()
             return
         self._current_profile_id = p.id
+        self._remember_profile(p.id)
         self._refresh_profiles()  # selects it in the sidebar list
         self._fill_form_from_profile(p)
         self._on_calculate(land_on_chart=False)  # stay on the current page
         self.statusBar().showMessage(f"Loaded profile: {p.name}")
+
+    @staticmethod
+    def _remember_profile(profile_id) -> None:
+        try:
+            from jhora.core.database import set_preference
+            set_preference(LAST_PROFILE_PREF, str(profile_id))
+        except Exception:
+            pass  # a preference hiccup must not block loading
 
     def _start_new_profile(self):
         """Sidebar + : a fresh Person on the Birth page."""
@@ -1036,6 +1084,7 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, "Save Profile", f"Could not save:\n{e}")
             return
         self._current_profile_id = profile_id
+        self._remember_profile(profile_id)
         self._refresh_profiles()
         # Narratives already written for the calculated chart now belong
         # to this profile (only if the chart is the one just saved).
@@ -1043,6 +1092,8 @@ class MainWindow(QMainWindow):
             self.daily_planner.attach_profile(profile_id)
             self.yoga_summary.attach_profile(profile_id)
             self.varga_summary.attach_profile(profile_id)
+            self.planet_summary.attach_profile(profile_id)
+            self.house_summary.attach_profile(profile_id)
             self.monthly_horoscope.attach_profile(profile_id)
             self.chart_reading.attach_profile(profile_id)
             self.yearly_horoscope.attach_profile(profile_id)
@@ -1066,6 +1117,8 @@ class MainWindow(QMainWindow):
             self.daily_planner.attach_profile(None)
             self.yoga_summary.attach_profile(None)
             self.varga_summary.attach_profile(None)
+            self.planet_summary.attach_profile(None)
+            self.house_summary.attach_profile(None)
             self.monthly_horoscope.attach_profile(None)
             self.chart_reading.attach_profile(None)
             self.yearly_horoscope.attach_profile(None)
@@ -1416,6 +1469,12 @@ class MainWindow(QMainWindow):
             self.cmp_chart_a.set_chart_data(self.chart_data)
             self.cmp_a_label.setText(f"A — {self._main_birth_label()}")
             self._refresh_compare_profiles()  # A's profile is not a B
+            summary_args = (
+                self.chart_data, self.name_input.text(),
+                self._form_profile_type().key == profile_store.INDIVIDUAL)
+            summary_pid = self._profile_id_for_chart(self.chart_data)
+            for panel in (self.planet_summary, self.house_summary):
+                panel.set_chart(*summary_args, profile_id=summary_pid)
             self._update_planet_table()
             self._update_house_table()
             self._update_dasa_text()
@@ -1453,7 +1512,7 @@ class MainWindow(QMainWindow):
 
             self._on_varga_show()
             self.statusBar().showMessage("Done")
-            # Land on the Chart View tab of Birth.
+            # Land on the Chart tab of Birth.
             if land_on_chart:
                 self.nav_list.setCurrentRow(NAV_BIRTH_DATA)
                 self.birth_tabs.setCurrentIndex(self.chart_view_tab)
@@ -1505,8 +1564,10 @@ class MainWindow(QMainWindow):
         _avs = _avasthas({g: p.longitude for g, p in cd.planets.items()})
         headers = ["Planet", "Longitude", "Rasi", "Deg", "Nakshatra", "Pada", "Dignity", "Asta", "Gnd", "Avastha"]
         rows = []
+        bodies: list = []
         for g in Graha:
             if g in self.chart_data.planets:
+                bodies.append(g)
                 p = self.chart_data.planets[g]
                 rows.append([g.full_name, f"{p.longitude:.2f}", p.rasi_name,
                              f"{p.degrees_in_rasi:.2f}", p.nakshatra_name,
@@ -1518,8 +1579,54 @@ class MainWindow(QMainWindow):
                      f"{self.chart_data.lagna.degrees_in_rasi:.2f}",
                      self.chart_data.lagna.nakshatra_name,
                      str(self.chart_data.lagna.nakshatra_pada), "Lg", "", _lagna_gnd, ""])
+        bodies.append(None)
+        self._planet_bodies = bodies
+        self.planet_table.blockSignals(True)
         self._fill_table(self.planet_table, headers, rows)
+        self.planet_table.clearSelection()
+        self.planet_table.blockSignals(False)
         self.planet_table.setColumnWidth(6, 50)
+
+    def _setup_summary_table(self, table: QTableWidget, on_select,
+                             tip: str):
+        """Read-only, one-row-at-a-time table whose clicks drive an AI
+        summary panel."""
+        table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
+        table.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
+        table.setToolTip(tip)
+        table.itemSelectionChanged.connect(on_select)
+
+    def _table_with_summary(self, table: QTableWidget, panel, on_select,
+                            tip: str) -> QWidget:
+        """The table on top and its AI summary panel below."""
+        self._setup_summary_table(table, on_select, tip)
+        page = QWidget()
+        lay = QVBoxLayout(page)
+        lay.setContentsMargins(8, 8, 8, 8)
+        split = QSplitter(Qt.Orientation.Vertical)
+        split.addWidget(table)
+        split.addWidget(panel)
+        split.setStretchFactor(0, 3)
+        split.setStretchFactor(1, 2)
+        split.setChildrenCollapsible(False)
+        lay.addWidget(split)
+        return page
+
+    @staticmethod
+    def _selected_row(table: QTableWidget) -> int:
+        rows = {i.row() for i in table.selectedItems()}
+        return min(rows) if rows else -1
+
+    def _on_planet_selected(self):
+        row = self._selected_row(self.planet_table)
+        if 0 <= row < len(self._planet_bodies):
+            self.planet_summary.show_body(self._planet_bodies[row])
+
+    def _on_house_selected(self):
+        row = self._selected_row(self.house_table)
+        if 0 <= row < 12:
+            self.house_summary.show_house(row + 1)
 
     def _update_house_table(self):
         if not self.chart_data:
@@ -1529,7 +1636,10 @@ class MainWindow(QMainWindow):
         for i, cusp in enumerate(self.chart_data.house_cusps):
             r = Rasi.from_longitude(cusp)
             rows.append([str(i + 1), r.full_name, r.lord, f"{cusp:.2f}"])
+        self.house_table.blockSignals(True)
         self._fill_table(self.house_table, headers, rows)
+        self.house_table.clearSelection()
+        self.house_table.blockSignals(False)
         self._pin_table_width(self.house_table)
 
         # Chalit / Bhava table
