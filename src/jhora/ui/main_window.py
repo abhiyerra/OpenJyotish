@@ -659,7 +659,7 @@ class MainWindow(QMainWindow):
         trans_sub.addTab(self._build_chakra_tab(), "Chakras")
         self.page_stack.addWidget(trans_sub)
 
-        # 4. Special Topics
+        # 4. Muhurta (was Special)
         spec_sub = QTabWidget()
         spec_sub.addTab(self._build_kuta_tab(), "Matchmaking")
         spec_sub.addTab(self._build_prasna_tab(), "Prasna")
@@ -715,7 +715,7 @@ class MainWindow(QMainWindow):
             ("✎", "Birth"),
             ("☾", "Dasas"),
             ("⇄", "Transits"),
-            ("♥", "Special"),
+            ("♥", "Muhurta"),
             ("⚙", "Settings"),
         ]:
             item = QListWidgetItem(f"{icon}  {label}")

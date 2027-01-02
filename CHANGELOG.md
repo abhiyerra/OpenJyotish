@@ -45,6 +45,7 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
   share a small registry (`jhora.ai.cli_providers`).
 
 ### Changed
+- The Special sidebar item is now called Muhurta (same tabs).
 - On start the app opens the Dashboard with the last profile used (or the
   first) when there are saved profiles, and the Birth form when there
   are none.

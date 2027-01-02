@@ -639,3 +639,10 @@ def test_starts_on_birth_data(_qapp):
     finally:
         w.close()
         w.deleteLater()
+
+
+def test_special_is_now_muhurta(main_window):
+    labels = [main_window.nav_list.item(i).text()
+              for i in range(main_window.nav_list.count())]
+    assert any(t.endswith("Muhurta") for t in labels)
+    assert not any(t.endswith("Special") for t in labels)
