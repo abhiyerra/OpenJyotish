@@ -50,6 +50,11 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
   share a small registry (`jhora.ai.cli_providers`).
 
 ### Changed
+- Muhurta → Muhurta is now the first tab of the Muhurta page.
+- Remedies moved from Muhurta to Birth (after Yogas). Marriage remedies now
+  take a partner picked from the saved profiles (built with its own sex,
+  ayanamsa and nodes) instead of typed date, time and place.
+- Dashboard → Dashboard moved to Transits → Upcoming, the first Transits tab.
 - Muhurta → Muhurta takes its timezone and place from the current profile
   (the calculated chart) and starts at today's date and time, instead of
   the startup example's birth data.

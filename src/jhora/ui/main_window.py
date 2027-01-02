@@ -606,7 +606,7 @@ class MainWindow(QMainWindow):
         vg.addWidget(varga_split, 1)
 
         # ── Pages (order must match the sidebar nav) ──
-        # 0. Dashboard: the horoscope reports, then the chart overview
+        # 0. Dashboard: the horoscope reports
         self.dashboard_tabs = QTabWidget()
         self.daily_planner = DailyPlannerWidget(
             atlas_factory=self._init_atlas,
@@ -620,7 +620,6 @@ class MainWindow(QMainWindow):
         self.yearly_horoscope = YearlyHoroscopeWidget(
             ai_engine_factory=self._get_ai_engine)
         self.dashboard_tabs.addTab(self.yearly_horoscope, "Yearly Horoscope")
-        self.dashboard_tabs.addTab(self._build_dashboard_tab(), "Dashboard")
         self.page_stack.addWidget(self.dashboard_tabs)
 
         # 1. Birth: the form, the Reading, and the chart tabs (Chart, where
@@ -642,6 +641,7 @@ class MainWindow(QMainWindow):
                                    "Ashtakavarga")
         self.birth_tabs.addTab(self.strengths_tabs, "Strengths")
         self.birth_tabs.addTab(self._build_yoga_tab(), "Yogas")
+        self.birth_tabs.addTab(self._build_remedies_tab(), "Remedies")
         self.birth_tabs.addTab(self._build_wheel_page(), "Wheel")
         self.birth_tabs.addTab(self._build_compare_tab(), "Compare")
         self.page_stack.addWidget(self.birth_tabs)
@@ -651,22 +651,23 @@ class MainWindow(QMainWindow):
         dasa_sub.addTab(self.dasa_widget, "Dasa Periods")
         self.page_stack.addWidget(dasa_sub)
 
-        # 3. Transits & Tajaka
-        trans_sub = QTabWidget()
+        # 3. Transits: Upcoming (the current dasa, transits, strengths and
+        # what is coming) first, then Transits, Tajaka, Mundane, Chakras
+        self.transit_tabs = trans_sub = QTabWidget()
+        trans_sub.addTab(self._build_dashboard_tab(), "Upcoming")
         trans_sub.addTab(self._build_transit_tab(), "Transits")
         trans_sub.addTab(self._build_tajaka_tab(), "Tajaka && TP")
         trans_sub.addTab(self._build_mundane_tab(), "Mundane")
         trans_sub.addTab(self._build_chakra_tab(), "Chakras")
         self.page_stack.addWidget(trans_sub)
 
-        # 4. Muhurta (was Special)
-        spec_sub = QTabWidget()
+        # 4. Muhurta (was Special): the Muhurta tab first
+        self.muhurta_tabs = spec_sub = QTabWidget()
+        spec_sub.addTab(self._build_muhurta_tab(), "Muhurta")
         spec_sub.addTab(self._build_kuta_tab(), "Matchmaking")
         spec_sub.addTab(self._build_prasna_tab(), "Prasna")
-        spec_sub.addTab(self._build_muhurta_tab(), "Muhurta")
         spec_sub.addTab(self._build_calendar_tab(), "Calendar")
         spec_sub.addTab(self._build_kp_tab(), "KP")
-        spec_sub.addTab(self._build_remedies_tab(), "Remedies")
         spec_sub.addTab(self._build_points_tab(), "Points && Maitri")
         self.page_stack.addWidget(spec_sub)
 
@@ -907,6 +908,7 @@ class MainWindow(QMainWindow):
         self.profile_list.setVisible(bool(people))
         self._update_profile_buttons()
         self._refresh_compare_profiles()
+        self._refresh_remedy_partners()
 
     def _update_profile_buttons(self, *_):
         """Delete appears only when the Name matches a saved profile."""
@@ -1469,6 +1471,7 @@ class MainWindow(QMainWindow):
             self.cmp_chart_a.set_chart_data(self.chart_data)
             self.cmp_a_label.setText(f"A — {self._main_birth_label()}")
             self._refresh_compare_profiles()  # A's profile is not a B
+            self._refresh_remedy_partners()
             summary_args = (
                 self.chart_data, self.name_input.text(),
                 self._form_profile_type().key == profile_store.INDIVIDUAL)
@@ -4139,32 +4142,17 @@ class MainWindow(QMainWindow):
         row.addStretch()
         layout.addLayout(row)
 
-        partner_group = QGroupBox("Marriage remedies (optional partner)")
+        partner_group = QGroupBox("Marriage remedies")
         pg = QHBoxLayout(partner_group)
-        self.remedy_partner_check = QCheckBox("Include")
-        pg.addWidget(self.remedy_partner_check)
-        pg.addWidget(QLabel("Date:"))
-        self.remedy_partner_date = QDateEdit()
-        self.remedy_partner_date.setCalendarPopup(True)
-        self.remedy_partner_date.setDate(QDate(2000, 1, 1))
-        pg.addWidget(self.remedy_partner_date)
-        pg.addWidget(QLabel("Time:"))
-        self.remedy_partner_time = QTimeEdit()
-        self.remedy_partner_time.setTime(QTime(12, 0))
-        pg.addWidget(self.remedy_partner_time)
-        pg.addWidget(QLabel("TZ:"))
-        self.remedy_partner_tz = QLineEdit("+0530")
-        self.remedy_partner_tz.setMaximumWidth(70)
-        pg.addWidget(self.remedy_partner_tz)
-        pg.addWidget(QLabel("Lat:"))
-        self.remedy_partner_lat = QLineEdit("13.08")
-        self.remedy_partner_lat.setMaximumWidth(70)
-        pg.addWidget(self.remedy_partner_lat)
-        pg.addWidget(QLabel("Lon:"))
-        self.remedy_partner_lon = QLineEdit("80.27")
-        self.remedy_partner_lon.setMaximumWidth(70)
-        pg.addWidget(self.remedy_partner_lon)
+        pg.addWidget(QLabel("Partner:"))
+        self.remedy_partner_combo = QComboBox()
+        self.remedy_partner_combo.setMinimumWidth(220)
+        self.remedy_partner_combo.setToolTip(
+            "Pick a saved profile as the partner to add marriage remedies")
+        pg.addWidget(self.remedy_partner_combo)
+        pg.addStretch()
         layout.addWidget(partner_group)
+        self._refresh_remedy_partners()
 
         self.remedy_deity = QLabel("")
         self.remedy_deity.setStyleSheet(f"color: {ACCENT}; font-weight: bold;")
@@ -4185,23 +4173,18 @@ class MainWindow(QMainWindow):
                         self.remedy_when.date().day())
         report = compute_remedies(cd, when=when)
         items = list(report.items)
-        if self.remedy_partner_check.isChecked():
+        pid = self.remedy_partner_combo.currentData()
+        if pid is not None:
+            p = profile_store.get_profile(int(pid))
             try:
-                builder = ChartBuilder()
-                qd = self.remedy_partner_date.date()
-                qt = self.remedy_partner_time.time()
-                partner = builder.build(
-                    year=qd.year(), month=qd.month(), day=qd.day(),
-                    hour=qt.hour() + qt.minute() / 60.0,
-                    lat=float(self.remedy_partner_lat.text().strip()),
-                    lon=float(self.remedy_partner_lon.text().strip()),
-                    tz=self.remedy_partner_tz.text().strip(),
-                    ayanamsa=self.ayanamsa_combo.currentText().lower(),
-                )
-                items += compute_marriage_remedies(cd, partner)
+                if p is None:
+                    raise ValueError("the partner profile no longer exists")
+                items += compute_marriage_remedies(
+                    cd, self._chart_from_profile(p))
             except Exception as e:
                 QMessageBox.warning(self, "Partner Error",
                                     f"Cannot compute partner chart: {e}")
+                self._refresh_remedy_partners()
                 return
         self.remedy_deity.setText(
             f"Ishta Devata: {report.ishta_devata.title}   |   "
@@ -4215,6 +4198,37 @@ class MainWindow(QMainWindow):
                                      it.source]):
                 self.remedy_table.setItem(r, c, QTableWidgetItem(val))
         self.remedy_table.resizeColumnsToContents()
+
+    def _refresh_remedy_partners(self):
+        """Remedies → Partner: "None" plus every saved profile except the
+        current chart's. Keeps the picked partner if still offered."""
+        if not hasattr(self, "remedy_partner_combo"):
+            return
+        combo = self.remedy_partner_combo
+        keep = combo.currentData()
+        try:
+            people = profile_store.list_profiles()
+        except Exception:
+            people = []
+        combo.blockSignals(True)
+        combo.clear()
+        combo.addItem("None (no marriage remedies)", None)
+        for p in people:
+            if p.id == self._current_profile_id:
+                continue
+            label = profile_store.profile_type(p.type).label
+            combo.addItem(f"{p.name}  ({label})", p.id)
+        idx = combo.findData(keep) if keep is not None else 0
+        combo.setCurrentIndex(max(idx, 0))
+        combo.blockSignals(False)
+
+    def _chart_from_profile(self, p) -> ChartData:
+        """A saved profile's chart, with its own sex, ayanamsa and nodes."""
+        return ChartBuilder().build(
+            year=p.year, month=p.month, day=p.day, hour=p.time_hours,
+            lat=p.latitude, lon=p.longitude, tz=p.tz,
+            ayanamsa=p.ayanamsa or "lahiri", nodes=p.nodes or "mean",
+            sex=p.sex if p.is_individual else "")
 
     def _get_chart_data(self) -> Optional[ChartData]:
         try:

@@ -340,6 +340,32 @@ class TestGui:
         window.muhurta_city_btn.click()
         assert results.isHidden()
 
+    def test_remedies_partner_is_a_profile(self, window, monkeypatch):
+        import jhora.calc.remedies as rem
+        _fill(window, "Ravi")
+        window.profile_save_btn.click()
+        window._start_new_profile()
+        window.name_input.setText("Sita")
+        window.sex_female.setChecked(True)
+        window.profile_save_btn.click()
+        window._on_calculate(land_on_chart=False)
+        combo = window.remedy_partner_combo
+        assert [combo.itemText(i) for i in range(combo.count())] == [
+            "None (no marriage remedies)", "Ravi  (Person)"]
+        seen = {}
+
+        def fake_marriage(cd, partner):
+            seen["partner"] = partner
+            return []
+        monkeypatch.setattr(rem, "compute_marriage_remedies", fake_marriage)
+        window._on_remedies_compute()
+        assert "partner" not in seen  # None picked: no marriage remedies
+        combo.setCurrentIndex(1)
+        window._on_remedies_compute()
+        p = seen["partner"]
+        assert p.birth_date.year == 1970 and p.sex == "Female"
+        assert abs(p.latitude - 13.0827) < 1e-6
+
     def test_compare_picks_another_profile_as_b(self, window):
         from PyQt6.QtCore import QDate, QTime
         _fill(window, "Ravi")

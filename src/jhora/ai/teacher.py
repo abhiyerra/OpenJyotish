@@ -61,9 +61,9 @@ invent flags; BIRTHDATA is 'YYYY-MM-DD HH:MM:SS TZ LAT LON'):
 
 GUI pages: Dashboard (Daily/Monthly/Yearly Horoscope), Birth (form + reading,
 Chart, Planets, Houses, Varga, Strengths: Shadbala / Arudha & Karaka /
-Ashtakavarga, Yogas, Wheel, Compare), Dasas, Transits (Tajaka, Mundane,
-Chakras), Muhurta (Matchmaking, Prasna, Muhurta, Calendar, KP, Remedies),
-Settings (AI, Knowledge, Ephemeris).
+Ashtakavarga, Yogas, Remedies, Wheel, Compare), Dasas, Transits (Upcoming,
+Transits, Tajaka, Mundane, Chakras), Muhurta (Muhurta, Matchmaking, Prasna,
+Calendar, KP), Settings (AI, Knowledge, Ephemeris).
 
 DOWNLOADS YOU CAN TEACH (exact steps — never invent others):
 - Swiss ephemeris (precision planet data, ~1.8 MB, once): app Settings →

@@ -584,7 +584,7 @@ def test_reading_tab_lives_on_birth_data(main_window):
     assert birth is main_window.birth_tabs
     assert [birth.tabText(i) for i in range(birth.count())] == [
         "Birth", "Reading", "Chart", "Planets", "Houses && Chalit",
-        "Varga", "Strengths", "Yogas", "Wheel", "Compare"]
+        "Varga", "Strengths", "Yogas", "Remedies", "Wheel", "Compare"]
     assert not any(t.endswith("Strengths") for t in labels)
     st = main_window.strengths_tabs
     assert birth.widget(6) is st
@@ -595,7 +595,8 @@ def test_reading_tab_lives_on_birth_data(main_window):
     assert birth.widget(3).isAncestorOf(main_window.planet_summary)
     assert birth.widget(4).isAncestorOf(main_window.house_summary)
     assert birth.widget(7).isAncestorOf(main_window.yoga_summary)
-    assert birth.widget(9).isAncestorOf(main_window.cmp_profile_combo)
+    assert birth.widget(8).isAncestorOf(main_window.remedy_partner_combo)
+    assert birth.widget(10).isAncestorOf(main_window.cmp_profile_combo)
     assert birth.widget(0).isAncestorOf(main_window.int_output)
 
 
@@ -625,10 +626,17 @@ def test_dashboard_holds_the_reports(main_window):
     dash = main_window.page_stack.widget(0)
     assert dash is main_window.dashboard_tabs
     assert [dash.tabText(i) for i in range(dash.count())] == [
-        "Daily Horoscope", "Monthly Horoscope", "Yearly Horoscope",
-        "Dashboard"]
+        "Daily Horoscope", "Monthly Horoscope", "Yearly Horoscope"]
     assert dash.widget(0) is main_window.daily_planner
-    assert dash.widget(3).isAncestorOf(main_window.dash_now)
+    # The old Dashboard overview is now Transits → Upcoming, first.
+    tr = main_window.transit_tabs
+    assert main_window.page_stack.widget(3) is tr
+    assert [tr.tabText(i) for i in range(tr.count())][:2] == [
+        "Upcoming", "Transits"]
+    assert tr.widget(0).isAncestorOf(main_window.dash_now)
+    mu = main_window.muhurta_tabs
+    names = [mu.tabText(i) for i in range(mu.count())]
+    assert names[0] == "Muhurta" and "Remedies" not in names
 
 
 def test_starts_on_birth_data(_qapp):

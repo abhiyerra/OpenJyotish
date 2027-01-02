@@ -119,11 +119,11 @@ All commands accept birth data as: `"YYYY-MM-DD HH:MM TZ LAT LON"`
 
 | Category | Contains |
 |----------|----------|
-| **Dashboard** | Daily, Monthly and Yearly Horoscope (each with an AI narrative saved to the profile); Dashboard (current dasa, transits, strengths, upcoming) |
-| **Birth** | Birth form + confirmation chart, with the rule-based Reading of the chart below (written automatically); Reading (Birth Chart: nine topic cards — Personality, True Essence, External Persona, Karmic Blueprint, Mars, Mercury, Venus, Jupiter, Saturn — with AI readings saved to the profile); Chart (Planets & Data, Ashtakavarga; Calculate lands here), Planets (click a planet or the Lagna for an AI summary), Houses & Chalit (click a house for an AI summary), Varga (click a planet or the Lagna for an AI summary of its placement in the divisional chart), Strengths (Shadbala, Arudha & Karaka, Ashtakavarga), Yogas, Wheel (circular natal + transit bi-wheel: Lagna-left, glyphs, drishti), Compare (pick another saved profile as chart B, or enter B by hand). AI summaries are saved to the profile. With saved profiles the app opens on the Dashboard with the last profile used; with none it opens on Birth |
+| **Dashboard** | Daily, Monthly and Yearly Horoscope (each with an AI narrative saved to the profile) |
+| **Birth** | Birth form + confirmation chart, with the rule-based Reading of the chart below (written automatically); Reading (Birth Chart: nine topic cards — Personality, True Essence, External Persona, Karmic Blueprint, Mars, Mercury, Venus, Jupiter, Saturn — with AI readings saved to the profile); Chart (Planets & Data, Ashtakavarga; Calculate lands here), Planets (click a planet or the Lagna for an AI summary), Houses & Chalit (click a house for an AI summary), Varga (click a planet or the Lagna for an AI summary of its placement in the divisional chart), Strengths (Shadbala, Arudha & Karaka, Ashtakavarga), Yogas, Remedies (gemstones, mantras, charity; marriage remedies with a partner profile), Wheel (circular natal + transit bi-wheel: Lagna-left, glyphs, drishti), Compare (pick another saved profile as chart B, or enter B by hand). AI summaries are saved to the profile. With saved profiles the app opens on the Dashboard with the last profile used; with none it opens on Birth |
 | **Dasas** | Dasa Periods with interactive bar chart |
-| **Transits & Tajaka** | Transits, Tajaka & TP, Mundane, Chakras |
-| **Muhurta** | Matchmaking, Prasna, Muhurta (incl. Choghadiya), Calendar, KP, Remedies, Points & Maitri (incl. Marana, Vaiseshikamsa) |
+| **Transits** | Upcoming (current dasa, transits, strengths, what is coming), Transits, Tajaka & TP, Mundane, Chakras |
+| **Muhurta** | Muhurta (incl. Choghadiya, City search), Matchmaking, Prasna, Calendar, KP, Points & Maitri (incl. Marana, Vaiseshikamsa) |
 | **Settings** | AI (provider, model, context, vector DB); Knowledge (books library, import, search); Ephemeris (planet-position tables, Swiss files download) |
 
 **Getting started**: Fill form → "Find" city → "Now" button → "Calculate"
