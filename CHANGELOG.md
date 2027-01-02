@@ -40,6 +40,8 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
   share a small registry (`jhora.ai.cli_providers`).
 
 ### Changed
+- Strengths moved from the sidebar to a Strengths tab on Birth (after
+  Varga), keeping its Shadbala, Arudha & Karaka and Ashtakavarga sub-tabs.
 - The rule-based reading moved from Birth → Reading to the bottom of the
   Birth tab, headed "Reading" (drag the divider to resize). Birth →
   Reading now holds only the Birth Chart cards.

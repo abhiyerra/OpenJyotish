@@ -958,7 +958,7 @@ def test_chakra_tab_populate(main_window, chart):
 def test_birthdata_page_and_landing(main_window):
     assert main_window.nav_list.item(0).text().endswith("Dashboard")
     assert main_window.nav_list.item(1).text().endswith("Birth")
-    assert main_window.page_stack.count() == 8
+    assert main_window.page_stack.count() == 7
     assert main_window.chart_widget is not None
     main_window._on_calculate()
     assert main_window.chart_data is not None
@@ -1137,10 +1137,15 @@ def test_reading_tab_lives_on_birth_data(main_window):
     assert birth is main_window.birth_tabs
     assert [birth.tabText(i) for i in range(birth.count())] == [
         "Birth", "Reading", "Chart View", "Compare", "Planets",
-        "Houses && Chalit", "Varga", "Yogas", "Wheel"]
+        "Houses && Chalit", "Varga", "Strengths", "Yogas", "Wheel"]
+    assert not any(t.endswith("Strengths") for t in labels)
+    st = main_window.strengths_tabs
+    assert birth.widget(7) is st
+    assert [st.tabText(i) for i in range(st.count())] == [
+        "Shadbala", "Arudha && Karaka", "Ashtakavarga"]
     assert not any(t.endswith("Chart & Varga") for t in labels)
     assert birth.widget(4) is main_window.planet_table
-    assert birth.widget(7).isAncestorOf(main_window.yoga_summary)
+    assert birth.widget(8).isAncestorOf(main_window.yoga_summary)
     assert birth.widget(0).isAncestorOf(main_window.int_output)
     ai_idx = next(i for i, t in enumerate(labels) if t.endswith("AI & Learn"))
     ai_page = main_window.page_stack.widget(ai_idx)

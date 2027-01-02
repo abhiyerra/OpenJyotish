@@ -611,7 +611,7 @@ class MainWindow(QMainWindow):
         self.page_stack.addWidget(self.dashboard_tabs)
 
         # 1. Birth: the form, the Reading, and the chart tabs (Chart View,
-        # where Calculate lands, through Yogas and Wheel)
+        # where Calculate lands, through Varga, Strengths, Yogas and Wheel)
         self.birth_tabs = QTabWidget()
         self.birth_tabs.addTab(birth_page, "Birth")
         self.birth_tabs.addTab(self._build_chart_reading_tab(), "Reading")
@@ -621,23 +621,24 @@ class MainWindow(QMainWindow):
         self.birth_tabs.addTab(self.planet_table, "Planets")
         self.birth_tabs.addTab(self.house_widget, "Houses && Chalit")
         self.birth_tabs.addTab(self.varga_widget, "Varga")
+        # Strengths: its own sub-tabs, like Chart View's
+        self.strengths_tabs = QTabWidget()
+        self.strengths_tabs.addTab(self._build_shadbala_tab(), "Shadbala")
+        self.strengths_tabs.addTab(self._build_arudha_tab(),
+                                   "Arudha && Karaka")
+        self.strengths_tabs.addTab(self._build_ashtakavarga_tab(),
+                                   "Ashtakavarga")
+        self.birth_tabs.addTab(self.strengths_tabs, "Strengths")
         self.birth_tabs.addTab(self._build_yoga_tab(), "Yogas")
         self.birth_tabs.addTab(self._build_wheel_page(), "Wheel")
         self.page_stack.addWidget(self.birth_tabs)
 
-        # 2. Strengths
-        str_sub = QTabWidget()
-        str_sub.addTab(self._build_shadbala_tab(), "Shadbala")
-        str_sub.addTab(self._build_arudha_tab(), "Arudha && Karaka")
-        str_sub.addTab(self._build_ashtakavarga_tab(), "Ashtakavarga")
-        self.page_stack.addWidget(str_sub)
-
-        # 3. Dasas
+        # 2. Dasas
         dasa_sub = QTabWidget()
         dasa_sub.addTab(self.dasa_widget, "Dasa Periods")
         self.page_stack.addWidget(dasa_sub)
 
-        # 4. Transits & Tajaka
+        # 3. Transits & Tajaka
         trans_sub = QTabWidget()
         trans_sub.addTab(self._build_transit_tab(), "Transits")
         trans_sub.addTab(self._build_tajaka_tab(), "Tajaka && TP")
@@ -645,7 +646,7 @@ class MainWindow(QMainWindow):
         trans_sub.addTab(self._build_chakra_tab(), "Chakras")
         self.page_stack.addWidget(trans_sub)
 
-        # 5. Special Topics
+        # 4. Special Topics
         spec_sub = QTabWidget()
         spec_sub.addTab(self._build_kuta_tab(), "Matchmaking")
         spec_sub.addTab(self._build_prasna_tab(), "Prasna")
@@ -656,7 +657,7 @@ class MainWindow(QMainWindow):
         spec_sub.addTab(self._build_points_tab(), "Points && Maitri")
         self.page_stack.addWidget(spec_sub)
 
-        # 6. AI & Learn
+        # 5. AI & Learn
         ai_sub = QTabWidget()
         ai_sub.addTab(self._build_ai_chat_tab(), "AI Chat")
         ai_sub.addTab(self._build_ai_teacher_tab(), "AI Teacher")
@@ -665,7 +666,7 @@ class MainWindow(QMainWindow):
         # Settings page at the end of the sidebar.
         ai_settings = self._build_ai_settings_tab()
 
-        # 7. Settings
+        # 6. Settings
         self.settings_tabs = QTabWidget()
         self.settings_tabs.addTab(ai_settings, "AI")
         self.settings_tabs.addTab(self._build_knowledge_tab(), "Knowledge")
@@ -707,7 +708,6 @@ class MainWindow(QMainWindow):
         for icon, label in [
             ("◉", "Dashboard"),
             ("✎", "Birth"),
-            ("▲", "Strengths"),
             ("☾", "Dasas"),
             ("⇄", "Transits"),
             ("♥", "Special"),

@@ -280,9 +280,9 @@ class TestGui:
     def test_loading_profile_keeps_current_page(self, window):
         _fill(window, "Ravi")
         window.profile_save_btn.click()
-        window.nav_list.setCurrentRow(3)  # Dasas
+        window.nav_list.setCurrentRow(2)  # Dasas
         window._on_profile_selected(window.profile_list.item(0))
-        assert window.nav_list.currentRow() == 3
+        assert window.nav_list.currentRow() == 2
         assert window.chart_data is not None
 
     def test_calculate_button_still_lands_on_chart(self, window):
