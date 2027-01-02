@@ -626,9 +626,11 @@ class MainWindow(QMainWindow):
         self.page_stack.addWidget(self._build_wheel_page())
 
         # 10. Chart Reading
+        self.chart_reading_sub = QTabWidget()
         self.chart_reading = ChartReadingWidget(
             ai_engine_factory=self._get_ai_engine)
-        self.page_stack.addWidget(self.chart_reading)
+        self.chart_reading_sub.addTab(self.chart_reading, "Birth Chart")
+        self.page_stack.addWidget(self.chart_reading_sub)
 
         # 11. Reports
         reports_sub = QTabWidget()
@@ -692,7 +694,7 @@ class MainWindow(QMainWindow):
             ("✦", "AI & Learn"),
             ("⚒", "Tools"),
             ("☉", "Wheel"),
-            ("❂", "Birth Chart Reading"),
+            ("❂", "Chart Reading"),
             ("☰", "Reports"),
             ("⚙", "Settings"),
         ]:

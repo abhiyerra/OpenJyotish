@@ -129,7 +129,7 @@ All commands accept birth data as: `"YYYY-MM-DD HH:MM TZ LAT LON"`
 | **AI & Learn** | AI Chat, AI Teacher, Knowledge, Reading |
 | **Tools** | Ephemeris |
 | **Wheel** | Circular natal + transit bi-wheel (Lagna-left, glyphs, drishti) |
-| **Birth Chart Reading** | Nine topic cards (Personality, True Essence, External Persona, Karmic Blueprint, Mars, Mercury, Venus, Jupiter, Saturn) for the selected profile, with AI readings saved to the profile |
+| **Chart Reading** | Birth Chart: nine topic cards (Personality, True Essence, External Persona, Karmic Blueprint, Mars, Mercury, Venus, Jupiter, Saturn) for the selected profile, with AI readings saved to the profile |
 | **Reports** | Daily Planner, Monthly and Yearly Horoscope (with AI narratives saved to the profile) |
 | **Settings** | AI (provider, model, context, vector DB) |
 
