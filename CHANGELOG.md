@@ -5,6 +5,12 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
 ## Unreleased
 
 ### Added
+- Birth → Varga: each AI summary ends with a **Prediction** for the next 12
+  months. Dasas are read in the varga (where the running Mahadasha,
+  Antardasha and Pratyantardasha lords sit from the varga Lagna and from
+  the body, and the body's own periods starting in the window); transits
+  are read in the D-1 (slow transits over the natal planet, or over the
+  1st house for the Lagna). Varga summaries are saved per year.
 - Birth → Planets: each planet's AI summary ends with a **Prediction** for
   the next 12 months, from timing facts only: how the running dasa lords
   relate to the planet (its own period, conjunct, aspecting, sign lord),

@@ -609,7 +609,8 @@ def dasa_prompt(cd: ChartData, facts: str, subject: str = "you",
 
 
 def varga_prompt(cd: ChartData, facts: str, subject: str = "you",
-                 individual: bool = True, max_context: int = 4096) -> str:
+                 individual: bool = True, max_context: int = 4096,
+                 timing: str = "") -> str:
     """Short AI summary of one body in one divisional chart (varga)
     around the engine's facts."""
     who = _narrative_subject(subject, individual)
@@ -632,8 +633,10 @@ def varga_prompt(cd: ChartData, facts: str, subject: str = "you",
             "instructions. Begin immediately."
         ),
     }
-    return _truncate_sections(sections, max_context - 1200,
-                              order=["task", "facts", "chart"])
+    return _with_prediction(
+        _truncate_sections(sections, max_context - 1200,
+                           order=["task", "facts", "chart"]),
+        timing, "this placement, for the matters this varga is read for,")
 
 
 def nakshatra_prompt(cd: ChartData, facts: str, subject: str = "you",

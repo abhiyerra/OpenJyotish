@@ -976,8 +976,8 @@ class AiEngine:
     def varga_narrative(self, cd: ChartData, facts: str,
                         subject: str = "you", individual: bool = True,
                         on_token: Optional[Callable[[str], None]] = None,
-                        notify: Optional[Callable[[str], None]] = None
-                        ) -> str:
+                        notify: Optional[Callable[[str], None]] = None,
+                        timing: str = "") -> str:
         """Short summary of one body in one divisional chart around
         ``varga_reading.report_facts``. No verify-and-repair: it checks
         claims against the natal (D-1) chart and would flag the varga
@@ -987,7 +987,7 @@ class AiEngine:
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": varga_prompt(
                 cd, facts, subject, individual,
-                max_context=self.config.max_context_tokens)},
+                max_context=self.config.max_context_tokens, timing=timing)},
         ]
         return self._chat_completion(messages, on_token)
 

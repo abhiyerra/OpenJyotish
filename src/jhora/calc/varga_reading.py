@@ -153,3 +153,70 @@ def report_facts(cd: ChartData, vcd: VargaChartData,
     lines.append(f"{label} in the {level.short_name}: "
                  + (", ".join(with_it) if with_it else "none"))
     return "\n".join(lines)
+
+
+def timing_facts(cd: ChartData, vcd: VargaChartData, body: Optional[Graha],
+                 today=None) -> str:
+    """Timing for one body (or the Lagna) in one varga over the next 12
+    months, as plain text for the AI's Prediction. Dasas are read in the
+    varga (a planet's period brings out what its varga placement
+    promises); transits are read in the birth chart (D-1), as usual."""
+    from datetime import date, timedelta
+    from jhora.calc import dasa_reading as dr
+    from jhora.calc import placement_reading as pr
+    today = today or date.today()
+    until = today + timedelta(days=365)
+    level = vcd.varga_level.short_name
+    vlagna = vcd.lagna_position.rasi
+    ref = vlagna if body is None else vcd.positions[body].rasi
+    ref_name = "the Lagna" if body is None else body.name.title()
+    lines = [f"PREDICTION WINDOW: {today:%Y-%m-%d} to {until:%Y-%m-%d}",
+             f"VARGA: {varga_label(vcd)} ({VARGA_THEMES.get(vcd.varga_level, '')})"]
+    cur = dr.current_dasas(cd, today)
+    if cur is not None:
+        lines.append(f"RUNNING DASAS, their lords in the {level}:")
+        periods = [cur.mahadasha, cur.antardasha]
+        if cur.pratyantardasha is not None:
+            periods.append(cur.pratyantardasha)
+        for s in periods:
+            g = Graha[s.lord.upper()]
+            p = vcd.positions.get(g)
+            if p is None:
+                continue
+            if g == body:
+                rel = " - this body's own period"
+            elif body is None:
+                rel = ""
+            else:
+                rel = f", house {_house(p.rasi, ref)} from {ref_name}"
+            lines.append(
+                f"- {s.level} of {s.lord.title()} until {s.end:%Y-%m-%d}: "
+                f"in {p.rasi.full_name}, house {_house(p.rasi, vlagna)} "
+                f"from the {level} Lagna{rel}")
+    if body is not None:
+        own = pr._periods_of(cd, body, today, until)
+        if own:
+            lines.append(f"{body.name.upper()}'S OWN PERIODS STARTING IN "
+                         "THE WINDOW:")
+            lines += [f"- {lvl} of {body.name.title()} (within "
+                      f"{parent.title()}): {a:%Y-%m-%d} to {b:%Y-%m-%d}"
+                      for lvl, parent, a, b in own[:6]]
+        natal = pr.planet_timing_facts(cd, body, today).splitlines()
+        start = next((i for i, l in enumerate(natal)
+                      if l.startswith("SLOW TRANSITS OVER NATAL")), None)
+        if start is not None:
+            block = [natal[start]]
+            for line in natal[start + 1:]:
+                if not line.startswith("- "):
+                    break
+                block.append(line)
+            block[0] = block[0].replace("SLOW TRANSITS", "D-1 SLOW TRANSITS")
+            lines += block
+    else:
+        first = pr.house_timing_facts(cd, 1, today).splitlines()
+        i = next((k for k, l in enumerate(first)
+                  if l.startswith("SLOW TRANSITS")), None)
+        if i is not None:
+            lines.append("D-1 SLOW TRANSITS OVER THE 1st HOUSE:")
+            lines += [l for l in first[i + 1:] if l.startswith("- ")]
+    return "\n".join(lines)

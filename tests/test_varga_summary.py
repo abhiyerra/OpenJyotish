@@ -73,7 +73,9 @@ class _Engine:
     def __init__(self):
         self.calls = []
 
-    def varga_narrative(self, cd, facts, subject, individual, on_token=None):
+    def varga_narrative(self, cd, facts, subject, individual, on_token=None,
+                        timing=""):
+        self.timing, self.facts = timing, facts
         body = next(l for l in facts.splitlines()
                     if l.startswith("BODY: "))[len("BODY: "):]
         self.calls.append((body, subject, individual))
@@ -124,8 +126,12 @@ def test_main_window_click_row_and_save(qapp):
         assert engine.calls == [(first.name.title(), "Tester", True)]
         assert f"About {first.name.title()}." in \
             win.varga_summary.text.toPlainText()
+        from datetime import date
         saved = ns.get_narrative(pid, ns.VARGA, varga_period(
-            VargaItem(win._varga_vcd, first)))
+            VargaItem(win._varga_vcd, first), date.today().year))
+        assert engine.timing.startswith("PREDICTION WINDOW: ")
+        assert "<<TIMING>>" not in engine.facts
+        assert "PREDICTION WINDOW" not in engine.facts  # kept apart
         assert saved.text == f"About {first.name.title()}."
         assert win.varga_summary.note.text().startswith(
             "Saved with the profile")
@@ -135,3 +141,31 @@ def test_main_window_click_row_and_save(qapp):
     finally:
         win.close()
         win.deleteLater()
+
+
+def test_timing_facts(ref_chart):
+    from datetime import date
+    d10 = VargaChartComputer().compute(ref_chart, VargaLevel.D_10)
+    t = vr.timing_facts(ref_chart, d10, Graha.SATURN, date(2027, 1, 1))
+    assert t.startswith("PREDICTION WINDOW: 2027-01-01 to 2028-01-01")
+    assert "VARGA: D-10 Dasamsa (career" in t
+    assert "RUNNING DASAS, their lords in the D-10:" in t
+    assert "from the D-10 Lagna" in t
+    assert "D-1 SLOW TRANSITS OVER NATAL SATURN" in t
+    lagna = vr.timing_facts(ref_chart, d10, None, date(2027, 1, 1))
+    assert "D-1 SLOW TRANSITS OVER THE 1st HOUSE:" in lagna
+    assert "from the Lagna" not in lagna  # no duplicate reference
+
+
+def test_varga_prompt_prediction_and_yearly_period(ref_chart):
+    from jhora.ai.prompts import varga_prompt
+    from jhora.io import narratives as ns
+    facts = vr.report_facts(ref_chart, _d9(ref_chart), Graha.MOON)
+    assert "**Prediction**" not in varga_prompt(ref_chart, facts,
+                                                max_context=8192)
+    p = varga_prompt(ref_chart, facts, max_context=8192, timing="T")
+    assert "**Prediction**" in p and "--- TIMING" in p
+    assert ns.varga_period(9, "DEFAULT", "Moon") != \
+        ns.varga_period(9, "DEFAULT", "Moon", year=2027)
+    assert ns.varga_period(9, "DEFAULT", "Moon", year=2027) != \
+        ns.varga_period(9, "DEFAULT", "Moon", year=2028)
