@@ -158,6 +158,7 @@ QTabWidget::pane {{ background-color: {BG_PANEL};
 QTabBar::tab {{ background-color: transparent; color: {DIM};
                padding: 9px 18px; border: none;
                border-bottom: 2px solid transparent; }}
+QTabWidget#denseTabs > QTabBar::tab {{ padding: 9px 10px; }}
 QTabBar::tab:hover {{ color: {TEXT}; }}
 QTabBar::tab:selected {{ color: {GOLD};
                         border-bottom: 2px solid {GOLD}; }}

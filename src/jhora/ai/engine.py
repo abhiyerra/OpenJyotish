@@ -799,6 +799,24 @@ class AiEngine:
         return self._repair(self._chat_completion(messages, on_token), cd,
                             notify)
 
+    def nakshatra_narrative(self, cd: ChartData, facts: str,
+                            subject: str = "you", individual: bool = True,
+                            on_token: Optional[Callable[[str], None]] = None,
+                            notify: Optional[Callable[[str], None]] = None
+                            ) -> str:
+        """Report on the Janma nakshatra (Current Nakshatra, Strengths,
+        Weaknesses, Shakti) around ``nakshatra_reading.report_facts``.
+        Natal claims, so verify-and-repair applies."""
+        from jhora.ai.prompts import nakshatra_prompt
+        messages = [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": nakshatra_prompt(
+                cd, facts, subject, individual,
+                max_context=self.config.max_context_tokens)},
+        ]
+        return self._repair(self._chat_completion(messages, on_token), cd,
+                            notify)
+
     def interpretation_narrative(self, cd: ChartData, facts: str, topic: str,
                                  guidance: str = "", subject: str = "you",
                                  individual: bool = True,

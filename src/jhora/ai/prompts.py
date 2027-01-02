@@ -584,6 +584,39 @@ def varga_prompt(cd: ChartData, facts: str, subject: str = "you",
                               order=["task", "facts", "chart"])
 
 
+def nakshatra_prompt(cd: ChartData, facts: str, subject: str = "you",
+                     individual: bool = True, max_context: int = 4096) -> str:
+    """AI report on the birth (Janma) nakshatra around the engine's facts
+    (Birth → Nakshatras)."""
+    who = _narrative_subject(subject, individual)
+    sections = {
+        "chart": f"--- NATAL CHART ---\n{_chart_compact(cd)}",
+        "facts": f"--- COMPUTED NAKSHATRA (authoritative) ---\n{facts}",
+        "task": (
+            "--- TASK ---\n"
+            f"Write a report on the birth nakshatra of {who}, in plain "
+            "language a non-astrologer can follow, about 300-450 words, "
+            "with these ** bold ** headings in order:\n"
+            "**Current Nakshatra** - the Janma nakshatra and pada, its "
+            "deity, symbol, nature, gana and lord, and what they say "
+            "together.\n"
+            "**Your Strengths** - the gifts this nakshatra gives, as a "
+            "short list.\n"
+            "**Your Weaknesses** - its pitfalls, as a short list, each "
+            "with a gentle way to balance it.\n"
+            "**Your Shakti** - the nakshatra's Shakti exactly as named in "
+            "the facts, what that power means and how to use it well.\n"
+            "Rules: use ONLY the COMPUTED NAKSHATRA facts for every "
+            "nakshatra, deity, symbol, Shakti, planet, sign and house. Do "
+            "not add other placements, aspects, yogas or dates. Be "
+            "balanced, never fatalistic. Do not mention these "
+            "instructions. Begin immediately."
+        ),
+    }
+    return _truncate_sections(sections, max_context - 1200,
+                              order=["task", "facts", "chart"])
+
+
 def interpretation_prompt(cd: ChartData, facts: str, topic: str,
                           guidance: str, subject: str = "you",
                           individual: bool = True,

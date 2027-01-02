@@ -37,6 +37,9 @@ DASA = "dasa"
 #: Birth → Interpretation topics; the period is the topic's 1-based
 #: position in ``interpretation.TOPICS``.
 INTERPRETATION = "interpretation"
+#: Birth → Nakshatras report on the Janma nakshatra; one per profile
+#: (period 1).
+NAKSHATRA = "nakshatra"
 
 
 def month_period(year: int, month: int) -> int:

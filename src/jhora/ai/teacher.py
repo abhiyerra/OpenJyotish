@@ -60,7 +60,7 @@ invent flags; BIRTHDATA is 'YYYY-MM-DD HH:MM:SS TZ LAT LON'):
 - jhora gui (full desktop app)
 
 GUI pages: Dashboard (Daily/Monthly/Yearly Horoscope), Birth (form + reading,
-Interpretation, Chart, Planets, Houses, Varga, Strengths: Shadbala / Arudha & Karaka /
+Interpretation, Chart, Planets, Houses, Nakshatras, Varga, Strengths: Shadbala / Arudha & Karaka /
 Ashtakavarga, Yogas, Remedies, Compare), Dasas (Dasa Periods, Reading),
 Transits (Upcoming,
 Transits, Wheel, Tajaka, Mundane, Chakras), Muhurta (Muhurta, Matchmaking, Prasna,

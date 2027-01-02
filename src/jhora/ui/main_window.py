@@ -625,6 +625,11 @@ class MainWindow(QMainWindow):
         # 1. Birth: the form, the Reading, and the chart tabs (Chart, where
         # Calculate lands, through Yogas and Remedies), then Compare last
         self.birth_tabs = QTabWidget()
+        # Many tabs: tighter padding, whole labels, scroll arrows if the
+        # window is too narrow (never "Bi…", "Rea…").
+        self.birth_tabs.setObjectName("denseTabs")
+        self.birth_tabs.tabBar().setElideMode(Qt.TextElideMode.ElideNone)
+        self.birth_tabs.setUsesScrollButtons(True)
         self.birth_tabs.addTab(birth_page, "Birth")
         self.birth_tabs.addTab(self._build_chart_reading_tab(), "Reading")
         from jhora.ui.interpretation_widget import InterpretationWidget
@@ -635,6 +640,10 @@ class MainWindow(QMainWindow):
             self._build_consolidated_tab(), "Chart")
         self.birth_tabs.addTab(self.planet_page, "Planets")
         self.birth_tabs.addTab(self.house_widget, "Houses && Chalit")
+        from jhora.ui.nakshatra_widget import NakshatraWidget
+        self.nakshatra_page = NakshatraWidget(
+            ai_engine_factory=self._get_ai_engine)
+        self.birth_tabs.addTab(self.nakshatra_page, "Nakshatras")
         self.birth_tabs.addTab(self.varga_widget, "Varga")
         # Strengths: its own sub-tabs, like Chart's
         self.strengths_tabs = QTabWidget()
@@ -1108,6 +1117,7 @@ class MainWindow(QMainWindow):
             self.monthly_horoscope.attach_profile(profile_id)
             self.chart_reading.attach_profile(profile_id)
             self.interpretation.attach_profile(profile_id)
+            self.nakshatra_page.attach_profile(profile_id)
             self.dasa_reading.attach_profile(profile_id)
             self.yearly_horoscope.attach_profile(profile_id)
         self.setWindowTitle(f"OpenJyotish — {p.name}")
@@ -1135,6 +1145,7 @@ class MainWindow(QMainWindow):
             self.monthly_horoscope.attach_profile(None)
             self.chart_reading.attach_profile(None)
             self.interpretation.attach_profile(None)
+            self.nakshatra_page.attach_profile(None)
             self.dasa_reading.attach_profile(None)
             self.yearly_horoscope.attach_profile(None)
         self._refresh_profiles()
@@ -1519,7 +1530,7 @@ class MainWindow(QMainWindow):
                 self.city_input.text(), **report_args)
             for report in (self.monthly_horoscope, self.yearly_horoscope,
                            self.chart_reading, self.interpretation,
-                           self.dasa_reading):
+                           self.nakshatra_page, self.dasa_reading):
                 report.set_person(self.name_input.text(), self.chart_data,
                                   **report_args)
             self._sync_calendar_place()

@@ -5,6 +5,13 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
 ## Unreleased
 
 ### Added
+- Birth → Nakshatras (after Houses): the birth (Janma) nakshatra with its
+  deity, symbol, seven-fold nature, gana/yoni/nadi, naming syllable and
+  Shakti (Taittiriya Brahmana, as given by David Frawley), and an AI
+  report with Current Nakshatra, Your Strengths, Your Weaknesses and Your
+  Shakti, saved with the profile. The Birth tab bar now uses tighter
+  padding and never shortens labels (scroll arrows if the window is too
+  narrow).
 - Birth → Interpretation (after Reading): eleven topic cards, each built
   from computed facts and written up by ✦ AI Reading, saved with the
   profile: Life Goals Analysis (purusharthas by house group), Your

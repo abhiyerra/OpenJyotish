@@ -584,21 +584,22 @@ def test_reading_tab_lives_on_birth_data(main_window):
     assert birth is main_window.birth_tabs
     assert [birth.tabText(i) for i in range(birth.count())] == [
         "Birth", "Reading", "Interpretation", "Chart", "Planets",
-        "Houses && Chalit", "Varga", "Strengths", "Yogas", "Remedies",
-        "Compare"]
+        "Houses && Chalit", "Nakshatras", "Varga", "Strengths", "Yogas",
+        "Remedies", "Compare"]
+    assert birth.widget(6) is main_window.nakshatra_page
     assert birth.widget(2) is main_window.interpretation
     assert not any(t.endswith("Strengths") for t in labels)
     st = main_window.strengths_tabs
-    assert birth.widget(7) is st
+    assert birth.widget(8) is st
     assert [st.tabText(i) for i in range(st.count())] == [
         "Shadbala", "Arudha && Karaka", "Ashtakavarga"]
     assert not any(t.endswith("Chart & Varga") for t in labels)
     assert birth.widget(4).isAncestorOf(main_window.planet_table)
     assert birth.widget(4).isAncestorOf(main_window.planet_summary)
     assert birth.widget(5).isAncestorOf(main_window.house_summary)
-    assert birth.widget(8).isAncestorOf(main_window.yoga_summary)
-    assert birth.widget(9).isAncestorOf(main_window.remedy_partner_combo)
-    assert birth.widget(10).isAncestorOf(main_window.cmp_profile_combo)
+    assert birth.widget(9).isAncestorOf(main_window.yoga_summary)
+    assert birth.widget(10).isAncestorOf(main_window.remedy_partner_combo)
+    assert birth.widget(11).isAncestorOf(main_window.cmp_profile_combo)
     assert birth.widget(0).isAncestorOf(main_window.int_output)
 
 
