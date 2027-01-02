@@ -657,3 +657,31 @@ def test_special_is_now_muhurta(main_window):
               for i in range(main_window.nav_list.count())]
     assert any(t.endswith("Muhurta") for t in labels)
     assert not any(t.endswith("Special") for t in labels)
+
+
+def _natal_panel(main_window, *args, **kw):
+    cd = ChartBuilder().build(*args, **kw)
+    main_window._populate_cons_natal_panel(cd)
+    return dict(line.split(":", 1) for line in
+                main_window.cons_natal_panel.toPlainText().splitlines()
+                if ":" in line)
+
+
+def test_natal_panel_vedic_day_and_purnima_amavasya(main_window):
+    # 4 Apr 1970 was a Saturday; 17:48 is after sunrise.
+    p = _natal_panel(main_window, 1970, 4, 4, 17.8, 13.08, 80.27,
+                     tz="+0530")
+    assert p["Vedic Day"].strip() == "Saturday"
+    assert p["Tithi"].strip().startswith("Krishna Chaturdashi")
+    # Before sunrise the Vedic day is still the previous day.
+    p = _natal_panel(main_window, 1970, 4, 4, 4.5, 13.08, 80.27,
+                     tz="+0530")
+    assert p["Vedic Day"].strip() == "Friday"
+    # Hours before the full moon of 23 Apr 2024: Shukla 15 = Purnima.
+    p = _natal_panel(main_window, 2024, 4, 23, 12.0, 13.08, 80.27,
+                     tz="+0530")
+    assert p["Tithi"].strip().startswith("Purnima")
+    # Hours before the new moon of 8 Apr 2024: Krishna 15 = Amavasya.
+    p = _natal_panel(main_window, 2024, 4, 8, 12.0, 13.08, 80.27,
+                     tz="+0530")
+    assert p["Tithi"].strip().startswith("Amavasya")

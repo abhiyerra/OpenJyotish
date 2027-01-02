@@ -6212,16 +6212,11 @@ class MainWindow(QMainWindow):
         tithi_angle = (moon - sun) % 360
         tithi_idx = int(tithi_angle / 12)
         tithi_pct = (1 - (tithi_angle % 12) / 12) * 100
-        tithi_names = ["Pratipat","Dwitiya","Tritiya","Chaturthi","Panchami",
-                       "Shashthi","Saptami","Ashtami","Navami","Dasami",
-                       "Ekadasi","Dwadasi","Trayodasi","Chaturdasi",
-                       "Amavasya/Purnima"]
-        phase = "Sukla" if tithi_idx < 15 else "Krishna"
-        tithi_name = tithi_names[tithi_idx % 15]
-        if tithi_idx == 14:
-            tithi_name = "Amavasya"
-        elif tithi_idx == 29:
-            tithi_name = "Purnima"
+        # Tithi name and Vedic day (vara, counted from sunrise) from the one
+        # shared source: tithi 15 (index 14) is Purnima, tithi 30 Amavasya.
+        from jhora.calc.interpretation import birth_panchanga
+        _pc = birth_panchanga(cd)
+        tithi_name = _pc["Tithi"]  # "Krishna Chaturdashi", "Purnima", ...
 
         # Tithi lord (weekday mapping: Sun=Pratipat...)
         tithi_lords = ["Su","Mo","Ma","Me","Ju","Ve","Sa"]
@@ -6276,8 +6271,7 @@ class MainWindow(QMainWindow):
         aya_min = int((cd.ayanamsa_value - aya_deg) * 60)
         aya_sec = int(((cd.ayanamsa_value - aya_deg) * 60 - aya_min) * 60)
 
-        wdays = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]
-        wd = wdays[cd.birth_date.weekday()]
+        wd = _pc["Vara"]
 
         # True birth time (birth_date is date-only by design).
         _bt = int(round(birth_h * 3600)) % 86400
@@ -6287,7 +6281,7 @@ class MainWindow(QMainWindow):
             f"Time Zone:    {cd.timezone} (West of GMT)" if cd.timezone.startswith("-") else f"Time Zone:    {cd.timezone} (East of GMT)",
             f"Place:        {cd.latitude:.4f}°, {cd.longitude:.4f}°",
             f"",
-            f"Tithi:        {phase} {tithi_name} ({tithi_lord}) ({tithi_pct:.1f}% left)",
+            f"Tithi:        {tithi_name} ({tithi_lord}) ({tithi_pct:.1f}% left)",
             f"Vedic Day:    {wd}",
             f"Nakshatra:    {nak_name} ({nak_lord}) ({nak_pct:.1f}% left)",
             f"Yoga:         {yoga_name} ({yoga_lord})",

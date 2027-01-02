@@ -86,6 +86,12 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
   narratives and `--provider codex-cli` on the CLI. CLI providers now
   share a small registry (`jhora.ai.cli_providers`).
 
+### Fixed
+- Birth → Chart natal panel: tithi 15 of the bright half now reads Purnima
+  and tithi 30 Amavasya (they were swapped), and Vedic Day is right (it
+  showed the day before, e.g. Friday for a Saturday birth) and counts
+  from sunrise. Both come from the same birth Panchang as Interpretation.
+
 ### Changed
 - Wheel moved from Birth to Transits (after the Transits tab).
 - Muhurta → Muhurta is now the first tab of the Muhurta page.
