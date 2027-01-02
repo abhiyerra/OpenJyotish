@@ -119,11 +119,15 @@ class MainWindow(QMainWindow):
         main_layout.setSpacing(10)
         main_layout.setContentsMargins(10, 10, 10, 10)
 
-        # --- Birth Data page (form column + confirmation chart) ---
+        # --- Birth page: form column + confirmation chart on top, the
+        # rule-based Reading of the chart at the bottom ---
         birth_page = QWidget()
-        birth_cols = QHBoxLayout(birth_page)
+        birth_outer = QVBoxLayout(birth_page)
+        birth_outer.setContentsMargins(8, 8, 8, 8)
+        birth_top = QWidget()
+        birth_cols = QHBoxLayout(birth_top)
         birth_cols.setSpacing(10)
-        birth_cols.setContentsMargins(8, 8, 8, 8)
+        birth_cols.setContentsMargins(0, 0, 0, 0)
         form_col = QWidget()
         form_col.setFixedWidth(600)
         left_layout = QVBoxLayout(form_col)
@@ -338,6 +342,13 @@ class MainWindow(QMainWindow):
         self.chart_widget = ChartWidget()
         birth_cols.addWidget(form_col)
         birth_cols.addWidget(self.chart_widget, stretch=1)
+        self.birth_split = QSplitter(Qt.Orientation.Vertical)
+        self.birth_split.addWidget(birth_top)
+        self.birth_split.addWidget(self._build_rule_reading_box())
+        self.birth_split.setStretchFactor(0, 3)
+        self.birth_split.setStretchFactor(1, 1)
+        self.birth_split.setChildrenCollapsible(False)
+        birth_outer.addWidget(self.birth_split)
 
         # --- Right panel: stacked pages driven by sidebar nav ---
         right_panel = QWidget()
@@ -584,7 +595,7 @@ class MainWindow(QMainWindow):
         # where Calculate lands, through Yogas and Wheel)
         self.birth_tabs = QTabWidget()
         self.birth_tabs.addTab(birth_page, "Birth")
-        self.birth_tabs.addTab(self._build_interpreter_tab(), "Reading")
+        self.birth_tabs.addTab(self._build_chart_reading_tab(), "Reading")
         self.chart_view_tab = self.birth_tabs.addTab(
             self._build_consolidated_tab(), "Chart View")
         self.birth_tabs.addTab(self._build_compare_tab(), "Compare")
@@ -3645,39 +3656,35 @@ class MainWindow(QMainWindow):
         self.kb_source_label.setText(
             f"Loaded {KnowledgeBase().loaded} sources")
 
-    def _build_interpreter_tab(self):
-        """Birth → Reading: the Birth Chart topic cards (with their AI
-        readings) on top, and below them the rule-based reading of the
-        chart, written automatically whenever a chart is calculated."""
+    def _build_chart_reading_tab(self):
+        """Birth → Reading: the Birth Chart topic cards, with their AI
+        readings saved to the profile."""
         w = QWidget()
         layout = QVBoxLayout(w)
         layout.setContentsMargins(8, 8, 8, 8)
-        layout.setSpacing(8)
-
-        self.reading_split = QSplitter(Qt.Orientation.Vertical)
         self.chart_reading = ChartReadingWidget(
             ai_engine_factory=self._get_ai_engine)
-        self.reading_split.addWidget(self.chart_reading)
+        layout.addWidget(self.chart_reading)
+        return w
 
-        rule = QWidget()
-        rule_lay = QVBoxLayout(rule)
-        rule_lay.setContentsMargins(0, 4, 0, 0)
-        rule_lay.setSpacing(4)
-        rule_lbl = QLabel("Rule-based reading")
-        rule_lbl.setObjectName("plannerHeadline")
-        rule_lay.addWidget(rule_lbl)
+    def _build_rule_reading_box(self):
+        """Birth tab, bottom: the rule-based reading of the chart, written
+        automatically whenever a chart is calculated."""
+        box = QWidget()
+        lay = QVBoxLayout(box)
+        lay.setContentsMargins(0, 4, 0, 0)
+        lay.setSpacing(4)
+        lbl = QLabel("Reading")
+        lbl.setObjectName("plannerHeadline")
+        lay.addWidget(lbl)
         self.int_output = QTextEdit()
         self.int_output.setReadOnly(True)
+        self.int_output.setMinimumHeight(90)
         self.int_output.setPlaceholderText(
             "Calculate a chart or pick a profile to see its reading.")
         apply_output_font(self.int_output)
-        rule_lay.addWidget(self.int_output, 1)
-        self.reading_split.addWidget(rule)
-        self.reading_split.setStretchFactor(0, 3)
-        self.reading_split.setStretchFactor(1, 2)
-        layout.addWidget(self.reading_split, stretch=1)
-
-        return w
+        lay.addWidget(self.int_output, 1)
+        return box
 
     def _populate_reading(self, cd: ChartData):
         from jhora.interpreter.engine import ChartInterpreter

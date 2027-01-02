@@ -34,6 +34,9 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
   share a small registry (`jhora.ai.cli_providers`).
 
 ### Changed
+- The rule-based reading moved from Birth → Reading to the bottom of the
+  Birth tab, headed "Reading" (drag the divider to resize). Birth →
+  Reading now holds only the Birth Chart cards.
 - The Birth Data sidebar item and its first tab are now called Birth.
 - Ephemeris moved from Tools to Settings (after AI and Knowledge); the
   Tools sidebar item is gone.

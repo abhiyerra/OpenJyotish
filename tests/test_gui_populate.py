@@ -1141,7 +1141,7 @@ def test_reading_tab_lives_on_birth_data(main_window):
     assert not any(t.endswith("Chart & Varga") for t in labels)
     assert birth.widget(4) is main_window.planet_table
     assert birth.widget(7).isAncestorOf(main_window.yoga_summary)
-    assert birth.widget(1).isAncestorOf(main_window.int_output)
+    assert birth.widget(0).isAncestorOf(main_window.int_output)
     ai_idx = next(i for i, t in enumerate(labels) if t.endswith("AI & Learn"))
     ai_page = main_window.page_stack.widget(ai_idx)
     assert [ai_page.tabText(i) for i in range(ai_page.count())] == [
