@@ -45,6 +45,13 @@ def test_yoga_prompt_and_engine(ref_chart, monkeypatch):
     monkeypatch.setattr(eng, "_repair",
                         lambda a, cd, notify=None: a + " (checked)")
     assert eng.yoga_narrative(ref_chart, facts) == "draft (checked)"
+    # With a Prediction, only the summary before it is repaired.
+    monkeypatch.setattr(eng, "_chat_completion", lambda m, on_token=None:
+                        "Sum.\n\n**Prediction**\nSaturn transits Aries.")
+    out = eng.yoga_narrative(ref_chart, facts, timing="T")
+    head, _, tail = out.partition("**Prediction**")
+    assert "(checked)" in head and "(checked)" not in tail
+    assert tail == "\nSaturn transits Aries."
     assert "COMPUTED YOGA" in seen["m"][1]["content"]
 
 
@@ -55,7 +62,10 @@ class _Engine:
     def __init__(self):
         self.calls = []
 
-    def yoga_narrative(self, cd, facts, subject, individual, on_token=None):
+    def yoga_narrative(self, cd, facts, subject, individual, on_token=None,
+                       timing=""):
+        assert "<<TIMING>>" not in facts and timing.startswith(
+            "PREDICTION WINDOW: ")
         name = facts.splitlines()[0][len("YOGA: "):]
         self.calls.append((name, subject, individual))
         on_token(f"About {name}.")
@@ -141,7 +151,9 @@ def test_summary_saved_with_profile_and_reloaded(qapp, ref_chart):
     y = yg.detect_all(ref_chart)[0]
     panel.show_yoga(y)
     _wait(qapp, panel)
-    n = ns.get_narrative(pid, ns.YOGA, yoga_period(y))
+    from datetime import date
+    year = date.today().year
+    n = ns.get_narrative(pid, ns.YOGA, yoga_period(y, year))
     assert n.text == f"About {y.name}." and n.model == "claude-cli sonnet"
     assert panel.note.text().startswith("Saved with the profile")
 
@@ -166,7 +178,9 @@ def test_unsaved_chart_summary_saved_on_attach(qapp, ref_chart):
     assert panel.note.text() == NOT_SAVED
     pid = _ravi_profile()
     panel.attach_profile(pid)
-    assert ns.get_narrative(pid, ns.YOGA, yoga_period(y)).text == \
+    from datetime import date
+    assert ns.get_narrative(pid, ns.YOGA,
+                            yoga_period(y, date.today().year)).text == \
         f"About {y.name}."
     assert panel.note.text().startswith("Saved with the profile")
 
@@ -178,3 +192,29 @@ def test_deleting_profile_drops_yoga_summaries(ref_chart):
     ns.save_narrative(pid, ns.YOGA, 123, "x")
     ps.delete_profile(pid)
     assert ns.get_narrative(pid, ns.YOGA, 123) is None
+
+
+def test_timing_facts(ref_chart):
+    from datetime import date
+    y = _first_with_planets(ref_chart)
+    t = yg.timing_facts(ref_chart, y, date(2027, 1, 1))
+    assert t.startswith("PREDICTION WINDOW: 2027-01-01 to 2028-01-01")
+    assert f"YOGA: {y.name}; forming planets: " in t
+    assert "RUNNING DASAS:" in t
+    assert ("a forming planet" in t) or ("not a forming planet" in t)
+    assert "SLOW TRANSITS OVER NATAL" in t
+
+
+def test_yoga_prompt_prediction(ref_chart):
+    from jhora.ai.prompts import yoga_prompt
+    facts = yg.report_facts(ref_chart, _first_with_planets(ref_chart))
+    assert "**Prediction**" not in yoga_prompt(ref_chart, facts,
+                                               max_context=8192)
+    p = yoga_prompt(ref_chart, facts, max_context=8192, timing="T")
+    assert "**Prediction**" in p and "--- TIMING" in p
+
+
+def test_yoga_period_changes_by_year(ref_chart):
+    from jhora.ui.yoga_summary_widget import yoga_period
+    y = yg.detect_all(ref_chart)[0]
+    assert yoga_period(y, 2027) != yoga_period(y, 2028) != yoga_period(y)

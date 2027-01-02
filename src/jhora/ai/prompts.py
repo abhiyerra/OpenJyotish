@@ -451,7 +451,8 @@ def daily_prompt(cd: ChartData, facts: str, subject: str = "you",
 
 
 def yoga_prompt(cd: ChartData, facts: str, subject: str = "you",
-                individual: bool = True, max_context: int = 4096) -> str:
+                individual: bool = True, max_context: int = 4096,
+                timing: str = "") -> str:
     """Short AI summary of one detected yoga around the engine's facts."""
     who = _narrative_subject(subject, individual)
     sections = {
@@ -473,8 +474,10 @@ def yoga_prompt(cd: ChartData, facts: str, subject: str = "you",
             "immediately."
         ),
     }
-    return _truncate_sections(sections, max_context - 1200,
-                              order=["task", "facts", "chart"])
+    return _with_prediction(
+        _truncate_sections(sections, max_context - 1200,
+                           order=["task", "facts", "chart"]),
+        timing, "this yoga")
 
 
 def _placement_summary_prompt(cd: ChartData, facts: str, heading: str,

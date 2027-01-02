@@ -5,6 +5,12 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
 ## Unreleased
 
 ### Added
+- Birth → Yogas: each yoga's AI summary ends with a **Prediction** for the
+  next 12 months. Following the classical rule that a yoga acts in the
+  periods of the planets forming it, the facts say whether the running
+  dasa lords are forming planets, list the forming planets' Antardashas
+  and Pratyantardashas starting in the window, and the slow transits over
+  them. Only the summary is repaired; yoga summaries are saved per year.
 - Birth → Varga: each AI summary ends with a **Prediction** for the next 12
   months. Dasas are read in the varga (where the running Mahadasha,
   Antardasha and Pratyantardasha lords sit from the varga Lagna and from

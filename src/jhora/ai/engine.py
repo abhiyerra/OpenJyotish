@@ -850,8 +850,8 @@ class AiEngine:
     def yoga_narrative(self, cd: ChartData, facts: str,
                        subject: str = "you", individual: bool = True,
                        on_token: Optional[Callable[[str], None]] = None,
-                       notify: Optional[Callable[[str], None]] = None
-                       ) -> str:
+                       notify: Optional[Callable[[str], None]] = None,
+                       timing: str = "") -> str:
         """Short summary of one detected yoga around
         ``yogas.report_facts``. Natal claims, so verify-and-repair
         applies."""
@@ -860,10 +860,10 @@ class AiEngine:
             {"role": "system", "content": SYSTEM_PROMPT},
             {"role": "user", "content": yoga_prompt(
                 cd, facts, subject, individual,
-                max_context=self.config.max_context_tokens)},
+                max_context=self.config.max_context_tokens, timing=timing)},
         ]
-        return self._repair(self._chat_completion(messages, on_token), cd,
-                            notify)
+        return self._repair_before_prediction(
+            self._chat_completion(messages, on_token), cd, notify)
 
     def dasa_narrative(self, cd: ChartData, facts: str,
                        subject: str = "you", individual: bool = True,

@@ -711,3 +711,55 @@ def report_facts(cd: ChartData, y: YogaResult) -> str:
                 bits.append("rules houses " + ", ".join(map(str, p.rules)))
             lines.append(f"- {p.name}: " + "; ".join(bits))
     return "\n".join(lines)
+
+
+def timing_facts(cd: ChartData, y: YogaResult, today=None) -> str:
+    """When one detected yoga is likely to act over the next 12 months, as
+    plain text for the AI's Prediction. Classical rule: a yoga gives its
+    results in the dasas (and sub-periods) of the planets forming it; slow
+    transits over those planets add triggers."""
+    from datetime import date, timedelta
+    from jhora.calc import dasa_reading as dr
+    from jhora.calc import placement_reading as pr
+    today = today or date.today()
+    until = today + timedelta(days=365)
+    planets = list(y.planets)
+    names = ", ".join(g.name.title() for g in planets) or "none listed"
+    lines = [f"PREDICTION WINDOW: {today:%Y-%m-%d} to {until:%Y-%m-%d}",
+             f"YOGA: {y.name}; forming planets: {names}"]
+    cur = dr.current_dasas(cd, today)
+    if cur is not None:
+        lines.append("RUNNING DASAS:")
+        periods = [cur.mahadasha, cur.antardasha]
+        if cur.pratyantardasha is not None:
+            periods.append(cur.pratyantardasha)
+        for s in periods:
+            g = Graha[s.lord.upper()]
+            role = ("a forming planet: the yoga is active"
+                    if g in planets else "not a forming planet")
+            lines.append(f"- {s.level} of {s.lord.title()} until "
+                         f"{s.end:%Y-%m-%d}: {role}")
+    starts = []
+    for g in planets:
+        starts += [(a, lvl, g, parent, b) for lvl, parent, a, b
+                   in pr._periods_of(cd, g, today, until)]
+    if starts:
+        lines.append("PERIODS OF FORMING PLANETS STARTING IN THE WINDOW:")
+        lines += [f"- {lvl} of {g.name.title()} (within {parent.title()}): "
+                  f"{a:%Y-%m-%d} to {b:%Y-%m-%d}"
+                  for a, lvl, g, parent, b in sorted(starts)[:8]]
+    elif planets:
+        lines.append("No Antardasha or Pratyantardasha of a forming planet "
+                     "starts in the window.")
+    for g in planets[:4]:
+        block = pr.planet_timing_facts(cd, g, today).splitlines()
+        i = next((k for k, l in enumerate(block)
+                  if l.startswith("SLOW TRANSITS OVER NATAL")), None)
+        if i is None:
+            continue
+        lines.append(block[i])
+        for line in block[i + 1:]:
+            if not line.startswith("- "):
+                break
+            lines.append(line)
+    return "\n".join(lines)
