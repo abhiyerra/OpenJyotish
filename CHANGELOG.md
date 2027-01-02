@@ -5,6 +5,19 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
 ## Unreleased
 
 ### Added
+- Birth → Interpretation (after Reading): eleven topic cards, each built
+  from computed facts and written up by ✦ AI Reading, saved with the
+  profile: Life Goals Analysis (purusharthas by house group), Your
+  Dominant Energy (elements, modalities, strongest planet), Career
+  (10th house, Amatya Karaka, D-10), Wealth (2nd/11th, Jupiter, wealth
+  yogas), Planetary (placements and Shadbala), Aspects (graha drishti,
+  mutual aspects, conjunctions), Relationships (7th house, Venus, Dara
+  Karaka, Upapada), Favorable and Unfavorable Colors (BPHS planet colours
+  by functional benefics per lagna, B.V. Raman), How the World Sees You
+  (Lagna vs Arudha Lagna), Hidden Mind Patterns (Moon, 8th, 12th, Ketu)
+  and Sacred Sounds (naming syllable, beeja mantras quoted exactly, Ishta
+  and Palana Devata). The Reading widget now takes its topics from a
+  subclass hook, so both tabs share it.
 - Dasas → Reading: the running Vimshottari Mahadasha, Antardasha and
   Pratyantardasha (dates, lords' houses and lordships, the next
   Antardashas) and an AI reading of them with exactly 3 things to do and

@@ -34,6 +34,9 @@ HOUSE = "house"
 #: Dasa readings (Dasas → Reading); the period is :func:`dasa_period` of
 #: the running Mahadasha and Antardasha.
 DASA = "dasa"
+#: Birth → Interpretation topics; the period is the topic's 1-based
+#: position in ``interpretation.TOPICS``.
+INTERPRETATION = "interpretation"
 
 
 def month_period(year: int, month: int) -> int:

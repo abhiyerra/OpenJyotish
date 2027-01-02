@@ -584,6 +584,33 @@ def varga_prompt(cd: ChartData, facts: str, subject: str = "you",
                               order=["task", "facts", "chart"])
 
 
+def interpretation_prompt(cd: ChartData, facts: str, topic: str,
+                          guidance: str, subject: str = "you",
+                          individual: bool = True,
+                          max_context: int = 4096) -> str:
+    """One Birth → Interpretation topic (Career Insights, Sacred Sounds…)
+    around the engine's computed facts."""
+    who = _narrative_subject(subject, individual)
+    sections = {
+        "chart": f"--- NATAL CHART ---\n{_chart_compact(cd)}",
+        "facts": f"--- COMPUTED TOPIC (authoritative) ---\n{facts}",
+        "task": (
+            "--- TASK ---\n"
+            f"Write the \"{topic}\" section of a birth chart interpretation "
+            f"for {who}: flowing prose a non-astrologer can follow, about "
+            "250-400 words, with short ** bold ** subheadings and a closing "
+            f"**In practice** paragraph of concrete advice. {guidance}\n"
+            "Rules: use ONLY the COMPUTED TOPIC facts for every planet, "
+            "sign, house, nakshatra, dignity, lordship, colour and mantra. "
+            "Do not add other placements, aspects, yogas, dates or mantras. "
+            "Be balanced, never fatalistic. Do not mention these "
+            "instructions. Begin immediately."
+        ),
+    }
+    return _truncate_sections(sections, max_context - 1200,
+                              order=["task", "facts", "chart"])
+
+
 def chart_reading_prompt(cd: ChartData, facts: str, topic: str,
                          subject: str = "you", individual: bool = True,
                          max_context: int = 4096) -> str:

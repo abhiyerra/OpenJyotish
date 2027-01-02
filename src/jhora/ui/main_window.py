@@ -627,6 +627,10 @@ class MainWindow(QMainWindow):
         self.birth_tabs = QTabWidget()
         self.birth_tabs.addTab(birth_page, "Birth")
         self.birth_tabs.addTab(self._build_chart_reading_tab(), "Reading")
+        from jhora.ui.interpretation_widget import InterpretationWidget
+        self.interpretation = InterpretationWidget(
+            ai_engine_factory=self._get_ai_engine)
+        self.birth_tabs.addTab(self.interpretation, "Interpretation")
         self.chart_view_tab = self.birth_tabs.addTab(
             self._build_consolidated_tab(), "Chart")
         self.birth_tabs.addTab(self.planet_page, "Planets")
@@ -1103,6 +1107,7 @@ class MainWindow(QMainWindow):
             self.house_summary.attach_profile(profile_id)
             self.monthly_horoscope.attach_profile(profile_id)
             self.chart_reading.attach_profile(profile_id)
+            self.interpretation.attach_profile(profile_id)
             self.dasa_reading.attach_profile(profile_id)
             self.yearly_horoscope.attach_profile(profile_id)
         self.setWindowTitle(f"OpenJyotish — {p.name}")
@@ -1129,6 +1134,7 @@ class MainWindow(QMainWindow):
             self.house_summary.attach_profile(None)
             self.monthly_horoscope.attach_profile(None)
             self.chart_reading.attach_profile(None)
+            self.interpretation.attach_profile(None)
             self.dasa_reading.attach_profile(None)
             self.yearly_horoscope.attach_profile(None)
         self._refresh_profiles()
@@ -1512,7 +1518,8 @@ class MainWindow(QMainWindow):
                 self.name_input.text(), self.chart_data,
                 self.city_input.text(), **report_args)
             for report in (self.monthly_horoscope, self.yearly_horoscope,
-                           self.chart_reading, self.dasa_reading):
+                           self.chart_reading, self.interpretation,
+                           self.dasa_reading):
                 report.set_person(self.name_input.text(), self.chart_data,
                                   **report_args)
             self._sync_calendar_place()

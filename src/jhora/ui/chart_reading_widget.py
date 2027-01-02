@@ -28,6 +28,12 @@ TOPIC_COLORS: Dict[str, str] = {
     "personality": "#c9a13b", "essence": "#7c7fd6", "persona": "#d9843a",
     "karmic": "#3c9f84", "bravery": "#c9604a", "speech": "#3c97a8",
     "harmony": "#b8639f", "prosperity": "#86a544", "limits": "#5a6cbd",
+    # Birth → Interpretation
+    "life_goals": "#c9a13b", "dominant_energy": "#d9843a",
+    "career": "#5a6cbd", "wealth": "#86a544", "planetary": "#7c7fd6",
+    "aspects": "#c9604a", "relationships": "#b8639f", "colors": "#3c97a8",
+    "world_sees": "#d9843a", "hidden_mind": "#3c9f84",
+    "sacred_sounds": "#c9a13b",
 }
 
 DIGNITY_LABEL = {"exalted": "Exalted", "moolatrikona": "Moolatrikona",
@@ -108,9 +114,15 @@ class ReadingCard(QFrame):
 
 
 class ChartReadingWidget(NarrativeMixin, QWidget):
-    """Birth chart reading for the loaded chart."""
+    """Birth chart reading for the loaded chart.
+
+    Subclasses (Birth → Interpretation) change ``TOPICS``, ``PAGE_TITLE``,
+    ``NARRATIVE_KIND`` and the ``_compute_readings`` / ``_html`` /
+    ``_ai_request`` hooks."""
 
     NARRATIVE_KIND = narrative_store.CHART_READING
+    TOPICS = cr.TOPICS
+    PAGE_TITLE = "Birth Chart Reading"
 
     def __init__(self, parent=None, ai_engine_factory: Optional[Callable] = None):
         super().__init__(parent)
@@ -125,7 +137,7 @@ class ChartReadingWidget(NarrativeMixin, QWidget):
         outer = QVBoxLayout(self)
         outer.setContentsMargins(16, 12, 16, 12)
         outer.setSpacing(10)
-        self.title = QLabel("Birth Chart Reading")
+        self.title = QLabel(self.PAGE_TITLE)
         self.title.setObjectName("plannerGreeting")
         outer.addWidget(self.title)
 
@@ -137,12 +149,12 @@ class ChartReadingWidget(NarrativeMixin, QWidget):
         self.grid = QGridLayout(grid_host)
         self.grid.setSpacing(14)
         self.cards: Dict[str, ReadingCard] = {}
-        for i, t in enumerate(cr.TOPICS):
+        for i, t in enumerate(self.TOPICS):
             card = ReadingCard(t)
             card.clicked.connect(self.open_topic)
             self.grid.addWidget(card, i // 2, i % 2)
             self.cards[t.key] = card
-        self.grid.setRowStretch(len(cr.TOPICS) // 2 + 1, 1)
+        self.grid.setRowStretch(len(self.TOPICS) // 2 + 1, 1)
         self.empty = QLabel("Pick a profile in the sidebar, or calculate a "
                             "chart, to see the reading.")
         self.empty.setObjectName("plannerHeadline")
@@ -191,7 +203,7 @@ class ChartReadingWidget(NarrativeMixin, QWidget):
         self._individual = individual
         self._profile_id = profile_id
         self.readings = ({r.topic.key: r for r in
-                          cr.all_readings(chart, individual)}
+                          self._compute_readings(chart, individual)}
                          if chart is not None else {})
         self._render()
         if self._topic_key and self._topic_key in self.readings:
@@ -222,11 +234,14 @@ class ChartReadingWidget(NarrativeMixin, QWidget):
     def _render(self):
         has = bool(self.readings)
         who = f" for {self._name}" if self._name else ""
-        self.title.setText(f"Birth Chart Reading{who}")
+        self.title.setText(f"{self.PAGE_TITLE}{who}")
         self.empty.setVisible(not has)
         for key, card in self.cards.items():
             card.setVisible(has)
             card.set_reading(self.readings.get(key), self._chart)
+
+    def _compute_readings(self, chart: ChartData, individual: bool):
+        return cr.all_readings(chart, individual)
 
     def _html(self, r: cr.Reading) -> str:
         gold, dim = theme.GOLD, theme.DIM
@@ -263,12 +278,12 @@ class ChartReadingWidget(NarrativeMixin, QWidget):
     # ── AI narrative hooks ──
 
     def _period(self) -> int:
-        keys = [t.key for t in cr.TOPICS]
+        keys = [t.key for t in self.TOPICS]
         return keys.index(self._topic_key) + 1 if self._topic_key in keys \
             else 0
 
     def _period_text(self, period: int) -> str:
-        return cr.TOPICS[period - 1].title if period else "reading"
+        return self.TOPICS[period - 1].title if period else "reading"
 
     def _writing_text(self, period: int) -> str:
         return f"Writing the {self._period_text(period)} reading…"
@@ -288,8 +303,11 @@ class ChartReadingWidget(NarrativeMixin, QWidget):
         r, cd = self.report, self._chart
         if r is None or cd is None:
             return None
-        facts = cr.report_facts(cd, r)
         subject = self._name or ("you" if self._individual else "the chart")
-        individual, title = self._individual, r.topic.title
+        return self._ai_request(cd, r, subject, self._individual)
+
+    def _ai_request(self, cd: ChartData, r, subject: str, individual: bool):
+        facts = cr.report_facts(cd, r)
+        title = r.topic.title
         return lambda engine, on_token: engine.chart_reading_narrative(
             cd, facts, title, subject, individual, on_token=on_token)
