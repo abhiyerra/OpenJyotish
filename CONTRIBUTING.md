@@ -1,6 +1,6 @@
-# Contributing to JyotishRaksa
+# Contributing to jyotishraksa
 
-Thanks for your interest in contributing. JyotishRaksa is a free, open-source
+Thanks for your interest in contributing. jyotishraksa is a free, open-source
 Vedic astrology toolkit — we welcome fixes, features, and documentation.
 
 ## Quick Start

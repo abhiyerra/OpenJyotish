@@ -1,4 +1,4 @@
-# AGENTS.md — Development Guide for JyotishRaksa (formerly OpenJyotish)
+# AGENTS.md — Development Guide for jyotishraksa (formerly OpenJyotish)
 
 ## Doctrine (Tradition Rule) — overrides all preferences
 

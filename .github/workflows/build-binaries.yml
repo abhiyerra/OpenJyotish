@@ -65,20 +65,20 @@ jobs:
           echo "version=${RAW#v}" >> "$GITHUB_OUTPUT"
 
       - name: PyInstaller bundle
-        run: uv run --no-dev --with pyinstaller pyinstaller packaging/JyotishRaksa.spec --noconfirm
+        run: uv run --no-dev --with pyinstaller pyinstaller packaging/jyotishraksa.spec --noconfirm
 
       - name: Smoke test (CLI boots)
         run: |
           # NOTE: no pipes here — `| head` SIGPIPEs the frozen binary into
           # a false failure.
-          ls dist/JyotishRaksa/
-          test -f dist/JyotishRaksa/JyotishRaksa
-          test -f dist/JyotishRaksa/jyotishraksa
-          timeout 300 ./dist/JyotishRaksa/jyotishraksa --version
+          ls dist/jyotishraksa/
+          test -f dist/jyotishraksa/jyotishraksa-gui
+          test -f dist/jyotishraksa/jyotishraksa
+          timeout 300 ./dist/jyotishraksa/jyotishraksa --version
 
       - name: Linux tarball
         run: |
-          tar -czf "JyotishRaksa-${{ steps.ver.outputs.version }}-Linux-x86_64.tar.gz" -C dist JyotishRaksa
+          tar -czf "jyotishraksa-${{ steps.ver.outputs.version }}-Linux-x86_64.tar.gz" -C dist jyotishraksa
 
       - name: Debian package
         run: |
@@ -87,15 +87,15 @@ jobs:
           rm -rf "$PKG"
           mkdir -p "$PKG/opt/jyotishraksa" "$PKG/usr/bin" \
             "$PKG/usr/share/applications" "$PKG/DEBIAN"
-          cp -R dist/JyotishRaksa/. "$PKG/opt/jyotishraksa/"
+          cp -R dist/jyotishraksa/. "$PKG/opt/jyotishraksa/"
           ln -s /opt/jyotishraksa/jyotishraksa "$PKG/usr/bin/jyotishraksa"
           ln -s /opt/jyotishraksa/jyotishraksa "$PKG/usr/bin/jhora"
           ln -s /opt/jyotishraksa/jyotishraksa "$PKG/usr/bin/openjyotish"
           cat > "$PKG/usr/share/applications/jyotishraksa.desktop" <<EOF
           [Desktop Entry]
-          Name=JyotishRaksa
+          Name=jyotishraksa
           Comment=Free Vedic astrology toolkit
-          Exec=/opt/jyotishraksa/JyotishRaksa
+          Exec=/opt/jyotishraksa/jyotishraksa-gui
           Terminal=false
           Type=Application
           Categories=Education;Science;
@@ -106,11 +106,11 @@ jobs:
           Section: science
           Priority: optional
           Architecture: amd64
-          Maintainer: JyotishRaksa Contributors <https://github.com/dharmaraksa/jyotishraksa>
+          Maintainer: jyotishraksa Contributors <https://github.com/dharmaraksa/jyotishraksa>
           Description: Free open-source Vedic astrology toolkit
            GUI and CLI for Jyotish charts, dasas, transits and AI readings.
           EOF
-          dpkg-deb --build "$PKG" "JyotishRaksa-${V}-Linux-amd64.deb"
+          dpkg-deb --build "$PKG" "jyotishraksa-${V}-Linux-amd64.deb"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
@@ -118,8 +118,8 @@ jobs:
           if-no-files-found: error
           name: binaries-linux
           path: |
-            JyotishRaksa-*.tar.gz
-            JyotishRaksa-*.deb
+            jyotishraksa-*.tar.gz
+            jyotishraksa-*.deb
 
   attach-release:
     needs: build
@@ -150,7 +150,7 @@ jobs:
           # Create the release on first use (replaces the old release.yml).
           gh release view "$tag" --repo "${{ github.repository }}" >/dev/null 2>&1 || \
             gh release create "$tag" --repo "${{ github.repository }}" \
-              --title "JyotishRaksa $tag" --generate-notes --verify-tag
+              --title "jyotishraksa $tag" --generate-notes --verify-tag
           mapfile -t files < <(find to-release -type f)
           gh release upload "${{ steps.tag.outputs.tag }}" "${files[@]}" \
             --repo "${{ github.repository }}" --clobber

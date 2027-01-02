@@ -1,3 +1,3 @@
 """
-Command-line interface for JyotishRaksa.
+Command-line interface for jyotishraksa.
 """

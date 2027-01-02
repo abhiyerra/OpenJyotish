@@ -1,8 +1,8 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""PyInstaller bundle: JyotishRaksa GUI (windowed) + CLI (console).
+"""PyInstaller bundle: jyotishraksa GUI (windowed) + CLI (console).
 
 Build on the target OS (binaries are platform-specific); CI builds Linux:
-    uv run --with pyinstaller pyinstaller packaging/JyotishRaksa.spec
+    uv run --with pyinstaller pyinstaller packaging/jyotishraksa.spec
 """
 
 import os
@@ -60,18 +60,16 @@ cli_pyz = PYZ(cli_analysis.pure, cli_analysis.zipped_data, cipher=block_cipher)
 gui_exe = EXE(
     gui_pyz, gui_analysis.scripts, [],
     exclude_binaries=True,
-    name="JyotishRaksa",
+    name="jyotishraksa-gui",
     debug=False,
     strip=False,
     upx=False,
     console=False,
     disable_windowed_traceback=False,
 )
-# The GUI is "JyotishRaksa"; on a case-insensitive filesystem (macOS by
-# default) a CLI named "jyotishraksa" would overwrite it in the same
-# folder, so only case-sensitive Linux gets the plain name.
-cli_name = "jyotishraksa" if sys.platform.startswith("linux") \
-    else "jyotishraksa-cli"
+# The GUI is "jyotishraksa-gui", so the CLI gets the plain name on every
+# platform (no clash, even on case-insensitive filesystems).
+cli_name = "jyotishraksa"
 cli_exe = EXE(
     cli_pyz, cli_analysis.scripts, [],
     exclude_binaries=True,
@@ -88,13 +86,13 @@ coll = COLLECT(
     gui_analysis.datas, cli_analysis.datas,
     strip=False,
     upx=False,
-    name="JyotishRaksa",
+    name="jyotishraksa",
 )
 
 if sys.platform == "darwin":
     app = BUNDLE(
         coll,
-        name="JyotishRaksa.app",
+        name="jyotishraksa.app",
         icon=None,
         bundle_identifier="com.jyotishraksa.app",
         info_plist={

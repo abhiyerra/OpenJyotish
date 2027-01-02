@@ -44,7 +44,7 @@ from jhora.calc.ashtakavarga import (
     _OCCUPANT_GRAHAS,
 )
 
-app = typer.Typer(name="jhora", help="JyotishRaksa — Vedic astrology calculator")
+app = typer.Typer(name="jhora", help="jyotishraksa — Vedic astrology calculator")
 console = Console()
 
 DEFAULT_AYANAMSA = "lahiri"
@@ -1477,7 +1477,7 @@ def gui():
 
     import sys
     qapp = QApplication(sys.argv)
-    qapp.setApplicationName("JyotishRaksa")
+    qapp.setApplicationName("jyotishraksa")
     qapp.setStyle("Fusion")
     window = MainWindow()
     window.showMaximized()
@@ -3450,7 +3450,7 @@ def remedies(
 def _version_callback(value: bool) -> None:
     if value:
         from jhora import __version__
-        console.print(f"JyotishRaksa {__version__}")
+        console.print(f"jyotishraksa {__version__}")
         raise typer.Exit()
 
 
@@ -3461,7 +3461,7 @@ def cli(
         help="Show the version and exit.",
         callback=_version_callback, is_eager=True),
 ):
-    """JyotishRaksa — Vedic astrology calculator (implementation)."""
+    """jyotishraksa — Vedic astrology calculator (implementation)."""
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-# JyotishRaksa — Free Vedic Astrology Toolkit
+# jyotishraksa — Free Vedic Astrology Toolkit
 
 *Formerly OpenJyotish. The `openjyotish` command still works as an alias.*
 
@@ -20,7 +20,7 @@ Free, open-source, cross-platform Vedic astrology software.
 
 ### From source with uv (Linux and macOS)
 
-JyotishRaksa uses [uv](https://docs.astral.sh/uv/) for its environment and
+jyotishraksa uses [uv](https://docs.astral.sh/uv/) for its environment and
 dependencies. Install uv once
 ([instructions](https://docs.astral.sh/uv/getting-started/installation/)),
 then:
@@ -60,8 +60,8 @@ ephemeris data:
 
 | File | Install |
 |------|---------|
-| `JyotishRaksa-<ver>-Linux-amd64.deb` | `sudo dpkg -i …` (menu entry + `jyotishraksa` CLI) |
-| `JyotishRaksa-<ver>-Linux-x86_64.tar.gz` | unpack anywhere; run `JyotishRaksa` (GUI) or `jyotishraksa` (CLI) |
+| `jyotishraksa-<ver>-Linux-amd64.deb` | `sudo dpkg -i …` (menu entry + `jyotishraksa` CLI) |
+| `jyotishraksa-<ver>-Linux-x86_64.tar.gz` | unpack anywhere; run `jyotishraksa` (GUI) or `jyotishraksa` (CLI) |
 
 ## One-Minute Examples
 

@@ -25,9 +25,10 @@ def resource_path(*parts: str) -> Path:
     return base.joinpath(*parts)
 
 
-APP_NAME = "JyotishRaksa"
-#: The app's earlier name: its data folder is moved to the new one.
-LEGACY_APP_NAME = "OpenJyotish"
+APP_NAME = "jyotishraksa"
+#: The app's earlier names (newest first): their data folder is moved to
+#: the new one.
+LEGACY_APP_NAMES = ("JyotishRaksa", "OpenJyotish")
 
 
 def _data_base() -> Path:
@@ -43,28 +44,50 @@ def user_data_dir(appname: str = APP_NAME) -> Path:
     """Writable per-user directory for the database and user files.
 
     Until :func:`migrate_legacy_data_dir` has moved it, an existing folder
-    from the app's earlier name (OpenJyotish) is used, so nothing is lost.
+    from an earlier name (JyotishRaksa, OpenJyotish) is used, so nothing is
+    lost.
     """
     base = _data_base()
     new = base / appname
-    if appname == APP_NAME and not new.exists():
-        old = base / LEGACY_APP_NAME
-        if old.is_dir():
-            return old
+    if appname == APP_NAME:
+        found = _exact_dir(base, APP_NAME)
+        if found is None:
+            for name in LEGACY_APP_NAMES:
+                old = _exact_dir(base, name)
+                if old is not None:
+                    return old
     return new
 
 
+def _exact_dir(base: Path, name: str):
+    """``base / name`` if a folder with exactly that name exists (names
+    are compared exactly, also on case-insensitive filesystems)."""
+    try:
+        if name in os.listdir(base) and (base / name).is_dir():
+            return base / name
+    except OSError:
+        pass
+    return None
+
+
 def migrate_legacy_data_dir() -> Path:
-    """Move the OpenJyotish data folder (database, ephemeris, books) to
-    the JyotishRaksa one, once, at app start. If the move fails (another
-    drive, permissions) the old folder keeps being used."""
+    """Move the data folder of an earlier name (JyotishRaksa, OpenJyotish:
+    database, ephemeris, books) to ``jyotishraksa``, once, at app start.
+    If the move fails (another drive, permissions) the old folder keeps
+    being used; an existing ``jyotishraksa`` folder is never replaced."""
     base = _data_base()
-    new, old = base / APP_NAME, base / LEGACY_APP_NAME
-    if not new.exists() and old.is_dir():
+    new = base / APP_NAME
+    if _exact_dir(base, APP_NAME) is not None:
+        return new
+    for name in LEGACY_APP_NAMES:
+        old = _exact_dir(base, name)
+        if old is None:
+            continue
         try:
-            old.rename(new)
+            old.rename(new)  # also a case-only rename on macOS/Windows
         except OSError:
             return old
+        return new
     return new
 
 

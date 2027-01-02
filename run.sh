@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Launch the JyotishRaksa GUI. uv creates/syncs the environment on first run.
+# Launch the jyotishraksa GUI. uv creates/syncs the environment on first run.
 set -e
 cd "$(dirname "$0")"
 command -v uv >/dev/null 2>&1 || {

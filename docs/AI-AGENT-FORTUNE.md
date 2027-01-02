@@ -1,6 +1,6 @@
 # Read your future with any AI coding agent
 
-JyotishRaksa computes. Any AI agent reads. The engine owns every fact;
+jyotishraksa computes. Any AI agent reads. The engine owns every fact;
 the agent owns only wording.
 
 ## 1. Export your chart once

@@ -77,7 +77,7 @@ class TestWorkflows:
 class TestBundle:
     def test_no_windows_packaging(self):
         assert not _exists("packaging/windows")
-        spec = _read("packaging/JyotishRaksa.spec")
+        spec = _read("packaging/jyotishraksa.spec")
         assert "win32" not in spec
 
     def test_frozen_bundle_includes_glyph_fonts(self):
@@ -85,13 +85,14 @@ class TestBundle:
         names = os.listdir(fonts)
         assert "ZodiacFontFREE.ttf" in names
         assert any(n.lower().startswith("ofl") for n in names)
-        spec = _read("packaging/JyotishRaksa.spec")
+        spec = _read("packaging/jyotishraksa.spec")
         assert "ui\", \"assets" in spec or 'ui/assets' in spec
 
     def test_bundle_names_gui_and_cli(self):
-        spec = _read("packaging/JyotishRaksa.spec")
-        assert 'name="JyotishRaksa"' in spec
-        # Linux (case-sensitive) CLI is "jyotishraksa"; elsewhere it must
-        # not collide with the GUI binary.
-        assert '"jyotishraksa" if sys.platform.startswith("linux")' in spec
-        assert '"jyotishraksa-cli"' in spec
+        spec = _read("packaging/jyotishraksa.spec")
+        assert 'name="jyotishraksa"' in spec  # the bundle folder
+        # The GUI binary has its own name, so the CLI is plain
+        # "jyotishraksa" everywhere without a case-insensitive clash.
+        assert 'name="jyotishraksa-gui"' in spec
+        assert 'cli_name = "jyotishraksa"' in spec
+        assert 'name="jyotishraksa.app"' in spec

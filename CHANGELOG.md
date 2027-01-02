@@ -1,4 +1,4 @@
-# Changelog — OpenJyotish
+# Changelog — jyotishraksa (formerly OpenJyotish)
 
 All notable changes, newest first. Release tags: `vX.Y.Z`.
 
@@ -139,16 +139,17 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
 
 ### Changed
 - Project links point to the renamed repository, github.com/dharmaraksa/jyotishraksa (the AI guide stays on the upstream wiki).
-- The app is renamed **JyotishRaksa** (formerly OpenJyotish): window
-  titles and sidebar, reports, CLI help, the `jyotishraksa` command (the
-  `openjyotish` command is kept as an alias), the Python distribution
-  name, the PyInstaller bundle (`JyotishRaksa.app`,
-  `com.jyotishraksa.app`, `jyotishraksa-cli`), and the release
-  artifacts. The per-user data folder moves from `OpenJyotish` to
-  `JyotishRaksa` on first start (database, ephemeris and books come
-  along); if it cannot be moved, the old folder keeps being used. The
-  internal `jhora` package, the GitHub repository names, the primers'
-  authorship credit and the JSON-LD vocabulary are unchanged.
+- The app is renamed **jyotishraksa** (formerly OpenJyotish), all
+  lowercase: window titles and sidebar, reports, CLI help, the
+  `jyotishraksa` command (`openjyotish` is kept as an alias), the Python
+  distribution name, the PyInstaller bundle (`jyotishraksa.app`,
+  `com.jyotishraksa.app`, GUI binary `jyotishraksa-gui`, CLI
+  `jyotishraksa` on every platform) and the release artifacts. The
+  per-user data folder moves from `OpenJyotish` (or `JyotishRaksa`) to
+  `jyotishraksa` on first start, database, ephemeris and books included;
+  if it cannot be moved the old folder keeps being used. The internal
+  `jhora` package, the primers' authorship credit and the JSON-LD
+  vocabulary are unchanged.
 - Dasas → Reading is the first Dasas tab.
 - Muhurta starts at the current location set on Dashboard → Daily
   Horoscope (city, coordinates, time zone), falling back to the profile's

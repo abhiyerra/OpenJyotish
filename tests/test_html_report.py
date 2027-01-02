@@ -20,7 +20,7 @@ def _html():
 
 def test_title_and_meta():
     html = _html()
-    assert "JyotishRaksa Chart Report" in html
+    assert "jyotishraksa Chart Report" in html
     assert "Jhora Chart Report" not in html
     # Location is hemispheres only (privacy: no exact birth coordinates
     # in exported reports); birth time stays, it is the horoscope.
