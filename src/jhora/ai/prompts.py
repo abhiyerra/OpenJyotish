@@ -477,6 +477,34 @@ def yoga_prompt(cd: ChartData, facts: str, subject: str = "you",
                               order=["task", "facts", "chart"])
 
 
+def varga_prompt(cd: ChartData, facts: str, subject: str = "you",
+                 individual: bool = True, max_context: int = 4096) -> str:
+    """Short AI summary of one body in one divisional chart (varga)
+    around the engine's facts."""
+    who = _narrative_subject(subject, individual)
+    sections = {
+        "chart": f"--- NATAL CHART (D-1) ---\n{_chart_compact(cd)}",
+        "facts": f"--- COMPUTED VARGA PLACEMENT (authoritative) ---\n{facts}",
+        "task": (
+            "--- TASK ---\n"
+            f"Summarise this divisional-chart placement for {who}, in "
+            "plain language a non-astrologer can follow, about 120-220 "
+            "words: what this varga is read for, what the body's sign, "
+            "house and dignity in the varga say about those matters, how "
+            "it compares with the natal (D-1) placement (stronger, weaker "
+            "or vargottama), and what its sign lord adds. End with one "
+            "practical line.\n"
+            "Rules: use ONLY the COMPUTED VARGA PLACEMENT facts for every "
+            "varga sign, house, dignity and lord; the natal chart is "
+            "background only. Do not add other placements, aspects, yogas "
+            "or dates. Be balanced, never fatalistic. Do not mention these "
+            "instructions. Begin immediately."
+        ),
+    }
+    return _truncate_sections(sections, max_context - 1200,
+                              order=["task", "facts", "chart"])
+
+
 def chart_reading_prompt(cd: ChartData, facts: str, topic: str,
                          subject: str = "you", individual: bool = True,
                          max_context: int = 4096) -> str:

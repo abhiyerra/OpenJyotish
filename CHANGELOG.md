@@ -5,6 +5,12 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
 ## Unreleased
 
 ### Added
+- Birth → Varga (was Varga Charts): click a planet or the Lagna for a short
+  AI summary of its placement in the chosen divisional chart, built only
+  from the computed varga and natal placements (what the varga is read
+  for, sign, house, dignity, sign lord, vargottama). Summaries are saved
+  with the profile. The Yogas and Varga summaries share one panel
+  (`jhora.ui.ai_summary_panel`).
 - Birth Data → Compare: a "Compare with" menu of the other saved profiles.
   Picking one fills chart B from it (with its own sex, ayanamsa and nodes)
   and compares right away. "Manual entry" keeps typing B by hand.

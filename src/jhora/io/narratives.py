@@ -23,6 +23,9 @@ CHART_READING = "chart_reading"
 #: Yoga summaries (Birth → Yogas); the period is
 #: :func:`yoga_period` of the yoga.
 YOGA = "yoga"
+#: Varga summaries (Birth → Varga); the period is :func:`varga_period` of
+#: the divisional chart, variant and body.
+VARGA = "varga"
 
 
 def month_period(year: int, month: int) -> int:
@@ -36,6 +39,14 @@ def yoga_period(name: str, category: str, planets) -> int:
     the same key; different yogas practically never collide)."""
     import zlib
     text = "|".join([name, category, ",".join(planets)])
+    return zlib.crc32(text.encode("utf-8"))
+
+
+def varga_period(level: int, variant: str, body: str) -> int:
+    """Stable period key for one body (a planet or "Lagna") in one
+    divisional chart and variant: a CRC-32, like :func:`yoga_period`."""
+    import zlib
+    text = "|".join(["varga", str(level), variant, body])
     return zlib.crc32(text.encode("utf-8"))
 
 

@@ -1137,7 +1137,7 @@ def test_reading_tab_lives_on_birth_data(main_window):
     assert birth is main_window.birth_tabs
     assert [birth.tabText(i) for i in range(birth.count())] == [
         "Birth", "Reading", "Chart View", "Compare", "Planets",
-        "Houses && Chalit", "Varga Charts", "Yogas", "Wheel"]
+        "Houses && Chalit", "Varga", "Yogas", "Wheel"]
     assert not any(t.endswith("Chart & Varga") for t in labels)
     assert birth.widget(4) is main_window.planet_table
     assert birth.widget(7).isAncestorOf(main_window.yoga_summary)

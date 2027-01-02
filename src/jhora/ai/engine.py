@@ -802,6 +802,24 @@ class AiEngine:
         return self._repair(self._chat_completion(messages, on_token), cd,
                             notify)
 
+    def varga_narrative(self, cd: ChartData, facts: str,
+                        subject: str = "you", individual: bool = True,
+                        on_token: Optional[Callable[[str], None]] = None,
+                        notify: Optional[Callable[[str], None]] = None
+                        ) -> str:
+        """Short summary of one body in one divisional chart around
+        ``varga_reading.report_facts``. No verify-and-repair: it checks
+        claims against the natal (D-1) chart and would flag the varga
+        signs and houses as wrong."""
+        from jhora.ai.prompts import varga_prompt
+        messages = [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": varga_prompt(
+                cd, facts, subject, individual,
+                max_context=self.config.max_context_tokens)},
+        ]
+        return self._chat_completion(messages, on_token)
+
     def _repair(self, answer: str, cd: ChartData,
                 notify: Optional[Callable[[str], None]] = None) -> str:
         """Automatic verify-and-repair: flagged claims go back to the model

@@ -571,7 +571,26 @@ class MainWindow(QMainWindow):
         vg.addLayout(vc)
 
         self.varga_table = QTableWidget()
-        vg.addWidget(self.varga_table, 1)
+        self.varga_table.setEditTriggers(
+            QTableWidget.EditTrigger.NoEditTriggers)
+        self.varga_table.setSelectionBehavior(
+            QTableWidget.SelectionBehavior.SelectRows)
+        self.varga_table.setSelectionMode(
+            QTableWidget.SelectionMode.SingleSelection)
+        self.varga_table.setToolTip("Click a row for an AI summary below")
+        self.varga_table.itemSelectionChanged.connect(self._on_varga_selected)
+        self._varga_vcd = None
+        self._varga_bodies: list = []  # one per row; None = Lagna
+        from jhora.ui.varga_summary_widget import VargaSummaryPanel
+        self.varga_summary = VargaSummaryPanel(
+            ai_engine_factory=self._get_ai_engine)
+        varga_split = QSplitter(Qt.Orientation.Vertical)
+        varga_split.addWidget(self.varga_table)
+        varga_split.addWidget(self.varga_summary)
+        varga_split.setStretchFactor(0, 3)
+        varga_split.setStretchFactor(1, 2)
+        varga_split.setChildrenCollapsible(False)
+        vg.addWidget(varga_split, 1)
 
         # ── Pages (order must match the sidebar nav) ──
         # 0. Dashboard: the horoscope reports, then the chart overview
@@ -601,7 +620,7 @@ class MainWindow(QMainWindow):
         self.birth_tabs.addTab(self._build_compare_tab(), "Compare")
         self.birth_tabs.addTab(self.planet_table, "Planets")
         self.birth_tabs.addTab(self.house_widget, "Houses && Chalit")
-        self.birth_tabs.addTab(self.varga_widget, "Varga Charts")
+        self.birth_tabs.addTab(self.varga_widget, "Varga")
         self.birth_tabs.addTab(self._build_yoga_tab(), "Yogas")
         self.birth_tabs.addTab(self._build_wheel_page(), "Wheel")
         self.page_stack.addWidget(self.birth_tabs)
@@ -1058,6 +1077,7 @@ class MainWindow(QMainWindow):
         if self._profile_id_for_chart(self.chart_data) == profile_id:
             self.daily_planner.attach_profile(profile_id)
             self.yoga_summary.attach_profile(profile_id)
+            self.varga_summary.attach_profile(profile_id)
             self.monthly_horoscope.attach_profile(profile_id)
             self.chart_reading.attach_profile(profile_id)
             self.yearly_horoscope.attach_profile(profile_id)
@@ -1080,6 +1100,7 @@ class MainWindow(QMainWindow):
             self._current_profile_id = None
             self.daily_planner.attach_profile(None)
             self.yoga_summary.attach_profile(None)
+            self.varga_summary.attach_profile(None)
             self.monthly_horoscope.attach_profile(None)
             self.chart_reading.attach_profile(None)
             self.yearly_horoscope.attach_profile(None)
@@ -1899,6 +1920,10 @@ class MainWindow(QMainWindow):
             var = self.varga_variant_combo.currentData()
             comp = VargaChartComputer()
             vcd = comp.compute(self.chart_data, vl, var)
+            self.varga_summary.set_chart(
+                self.chart_data, self.name_input.text(),
+                self._form_profile_type().key == profile_store.INDIVIDUAL,
+                profile_id=self._profile_id_for_chart(self.chart_data))
             self._update_varga_table(vcd)
         except Exception as e:
             QMessageBox.warning(self, "Varga Error", str(e))
@@ -1913,8 +1938,10 @@ class MainWindow(QMainWindow):
         headers = ["Planet", "Rasi", "Degrees", "Lord", "Longitude",
                    "Vargottama"]
         rows = []
+        bodies: list = []
         for g in Graha:
             if g in vcd.positions:
+                bodies.append(g)
                 p = vcd.positions[g]
                 mark = ""
                 if vtt is not None:
@@ -1930,7 +1957,19 @@ class MainWindow(QMainWindow):
                      f"{vcd.lagna_position.degrees_in_rasi:.2f}",
                      vcd.lagna_position.rasi.lord,
                      f"{vcd.lagna_position.longitude:.2f}", ""])
+        bodies.append(None)
+        self._varga_vcd, self._varga_bodies = vcd, bodies
+        self.varga_table.blockSignals(True)
         self._fill_table(self.varga_table, headers, rows)
+        self.varga_table.clearSelection()
+        self.varga_table.blockSignals(False)
+
+    def _on_varga_selected(self):
+        rows = {i.row() for i in self.varga_table.selectedItems()}
+        row = min(rows) if rows else -1
+        if self._varga_vcd is not None and 0 <= row < len(self._varga_bodies):
+            self.varga_summary.show_body(self._varga_vcd,
+                                         self._varga_bodies[row])
 
     # --- Yogas ---
 
