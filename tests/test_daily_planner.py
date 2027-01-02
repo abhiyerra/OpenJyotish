@@ -1,4 +1,4 @@
-"""Reports → Daily Planner: personal day rating (Tara + Chandra Bala)."""
+"""Reports → Daily Horoscope: personal day rating (Tara + Chandra Bala)."""
 
 import os
 import sys
@@ -287,3 +287,125 @@ def test_city_search_no_match(qapp):
     w._on_location_find()
     assert "No cities match" in w.loc_results.item(0).text()
     w._on_location_city_picked(w.loc_results.item(0))  # ignored
+
+
+# ── AI narrative ─────────────────────────────────────────────────────────
+
+CHENNAI = (13.08, 80.27, 5.5)
+
+
+def _plan(ref_chart, day=date(2027, 1, 1)):
+    from jhora.types.graha import Graha
+    moon = ref_chart.planets[Graha.MOON].longitude
+    lat, lon, tz = CHENNAI
+    return (dp.plan_day(day, moon, lat, lon, tz),
+            dp.rate_week(day, moon, lat, lon, lambda _d: tz))
+
+
+def test_report_facts(ref_chart):
+    plan, week = _plan(ref_chart)
+    facts = dp.report_facts(plan, ref_chart, week, "Chennai")
+    info = plan.info
+    for part in ("DAY: Friday 2027-01-01 (local times for Chennai)",
+                 f"DAY RATING: {info.rating.value}",
+                 f"Tara Bala: {info.tara.value}",
+                 f"Chandra Bala: {info.chandra_bala.value}",
+                 "Moon at sunrise: Chitra in Libra",
+                 "house 11 from the natal Lagna",  # Sagittarius Lagna
+                 f"Tithi {plan.paksha} {plan.tithi}",
+                 f"Best window: Abhijit Muhurta {plan.abhijit.text}",
+                 "Avoid starting things: Rahu Kalam",
+                 "DASA RUNNING (Vimshottari):", "- Mahadasha ",
+                 "- Pratyantardasha ", "THIS WEEK (day ratings):"):
+        assert part in facts, part
+    assert facts.count("\n- Mahadasha ") == 1
+
+
+def test_dasas_on_one_of_each_level(ref_chart):
+    spans = dp.dasas_on(ref_chart, date(2027, 1, 1))
+    assert [s.level for s in spans] == ["Mahadasha", "Antardasha",
+                                        "Pratyantardasha"]
+    assert all(s.start <= date(2027, 1, 1) < s.end for s in spans)
+
+
+def test_daily_prompt_and_engine(ref_chart, monkeypatch):
+    from jhora.ai.engine import AiConfig, AiEngine
+    from jhora.ai.prompts import daily_prompt
+    plan, week = _plan(ref_chart)
+    facts = dp.report_facts(plan, ref_chart, week)
+    p = daily_prompt(ref_chart, facts, max_context=8192)
+    assert "use ONLY the COMPUTED DAY facts" in p and facts in p
+    assert "Begin the horoscope immediately" in daily_prompt(
+        ref_chart, facts, max_context=1500)
+    assert "third person" in daily_prompt(ref_chart, facts, "Acme", False)
+    eng = AiEngine(AiConfig(max_context_tokens=8192))
+    seen = {}
+    monkeypatch.setattr(eng, "_chat_completion",
+                        lambda m, on_token=None: seen.setdefault("m", m)
+                        and "ok")
+    monkeypatch.setattr(eng, "_repair", lambda *a, **k: pytest.fail("no"))
+    assert eng.daily_narrative(ref_chart, facts) == "ok"
+    assert "COMPUTED DAY" in seen["m"][1]["content"]
+
+
+def test_day_period_key():
+    from jhora.io import narratives as ns
+    assert ns.day_period(2027, 3, 5) == 20270305
+
+
+class _Engine:
+    class config:
+        provider, model = "claude-cli", "sonnet"
+
+    def __init__(self):
+        self.calls = []
+
+    def daily_narrative(self, cd, facts, subject, individual,
+                        on_token=None):
+        self.calls.append((facts, subject))
+        on_token("**The day** prose.")
+        return "**The day** prose."
+
+
+def _wait(qapp, w):
+    import time
+    end = time.time() + 10
+    while w.busy and time.time() < end:
+        qapp.processEvents()
+        time.sleep(0.01)
+    qapp.processEvents()
+
+
+def test_widget_daily_narrative_saved_per_day(qapp, ref_chart):
+    from jhora.io import narratives as ns
+    from jhora.io import profiles as ps
+    from jhora.ui.daily_planner_widget import DailyPlannerWidget
+    pid = ps.save_profile(ps.Profile(
+        name="Ravi", year=1970, month=4, day=4, hour=17, minute=48,
+        tz="+0530", latitude=13.08, longitude=80.27))
+    engine = _Engine()
+
+    def make():
+        w = DailyPlannerWidget(today=lambda: date(2027, 1, 1),
+                               ai_engine_factory=lambda: engine)
+        w.location_mode.setCurrentIndex(0)  # birth place
+        return w
+
+    w = make()
+    assert not w.ai_btn.isEnabled()  # no chart yet
+    w.set_person("Ravi", ref_chart, "Chennai", profile_id=pid)
+    assert w.ai_btn.isEnabled() and w.ai_btn.text() == "✦ AI Narrative"
+    w.generate_narrative()
+    _wait(qapp, w)
+    facts, subject = engine.calls[0]
+    assert "DAY: Friday 2027-01-01" in facts and subject == "Ravi"
+    assert ns.get_narrative(pid, ns.DAILY, 20270101).text == \
+        "**The day** prose."
+    assert w.ai_btn.text() == "✦ Regenerate"
+    w.day_buttons[6].click()  # Saturday: nothing written yet
+    assert "prose." not in w.narrative.toPlainText()
+    assert w.ai_btn.text() == "✦ AI Narrative"
+    fresh = make()
+    fresh.set_person("Ravi", ref_chart, "Chennai", profile_id=pid)
+    assert "prose." in fresh.narrative.toPlainText()
+    assert fresh.narrative_note.text().startswith("Saved with the profile")

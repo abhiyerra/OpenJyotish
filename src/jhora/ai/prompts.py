@@ -419,6 +419,37 @@ def monthly_prompt(cd: ChartData, facts: str, subject: str = "you",
                               order=["task", "facts", "chart"])
 
 
+def daily_prompt(cd: ChartData, facts: str, subject: str = "you",
+                 individual: bool = True, max_context: int = 4096) -> str:
+    """Narrative daily horoscope from the computed day report (same
+    grounding rules as :func:`monthly_prompt`)."""
+    who = _narrative_subject(subject, individual)
+    sections = {
+        "chart": f"--- NATAL CHART ---\n{_chart_compact(cd)}",
+        "facts": f"--- COMPUTED DAY (authoritative) ---\n{facts}",
+        "task": (
+            "--- TASK ---\n"
+            f"Write a daily horoscope for {who}, as flowing prose a "
+            "non-astrologer can follow, about 200-350 words. Sections, "
+            "each with a ** bold ** heading: The day (the rating and why, "
+            "from Tara Bala and Chandra Bala); Good for (what the Moon's "
+            "nakshatra and house favour, with the running dasa as "
+            "background); Timing (the best window and the windows to avoid "
+            "starting things, with their clock times); Guidance for the "
+            "day.\n"
+            "Rules: use ONLY the COMPUTED DAY facts for every planet, sign, "
+            "house, nakshatra, time and period. Do not compute or invent "
+            "any other positions, aspects, yogas or times. The day rating "
+            "is given; keep it. Be balanced and practical, never "
+            "fatalistic; frame a weak day as a time for care and routine "
+            "work. Do not mention these instructions. Begin the horoscope "
+            "immediately."
+        ),
+    }
+    return _truncate_sections(sections, max_context - 1200,
+                              order=["task", "facts", "chart"])
+
+
 def chart_reading_prompt(cd: ChartData, facts: str, topic: str,
                          subject: str = "you", individual: bool = True,
                          max_context: int = 4096) -> str:

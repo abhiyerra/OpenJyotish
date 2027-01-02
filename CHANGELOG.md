@@ -5,6 +5,11 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
 ## Unreleased
 
 ### Added
+- Reports → Daily Planner is now **Daily Horoscope**, with a ✦ AI Narrative
+  button like the Monthly and Yearly Horoscopes. The AI writes the chosen
+  day from the computed facts only (day rating and why, Moon nakshatra and
+  house, panchanga, best and avoid windows, running dasa, the week's
+  ratings); narratives are saved per day to the profile.
 - A + button beside PROFILES in the sidebar starts a new profile: a
   blank Birth Data form with nothing selected, ready for Save Profile.
 - Chart Reading page: nine topic cards for the profile selected in the sidebar

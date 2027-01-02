@@ -3,9 +3,10 @@
 One narrative per (profile, kind, period), stored in
 ``profile_narratives`` and deleted with the profile. The ``year`` column
 holds the period: the year (2027) for yearly narratives, year * 100 +
-month (202703) for monthly ones; see :func:`month_period`. Narratives are written from the profile's
-chart, so :func:`jhora.io.profiles.save_profile` drops them when the
-birth data changes.
+month (202703) for monthly ones (see :func:`month_period`) and YYYYMMDD
+for daily ones (see :func:`day_period`). Narratives are written from
+the profile's chart, so :func:`jhora.io.profiles.save_profile` drops
+them when the birth data changes.
 """
 
 from dataclasses import dataclass
@@ -15,6 +16,7 @@ from jhora.core.database import get_db
 
 YEARLY = "yearly"
 MONTHLY = "monthly"
+DAILY = "daily"
 #: Chart Reading topics; the period is the topic's 1-based position in
 #: ``chart_reading.TOPICS``.
 CHART_READING = "chart_reading"
@@ -23,6 +25,11 @@ CHART_READING = "chart_reading"
 def month_period(year: int, month: int) -> int:
     """Period key for a monthly narrative: 202703 for March 2027."""
     return year * 100 + month
+
+
+def day_period(year: int, month: int, day: int) -> int:
+    """Period key for a daily narrative: 20270315 for 15 March 2027."""
+    return year * 10000 + month * 100 + day
 
 
 @dataclass(frozen=True)

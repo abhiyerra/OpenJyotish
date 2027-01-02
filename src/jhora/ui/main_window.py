@@ -635,8 +635,9 @@ class MainWindow(QMainWindow):
         # 11. Reports
         reports_sub = QTabWidget()
         self.daily_planner = DailyPlannerWidget(
-            atlas_factory=self._init_atlas)
-        reports_sub.addTab(self.daily_planner, "Daily Planner")
+            atlas_factory=self._init_atlas,
+            ai_engine_factory=self._get_ai_engine)
+        reports_sub.addTab(self.daily_planner, "Daily Horoscope")
         self.monthly_horoscope = MonthlyHoroscopeWidget(
             ai_engine_factory=self._get_ai_engine,
             location_fn=self.daily_planner.location)
@@ -1056,6 +1057,7 @@ class MainWindow(QMainWindow):
         # Narratives already written for the calculated chart now belong
         # to this profile (only if the chart is the one just saved).
         if self._profile_id_for_chart(self.chart_data) == profile_id:
+            self.daily_planner.attach_profile(profile_id)
             self.monthly_horoscope.attach_profile(profile_id)
             self.chart_reading.attach_profile(profile_id)
             self.yearly_horoscope.attach_profile(profile_id)
@@ -1076,6 +1078,7 @@ class MainWindow(QMainWindow):
         profile_store.delete_profile(int(existing.id))
         if self._current_profile_id == existing.id:
             self._current_profile_id = None
+            self.daily_planner.attach_profile(None)
             self.monthly_horoscope.attach_profile(None)
             self.chart_reading.attach_profile(None)
             self.yearly_horoscope.attach_profile(None)
@@ -1443,15 +1446,13 @@ class MainWindow(QMainWindow):
             self._populate_points_tab(self.chart_data)
             self._populate_chakra_tab(self.chart_data)
             self._populate_wheel_page(self.chart_data)
-            self.daily_planner.set_person(
-                self.name_input.text(), self.chart_data,
-                self.city_input.text(),
-                individual=(self._form_profile_type().key
-                            == profile_store.INDIVIDUAL))
             report_args = dict(
                 individual=(self._form_profile_type().key
                             == profile_store.INDIVIDUAL),
                 profile_id=self._profile_id_for_chart(self.chart_data))
+            self.daily_planner.set_person(
+                self.name_input.text(), self.chart_data,
+                self.city_input.text(), **report_args)
             for report in (self.monthly_horoscope, self.yearly_horoscope,
                            self.chart_reading):
                 report.set_person(self.name_input.text(), self.chart_data,

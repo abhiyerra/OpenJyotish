@@ -336,3 +336,75 @@ def plan_day(day: Date, natal_moon_lon: float, lat: float, lon: float,
         abhijit=abhijit,
         avoid=tuple(avoid),
     )
+
+
+# ── AI narrative facts ───────────────────────────────────────────────────
+
+def dasas_on(cd, day: Date):
+    """Vimshottari Mahadasha / Antardasha / Pratyantardasha running on
+    ``day`` (``yearly_horoscope.DasaSpan`` items)."""
+    from jhora.calc import monthly_horoscope as mh
+    return [d for d in mh._dasas(cd, day.year, day.month)
+            if d.start <= day < d.end]
+
+
+def report_facts(plan: DayPlan, cd, week: Optional[List[DayRatingInfo]]
+                 = None, place: str = "") -> str:
+    """The day's computed facts as plain text, for an AI narrative."""
+    from jhora.calc import yearly_horoscope as yh
+    info = plan.info
+    nak = nakshatra_name(info.nakshatra)
+    lagna = cd.lagna.rasi
+    moon_from_lagna = (info.moon_rasi.value - lagna.value) % 12 + 1
+    tara_word, tara_text = TARA_MEANING[info.tara]
+    label, good_for = CLASS_GUIDANCE[plan.nakshatra_class]
+    lines = [
+        f"DAY: {plan.weekday_name} {info.day:%Y-%m-%d}"
+        + (f" (local times for {place})" if place else ""),
+        f"Natal Moon sign: {cd.moon.rasi_name}; natal Lagna: "
+        f"{lagna.full_name}",
+        "",
+        f"DAY RATING: {info.rating.value} ({info.rating.summary})",
+        f"- Tara Bala: {info.tara.value} ({tara_word}): {tara_text}",
+        f"- Chandra Bala: {info.chandra_bala.value}: "
+        f"{CHANDRA_MEANING[info.chandra_bala]}; the Moon is in house "
+        f"{info.chandra_house} from the natal Moon",
+        f"- Moon at sunrise: {nak} in {info.moon_rasi.full_name}, house "
+        f"{moon_from_lagna} from the natal Lagna "
+        f"({yh.HOUSE_THEMES[moon_from_lagna]})",
+        f"- Nakshatra nature: {label} ({plan.nakshatra_class}), favours "
+        f"{good_for}",
+        "",
+        "PANCHANGA AT SUNRISE:",
+        f"- Vara {plan.weekday_name}; Tithi {plan.paksha} {plan.tithi}; "
+        f"Yoga {plan.yoga}; Karana {plan.karana}",
+        f"- Sunrise {format_hours(plan.sunrise)}, sunset "
+        f"{format_hours(plan.sunset)}",
+        "",
+        "TIMINGS (local clock):",
+        f"- Best window: {plan.abhijit.kind} {plan.abhijit.text}"
+        + (" (traditionally not used on Wednesdays)"
+           if plan.weekday_name == "Wednesday" else ""),
+    ]
+    lines += [f"- Avoid starting things: {w.kind} {w.text}"
+              for w in plan.avoid]
+    try:
+        dasas = dasas_on(cd, info.day)
+    except Exception:
+        dasas = []
+    if dasas:
+        lines += ["", "DASA RUNNING (Vimshottari):"]
+        for d in dasas:
+            where = (f"placed in natal house {d.house}" if d.house
+                     else "no house")
+            rules = (f", rules houses {', '.join(map(str, d.rules))}"
+                     if d.rules else "")
+            lines.append(f"- {d.level} {d.lord} ({where}{rules}; themes: "
+                         f"{d.themes})")
+    if week:
+        best = best_day(week)
+        lines += ["", "THIS WEEK (day ratings):"]
+        lines += [f"- {d.day:%a %Y-%m-%d}: {d.rating.value}"
+                  + (" (best day of the week)" if d.day == best else "")
+                  for d in week]
+    return "\n".join(lines)

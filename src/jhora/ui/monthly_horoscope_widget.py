@@ -34,7 +34,7 @@ class MonthlyHoroscopeWidget(NarrativeMixin, QWidget):
                  ai_engine_factory: Optional[Callable] = None,
                  location_fn: Optional[Callable] = None):
         """``location_fn() -> PlannerLocation | None`` supplies the place
-        for day colours and lunation dates (the Daily Planner's choice);
+        for day colours and lunation dates (the Daily Horoscope's choice);
         None uses the birth place."""
         super().__init__(parent)
         self._today = today or date.today
@@ -107,8 +107,8 @@ class MonthlyHoroscopeWidget(NarrativeMixin, QWidget):
             f"<span style='color:{theme.GREEN}'>●</span> Good day<br>"
             f"<span style='color:{AMBER}'>●</span> Mixed day<br>"
             f"<span style='color:{theme.RED}'>●</span> Go carefully<br>"
-            "<br>Days rated like the Daily Planner: Tara Bala and Chandra "
-            "Bala at sunrise, at the Daily Planner's location.")
+            "<br>Days rated like the Daily Horoscope: Tara Bala and "
+            "Chandra Bala at sunrise, at the Daily Horoscope's location.")
         legend.setObjectName("plannerLegend")
         legend.setWordWrap(True)
         legend.setMaximumWidth(260)

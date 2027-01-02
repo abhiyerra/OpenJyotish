@@ -30,7 +30,7 @@ def jun(ref_chart):
 def test_days_cover_the_month(jan, ref_chart):
     assert [d.day for d in jan.days] == [date(2027, 1, n)
                                          for n in range(1, 32)]
-    # Same rating the Daily Planner gives at the birth place.
+    # Same rating the Daily Horoscope gives at the birth place.
     from jhora.charts.chart import ChartBuilder
     east = -ChartBuilder._parse_tz(ref_chart.timezone)
     moon = ref_chart.planets[Graha.MOON].longitude

@@ -1,4 +1,5 @@
-"""Reports → Daily Planner: greeting, day colour, week strip, day detail."""
+"""Reports → Daily Horoscope: greeting, day colour, week strip, day detail
+and an optional AI narrative of the day."""
 
 from __future__ import annotations
 
@@ -12,13 +13,15 @@ from typing import Callable, List, Optional
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import (QComboBox, QHBoxLayout, QLabel, QLineEdit,
                              QListWidget, QListWidgetItem, QPushButton,
-                             QTextBrowser, QToolButton, QVBoxLayout, QWidget)
+                             QToolButton, QVBoxLayout, QWidget)
 
 from jhora.calc import daily_planner as dp
 from jhora.charts.chart import ChartBuilder, ChartData
 from jhora.core.database import get_preference, set_preference
+from jhora.io import narratives as narrative_store
 from jhora.types.graha import Graha
 from jhora.ui import theme
+from jhora.ui.narrative_panel import NarrativeMixin
 
 AMBER = "#e3a83b"
 RATING_COLOR = {
@@ -93,12 +96,16 @@ def greeting_for(hour: int) -> str:
     return "Good evening"
 
 
-class DailyPlannerWidget(QWidget):
-    """Personal day rating for the loaded chart's owner."""
+class DailyPlannerWidget(NarrativeMixin, QWidget):
+    """Daily Horoscope: personal day rating for the loaded chart's owner."""
+
+    NARRATIVE_KIND = narrative_store.DAILY
 
     def __init__(self, parent=None, today=None,
-                 atlas_factory: Optional[Callable] = None):
+                 atlas_factory: Optional[Callable] = None,
+                 ai_engine_factory: Optional[Callable] = None):
         super().__init__(parent)
+        self._init_narrative(ai_engine_factory)
         self._today = today or Date.today  # injectable for tests
         self._atlas_factory = atlas_factory
         self._chart: Optional[ChartData] = None
@@ -152,6 +159,9 @@ class DailyPlannerWidget(QWidget):
         self.today_btn.clicked.connect(self.go_today)
         strip.addWidget(self.today_btn)
         strip.addStretch(1)
+        strip.addWidget(self._make_ai_button(
+            "Have the AI write this day's horoscope as prose, using only "
+            "the computed day (provider and model from Settings → AI)"))
         lay.addLayout(strip)
 
         legend = QLabel(
@@ -163,10 +173,7 @@ class DailyPlannerWidget(QWidget):
         legend.setObjectName("plannerLegend")
         lay.addWidget(legend)
 
-        self.detail = QTextBrowser()
-        self.detail.setObjectName("plannerDetail")
-        self.detail.setOpenExternalLinks(False)
-        lay.addWidget(self.detail, 1)
+        self._build_narrative_views(lay, "plannerDetail")
 
         self.footer = QLabel()
         self.footer.setObjectName("plannerFooter")
@@ -349,11 +356,17 @@ class DailyPlannerWidget(QWidget):
 
     # ── public ──
 
+    @property
+    def report(self) -> Optional[dp.DayPlan]:  # NarrativeMixin's report
+        return self.plan
+
     def set_person(self, name: str, chart: Optional[ChartData],
-                   place: str = "", individual: bool = True):
-        """``individual`` False (a marriage, organization, country...)
+                   place: str = "", individual: bool = True,
+                   profile_id: Optional[int] = None):
+        """``individual`` False (a partnership, organization, nation...)
         speaks about the chart by name instead of "you"."""
         self._individual = individual
+        self._profile_id = profile_id
         self._name = name.strip()
         self._chart = chart
         self._place = place.strip()
@@ -391,7 +404,8 @@ class DailyPlannerWidget(QWidget):
                                     loc.longitude, self._tz_for(self._day))
         except Exception as e:  # ephemeris missing, bad tz, ...
             self.week, self.plan = [], None
-            self._render_empty(f"Could not build the planner: {e}")
+            self._render_empty(
+                f"Could not build the daily horoscope: {e}")
             return
         self._render()
 
@@ -413,7 +427,8 @@ class DailyPlannerWidget(QWidget):
         self.greeting.setText(greeting_for(datetime.now().hour))
         self.headline.setText(
             escape(message) if message else
-            "Calculate a chart, or pick a profile, to see your daily planner.")
+            "Calculate a chart, or pick a profile, to see the daily "
+            "horoscope.")
         for b in self.day_buttons:
             b.setText("")
             b.setStyleSheet("")
@@ -421,7 +436,7 @@ class DailyPlannerWidget(QWidget):
             b.setChecked(False)
         for w in (self.prev_btn, self.next_btn, self.today_btn):
             w.setEnabled(False)
-        self.detail.setHtml("")
+        self._clear_narrative_views()
         self.footer.setText("")
 
     def _render(self):
@@ -469,6 +484,7 @@ class DailyPlannerWidget(QWidget):
             w.setEnabled(True)
 
         self.detail.setHtml(self._detail_html(plan))
+        self._show_narrative()
         loc = self._loc
         assert loc is not None
         which = ("your current location" if self.mode == CURRENT
@@ -476,6 +492,33 @@ class DailyPlannerWidget(QWidget):
         self.footer.setText(
             f"Times are local clock time for {loc.label} (TZ {loc.tz}), "
             f"{which}. The day's Moon is taken at sunrise (Lahiri).")
+
+    # ── AI narrative hooks ──
+
+    def _period(self) -> int:
+        d = self._day
+        return narrative_store.day_period(d.year, d.month, d.day)
+
+    def _period_text(self, period: int) -> str:
+        return Date(period // 10000, period // 100 % 100,
+                    period % 100).strftime("%a %d %b %Y")
+
+    def _writing_text(self, period: int) -> str:
+        return f"Writing the horoscope for {self._period_text(period)}…"
+
+    def _narrative_hint(self) -> str:
+        return ("Click ✦ AI Narrative to have the AI write this day's "
+                "horoscope as a readable story. It uses only the computed "
+                "day, with the provider and model from Settings → AI.")
+
+    def _narrative_request(self):
+        loc = self._loc
+        facts = dp.report_facts(self.plan, self._chart, self.week,
+                                loc.label if loc else "")
+        subject = self._name or ("you" if self._individual else "the chart")
+        chart, individual = self._chart, self._individual
+        return lambda engine, on_token: engine.daily_narrative(
+            chart, facts, subject, individual, on_token=on_token)
 
     def _detail_html(self, plan: dp.DayPlan) -> str:
         info = plan.info

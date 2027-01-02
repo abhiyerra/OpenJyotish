@@ -130,7 +130,7 @@ All commands accept birth data as: `"YYYY-MM-DD HH:MM TZ LAT LON"`
 | **Tools** | Ephemeris |
 | **Wheel** | Circular natal + transit bi-wheel (Lagna-left, glyphs, drishti) |
 | **Chart Reading** | Birth Chart: nine topic cards (Personality, True Essence, External Persona, Karmic Blueprint, Mars, Mercury, Venus, Jupiter, Saturn) for the selected profile, with AI readings saved to the profile |
-| **Reports** | Daily Planner, Monthly and Yearly Horoscope (with AI narratives saved to the profile) |
+| **Reports** | Daily, Monthly and Yearly Horoscope (each with an AI narrative saved to the profile) |
 | **Settings** | AI (provider, model, context, vector DB) |
 
 **Getting started**: Fill form → "Find" city → "Now" button → "Calculate"
