@@ -1,4 +1,4 @@
-"""Birth Data → Yogas: click a yoga for an AI summary."""
+"""Birth → Yogas: click a yoga for an AI summary."""
 
 import sys
 import time

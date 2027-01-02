@@ -580,10 +580,10 @@ class MainWindow(QMainWindow):
         self.dashboard_tabs.addTab(self._build_dashboard_tab(), "Dashboard")
         self.page_stack.addWidget(self.dashboard_tabs)
 
-        # 1. Birth Data: the form, the rule-based Reading, and the chart
-        # tabs (Chart View, where Calculate lands, through Yogas and Wheel)
+        # 1. Birth: the form, the Reading, and the chart tabs (Chart View,
+        # where Calculate lands, through Yogas and Wheel)
         self.birth_tabs = QTabWidget()
-        self.birth_tabs.addTab(birth_page, "Birth Data")
+        self.birth_tabs.addTab(birth_page, "Birth")
         self.birth_tabs.addTab(self._build_interpreter_tab(), "Reading")
         self.chart_view_tab = self.birth_tabs.addTab(
             self._build_consolidated_tab(), "Chart View")
@@ -676,7 +676,7 @@ class MainWindow(QMainWindow):
         self.nav_list.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         for icon, label in [
             ("◉", "Dashboard"),
-            ("✎", "Birth Data"),
+            ("✎", "Birth"),
             ("▲", "Strengths"),
             ("☾", "Dasas"),
             ("⇄", "Transits"),
@@ -806,7 +806,7 @@ class MainWindow(QMainWindow):
         self.profile_add_btn = QToolButton()
         self.profile_add_btn.setObjectName("profileAddBtn")
         self.profile_add_btn.setText("+")
-        self.profile_add_btn.setToolTip("New profile: a blank Birth Data form")
+        self.profile_add_btn.setToolTip("New profile: a blank Birth form")
         self.profile_add_btn.setCursor(Qt.CursorShape.PointingHandCursor)
         self.profile_add_btn.clicked.connect(self._start_new_profile)
         hl.addWidget(self.profile_add_btn)
@@ -997,7 +997,7 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(f"Loaded profile: {p.name}")
 
     def _start_new_profile(self):
-        """Sidebar + : a fresh Person on the Birth Data page."""
+        """Sidebar + : a fresh Person on the Birth page."""
         self._current_profile_id = None
         self._set_form_profile_type(profile_store.PERSON)
         self.name_input.clear()
@@ -1460,7 +1460,7 @@ class MainWindow(QMainWindow):
 
             self._on_varga_show()
             self.statusBar().showMessage("Done")
-            # Land on the Chart View tab of Birth Data.
+            # Land on the Chart View tab of Birth.
             if land_on_chart:
                 self.nav_list.setCurrentRow(NAV_BIRTH_DATA)
                 self.birth_tabs.setCurrentIndex(self.chart_view_tab)
@@ -3646,7 +3646,7 @@ class MainWindow(QMainWindow):
             f"Loaded {KnowledgeBase().loaded} sources")
 
     def _build_interpreter_tab(self):
-        """Birth Data → Reading: the Birth Chart topic cards (with their AI
+        """Birth → Reading: the Birth Chart topic cards (with their AI
         readings) on top, and below them the rule-based reading of the
         chart, written automatically whenever a chart is calculated."""
         w = QWidget()

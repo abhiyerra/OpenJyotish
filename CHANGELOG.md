@@ -34,6 +34,7 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
   share a small registry (`jhora.ai.cli_providers`).
 
 ### Changed
+- The Birth Data sidebar item and its first tab are now called Birth.
 - Ephemeris moved from Tools to Settings (after AI and Knowledge); the
   Tools sidebar item is gone.
 - Wheel moved from the sidebar to the last tab of Birth Data.

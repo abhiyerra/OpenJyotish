@@ -184,7 +184,7 @@ def test_main_window_chart_reading_page(qapp):
         assert win.reading_split.widget(0) is win.chart_reading
         assert win.reading_split.widget(1).isAncestorOf(win.int_output)
         assert reading.isAncestorOf(win.chart_reading)
-        idx = 1  # Birth Data
+        idx = 1  # Birth
         win.name_input.setText("Tester")
         win._on_profile_save()
         pid = win._current_profile_id

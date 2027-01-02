@@ -1,4 +1,4 @@
-"""Birth Data → Yogas: AI summary of the yoga clicked in the table.
+"""Birth → Yogas: AI summary of the yoga clicked in the table.
 
 Clicking a row calls :meth:`YogaSummaryPanel.show_yoga`, which streams a
 short AI summary built only from ``yogas.report_facts`` (the yoga and the
@@ -26,7 +26,7 @@ HINT = ("Click a yoga above for an AI summary of it in this chart. It uses "
         "provider and model from Settings → AI.")
 
 
-NOT_SAVED = ("Not saved: save this chart as a profile on Birth Data to "
+NOT_SAVED = ("Not saved: save this chart as a profile on the Birth page to "
              "keep its yoga summaries.")
 
 

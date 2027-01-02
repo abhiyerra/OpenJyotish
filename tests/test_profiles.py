@@ -287,7 +287,7 @@ class TestGui:
 
     def test_calculate_button_still_lands_on_chart(self, window):
         _fill(window)
-        window.nav_list.setCurrentRow(1)  # Birth Data
+        window.nav_list.setCurrentRow(1)  # Birth
         window.calc_btn.click()
         assert window.nav_list.currentRow() == 1
         assert window.birth_tabs.tabText(
@@ -505,7 +505,7 @@ def test_sidebar_plus_starts_a_new_profile():
         assert pid is not None
         win.nav_list.setCurrentRow(3)  # somewhere else
         win.profile_add_btn.click()
-        assert win.nav_list.currentRow() == 1  # Birth Data
+        assert win.nav_list.currentRow() == 1  # Birth
         assert win.name_input.text() == ""
         assert win._current_profile_id is None
         assert win.profile_list.currentItem() is None

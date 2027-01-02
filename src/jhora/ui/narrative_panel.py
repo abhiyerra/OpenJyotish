@@ -51,7 +51,7 @@ class NarrativeMixin:
     _chart = None
     _name = ""
     _individual = True
-    NOT_SAVED = ("Not saved: save this chart as a profile on Birth Data to "
+    NOT_SAVED = ("Not saved: save this chart as a profile on the Birth page to "
                  "keep its narratives.")
 
     # ── setup ──
