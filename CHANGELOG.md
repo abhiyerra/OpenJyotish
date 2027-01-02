@@ -50,6 +50,7 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
   share a small registry (`jhora.ai.cli_providers`).
 
 ### Changed
+- Wheel moved from Birth to Transits (after the Transits tab).
 - Muhurta → Muhurta is now the first tab of the Muhurta page.
 - Remedies moved from Muhurta to Birth (after Yogas). Marriage remedies now
   take a partner picked from the saved profiles (built with its own sex,

@@ -61,8 +61,8 @@ invent flags; BIRTHDATA is 'YYYY-MM-DD HH:MM:SS TZ LAT LON'):
 
 GUI pages: Dashboard (Daily/Monthly/Yearly Horoscope), Birth (form + reading,
 Chart, Planets, Houses, Varga, Strengths: Shadbala / Arudha & Karaka /
-Ashtakavarga, Yogas, Remedies, Wheel, Compare), Dasas, Transits (Upcoming,
-Transits, Tajaka, Mundane, Chakras), Muhurta (Muhurta, Matchmaking, Prasna,
+Ashtakavarga, Yogas, Remedies, Compare), Dasas, Transits (Upcoming,
+Transits, Wheel, Tajaka, Mundane, Chakras), Muhurta (Muhurta, Matchmaking, Prasna,
 Calendar, KP), Settings (AI, Knowledge, Ephemeris).
 
 DOWNLOADS YOU CAN TEACH (exact steps — never invent others):

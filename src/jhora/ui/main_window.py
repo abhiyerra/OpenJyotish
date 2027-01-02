@@ -623,7 +623,7 @@ class MainWindow(QMainWindow):
         self.page_stack.addWidget(self.dashboard_tabs)
 
         # 1. Birth: the form, the Reading, and the chart tabs (Chart, where
-        # Calculate lands, through Yogas and Wheel), then Compare last
+        # Calculate lands, through Yogas and Remedies), then Compare last
         self.birth_tabs = QTabWidget()
         self.birth_tabs.addTab(birth_page, "Birth")
         self.birth_tabs.addTab(self._build_chart_reading_tab(), "Reading")
@@ -642,7 +642,6 @@ class MainWindow(QMainWindow):
         self.birth_tabs.addTab(self.strengths_tabs, "Strengths")
         self.birth_tabs.addTab(self._build_yoga_tab(), "Yogas")
         self.birth_tabs.addTab(self._build_remedies_tab(), "Remedies")
-        self.birth_tabs.addTab(self._build_wheel_page(), "Wheel")
         self.birth_tabs.addTab(self._build_compare_tab(), "Compare")
         self.page_stack.addWidget(self.birth_tabs)
 
@@ -652,10 +651,12 @@ class MainWindow(QMainWindow):
         self.page_stack.addWidget(dasa_sub)
 
         # 3. Transits: Upcoming (the current dasa, transits, strengths and
-        # what is coming) first, then Transits, Tajaka, Mundane, Chakras
+        # what is coming) first, then Transits, the natal + transit Wheel,
+        # Tajaka, Mundane, Chakras
         self.transit_tabs = trans_sub = QTabWidget()
         trans_sub.addTab(self._build_dashboard_tab(), "Upcoming")
         trans_sub.addTab(self._build_transit_tab(), "Transits")
+        trans_sub.addTab(self._build_wheel_page(), "Wheel")
         trans_sub.addTab(self._build_tajaka_tab(), "Tajaka && TP")
         trans_sub.addTab(self._build_mundane_tab(), "Mundane")
         trans_sub.addTab(self._build_chakra_tab(), "Chakras")
