@@ -177,7 +177,7 @@ def test_main_window_chart_reading_page(qapp):
         labels = [win.nav_list.item(i).text()
                   for i in range(win.nav_list.count())]
         idx = next(i for i, t in enumerate(labels)
-                   if t.endswith("Chart Reading"))
+                   if t.endswith("Birth Chart Reading"))
         assert win.page_stack.widget(idx) is win.chart_reading
         win.name_input.setText("Tester")
         win._on_profile_save()

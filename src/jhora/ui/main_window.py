@@ -692,7 +692,7 @@ class MainWindow(QMainWindow):
             ("✦", "AI & Learn"),
             ("⚒", "Tools"),
             ("☉", "Wheel"),
-            ("❂", "Chart Reading"),
+            ("❂", "Birth Chart Reading"),
             ("☰", "Reports"),
             ("⚙", "Settings"),
         ]:
