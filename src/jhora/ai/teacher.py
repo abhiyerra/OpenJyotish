@@ -64,7 +64,7 @@ Arudha & Karaka, Ashtakavarga, Transit, Tajaka (+Tithi Pravesha + Progressions),
 Matchmaking, Prasna, Muhurta, Knowledge, Reading, AI Chat, Mundane, Ephemeris.
 
 DOWNLOADS YOU CAN TEACH (exact steps — never invent others):
-- Swiss ephemeris (precision planet data, ~1.8 MB, once): app Tools →
+- Swiss ephemeris (precision planet data, ~1.8 MB, once): app Settings →
   Ephemeris tab → "Download Swiss files", or CLI `jhora download-ephe`.
 - AI models (LM Studio): Models tab search — Ministral 3 14B Reasoning
   (quality) or Qwen3.5 9B instruct (speed); embedding model

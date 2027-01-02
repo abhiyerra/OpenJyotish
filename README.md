@@ -37,7 +37,7 @@ on your PATH with `uv tool install .` so the examples below work as
 written.
 
 Ephemeris data (2 files, ~1 MB) is offered as a one-time download on
-your first Calculate (or Tools → Ephemeris → Download, or
+your first Calculate (or Settings → Ephemeris → Download, or
 `uv run openjyotish download-ephe`). Your own textbook `.txt` files go
 in the books folder inside your per-user data directory (Settings → Knowledge →
 "Import books…" or `openjyotish knowledge-import f.txt`), then
@@ -126,8 +126,7 @@ All commands accept birth data as: `"YYYY-MM-DD HH:MM TZ LAT LON"`
 | **Transits & Tajaka** | Transits, Tajaka & TP, Mundane, Chakras |
 | **Special** | Matchmaking, Prasna, Muhurta (incl. Choghadiya), Calendar, KP, Remedies, Points & Maitri (incl. Marana, Vaiseshikamsa) |
 | **AI & Learn** | AI Chat, AI Teacher |
-| **Tools** | Ephemeris |
-| **Settings** | AI (provider, model, context, vector DB); Knowledge (books library, import, search) |
+| **Settings** | AI (provider, model, context, vector DB); Knowledge (books library, import, search); Ephemeris (planet-position tables, Swiss files download) |
 
 **Getting started**: Fill form → "Find" city → "Now" button → "Calculate"
 

@@ -635,15 +635,11 @@ class MainWindow(QMainWindow):
         # Settings page at the end of the sidebar.
         ai_settings = self._build_ai_settings_tab()
 
-        # 7. Tools
-        tool_sub = QTabWidget()
-        tool_sub.addTab(self._build_ephemeris_tab(), "Ephemeris")
-        self.page_stack.addWidget(tool_sub)
-
-        # 8. Settings
+        # 7. Settings
         self.settings_tabs = QTabWidget()
         self.settings_tabs.addTab(ai_settings, "AI")
         self.settings_tabs.addTab(self._build_knowledge_tab(), "Knowledge")
+        self.settings_tabs.addTab(self._build_ephemeris_tab(), "Ephemeris")
         self.page_stack.addWidget(self.settings_tabs)
 
         right_layout.addWidget(self.page_stack)
@@ -686,7 +682,6 @@ class MainWindow(QMainWindow):
             ("⇄", "Transits"),
             ("♥", "Special"),
             ("✦", "AI & Learn"),
-            ("⚒", "Tools"),
             ("⚙", "Settings"),
         ]:
             item = QListWidgetItem(f"{icon}  {label}")

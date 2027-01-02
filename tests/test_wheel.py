@@ -95,7 +95,7 @@ class TestWheelPage:
         labels = [main_window.nav_list.item(i).text()
                   for i in range(main_window.nav_list.count())]
         assert not any("Wheel" in label for label in labels)
-        assert main_window.page_stack.count() == 9
+        assert main_window.page_stack.count() == 8
         tabs = main_window.birth_tabs
         assert tabs.tabText(tabs.count() - 1) == "Wheel"
         assert tabs.widget(tabs.count() - 1).isAncestorOf(

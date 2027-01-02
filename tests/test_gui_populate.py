@@ -958,7 +958,7 @@ def test_chakra_tab_populate(main_window, chart):
 def test_birthdata_page_and_landing(main_window):
     assert main_window.nav_list.item(0).text().endswith("Dashboard")
     assert main_window.nav_list.item(1).text().endswith("Birth Data")
-    assert main_window.page_stack.count() == 9
+    assert main_window.page_stack.count() == 8
     assert main_window.chart_widget is not None
     main_window._on_calculate()
     assert main_window.chart_data is not None
@@ -1065,7 +1065,8 @@ def test_settings_page_holds_ai_settings(main_window):
     settings = main_window.page_stack.widget(len(labels) - 1)
     assert settings is main_window.settings_tabs
     assert [settings.tabText(i) for i in range(settings.count())] == [
-        "AI", "Knowledge"]
+        "AI", "Knowledge", "Ephemeris"]
+    assert not any(t.endswith("Tools") for t in labels)
     ai_idx = next(i for i, t in enumerate(labels) if t.endswith("AI & Learn"))
     ai_page = main_window.page_stack.widget(ai_idx)
     assert "Settings" not in [ai_page.tabText(i)

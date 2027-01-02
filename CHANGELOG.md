@@ -34,6 +34,8 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
   share a small registry (`jhora.ai.cli_providers`).
 
 ### Changed
+- Ephemeris moved from Tools to Settings (after AI and Knowledge); the
+  Tools sidebar item is gone.
 - Wheel moved from the sidebar to the last tab of Birth Data.
 - Chart Reading → Birth Chart moved to the top of Birth Data → Reading,
   above the rule-based reading (drag the divider to resize). The Chart
