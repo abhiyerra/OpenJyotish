@@ -136,3 +136,100 @@ def house_facts(cd: ChartData, house: int) -> str:
     lines.append("Planets aspecting the house: "
                  + _names(aspects_point(cd, sign.value * 30 + 15)))
     return "\n".join(lines)
+
+
+# ── Birth → Houses: timing facts for a Prediction ───────────────────────
+
+#: Slow movers whose transits set the tone of a house for months.
+SLOW = (Graha.JUPITER, Graha.SATURN, Graha.RAHU, Graha.KETU)
+
+
+def _link(cd: ChartData, g: Graha, house: int) -> str:
+    """How a planet touches a natal house: rules, occupies, aspects."""
+    from jhora.calc import chart_reading as cr
+    from jhora.calc.drishti import houses_aspected
+    lagna = cd.lagna.rasi.value
+    p = cr.placement(cd, g)
+    bits = []
+    if house in p.rules:
+        bits.append("rules this house")
+    if p.house == house:
+        bits.append("occupies this house")
+    if house in houses_aspected(g, p.sign.value, lagna):
+        bits.append("aspects this house")
+    return ", ".join(bits) or "no direct link to this house"
+
+
+def _transit_spells(cd: ChartData, g: Graha, start, days: int = 366,
+                    step: int = 3):
+    """(sign, first day, last day) runs of a planet's sidereal sign."""
+    from datetime import timedelta
+    from jhora.calc import yearly_horoscope as yh
+    pos = yh._position_fn(cd)
+    runs = []
+    for k in range(0, days + 1, step):
+        d = start + timedelta(days=k)
+        sign = int(pos(g, yh._jd(d))[0] // 30) % 12
+        if runs and runs[-1][0] == sign:
+            runs[-1][2] = d
+        else:
+            runs.append([sign, d, d])
+    return [tuple(r) for r in runs]
+
+
+def house_timing_facts(cd: ChartData, house: int, today=None) -> str:
+    """Dasa and transit timing for one house over the next 12 months, as
+    plain text for the AI's Prediction."""
+    from datetime import date, timedelta
+    from jhora.calc import dasa_reading as dr
+    from jhora.calc.ashtakavarga import sarva_ashtakavarga
+    from jhora.calc.drishti import aspects_from
+    today = today or date.today()
+    until = today + timedelta(days=365)
+    lagna = cd.lagna.rasi.value
+    sign = (lagna + house - 1) % 12
+    lines = [f"PREDICTION WINDOW: {today:%Y-%m-%d} to {until:%Y-%m-%d}"]
+    try:
+        sav = sarva_ashtakavarga(cd)[sign]
+        lines.append(f"Sarvashtakavarga of this house: {sav} bindus "
+                     f"({'strong' if sav >= 28 else 'below average'}; "
+                     "transits here give fuller results when strong)")
+    except Exception:
+        pass
+
+    cur = dr.current_dasas(cd, today)
+    if cur is not None:
+        lines.append("RUNNING DASAS:")
+        periods = [cur.mahadasha, cur.antardasha]
+        if cur.pratyantardasha is not None:
+            periods.append(cur.pratyantardasha)
+        for s in periods:
+            g = Graha[s.lord.upper()]
+            lines.append(f"- {s.level} of {s.lord.title()} until "
+                         f"{s.end:%Y-%m-%d}: {_link(cd, g, house)}")
+        coming = [s for s in cur.next_antardashas if s.start <= until]
+        if cur.antardasha.end <= until and coming:
+            s = coming[0]
+            g = Graha[s.lord.upper()]
+            lines.append(f"- Next Antardasha of {s.lord.title()} from "
+                         f"{s.start:%Y-%m-%d}: {_link(cd, g, house)}")
+
+    lines.append("SLOW TRANSITS OVER THIS HOUSE (dates approximate):")
+    any_hit = False
+    for g in SLOW:
+        for s, a, b in _transit_spells(cd, g, today):
+            how = []
+            if s == sign:
+                how.append("in the house")
+            elif any(x.target_sign_index == sign for x in aspects_from(g, s)):
+                how.append("aspecting it from "
+                           f"{Rasi(s).full_name} (house "
+                           f"{(s - lagna) % 12 + 1})")
+            if how:
+                any_hit = True
+                lines.append(f"- {g.name.title()} {how[0]}: "
+                             f"{a:%Y-%m-%d} to {min(b, until):%Y-%m-%d}")
+    if not any_hit:
+        lines.append("- none of Jupiter, Saturn, Rahu or Ketu touches this "
+                     "house in the window")
+    return "\n".join(lines)

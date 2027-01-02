@@ -29,7 +29,8 @@ VARGA = "varga"
 #: Planet summaries (Birth → Planets); the period is the planet's
 #: Graha value + 1, or 100 for the Lagna.
 PLANET = "planet"
-#: House summaries (Birth → Houses); the period is the house number 1-12.
+#: House summaries with a yearly Prediction (Birth → Houses); the period
+#: is year * 100 + house (e.g. 202707).
 HOUSE = "house"
 #: Dasa readings (Dasas → Reading); the period is :func:`dasa_period` of
 #: the running Mahadasha and Antardasha.

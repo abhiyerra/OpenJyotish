@@ -511,15 +511,29 @@ def planet_prompt(cd: ChartData, facts: str, subject: str = "you",
         "aspects add.", subject, individual, max_context)
 
 
+PREDICTION_HEADING = "**Prediction**"
+
+
 def house_prompt(cd: ChartData, facts: str, subject: str = "you",
-                 individual: bool = True, max_context: int = 4096) -> str:
+                 individual: bool = True, max_context: int = 4096,
+                 timing: str = "") -> str:
     """Short AI summary of one house around the engine's facts
-    (Birth → Houses)."""
-    return _placement_summary_prompt(
+    (Birth → Houses), then a Prediction from the timing facts."""
+    text = _placement_summary_prompt(
         cd, facts, "COMPUTED HOUSE", "this house",
         "what the house governs, how its sign colours it, where its lord "
         "sits and how strong it is, and what the planets in it and "
         "aspecting it add.", subject, individual, max_context)
+    if not timing:
+        return text
+    return (text + "\n\n--- TIMING (authoritative, for the Prediction only) "
+            f"---\n{timing}\n\n--- PREDICTION ---\nAfter the summary, add "
+            f"a {PREDICTION_HEADING} heading and 80-150 words on what this "
+            "house is likely to bring in the window given: which running "
+            "dasa lords touch it, and when the listed transits activate it "
+            "(name the months). Use ONLY the TIMING facts for dates, dasas "
+            "and transits; do not invent dates or other transits. Be "
+            "balanced: tendencies, not certainties.")
 
 
 def dasa_prompt(cd: ChartData, facts: str, subject: str = "you",

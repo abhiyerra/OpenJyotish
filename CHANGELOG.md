@@ -5,6 +5,13 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
 ## Unreleased
 
 ### Added
+- Birth → Houses: each house's AI summary ends with a **Prediction** for
+  the next 12 months, built only from timing facts: which running
+  Mahadasha/Antardasha/Pratyantardasha lords rule, occupy or aspect the
+  house (and the next Antardasha if it starts in the window), when
+  Jupiter, Saturn, Rahu and Ketu transit or aspect it, and its
+  Sarvashtakavarga. Verify-and-repair checks the summary only (it would
+  misread future transits); house summaries are now saved per year.
 - Birth → Interpretation: ten more topics. Your Soul Planet (Atma Karaka,
   Karakamsa, Ishta Devata), Karmas Stored in Chakras (the modern tantric
   planet-chakra mapping, flagged as such), Panchang Reading (the five limbs

@@ -54,21 +54,30 @@ class PlanetSummaryPanel(AiSummaryPanel):
 
 
 class HouseSummaryPanel(AiSummaryPanel):
-    """Items are house numbers 1-12."""
+    """Items are house numbers 1-12. Each summary ends with a Prediction
+    for the 12 months from when it is written, so it is saved per year
+    (period = year * 100 + house)."""
     KIND = narrative_store.HOUSE
-    HINT = ("Click a house above for an AI summary of it in this chart. It "
-            "uses only the computed sign, lord, occupants and aspects, with "
-            "the provider and model from Settings → AI.")
+    HINT = ("Click a house above for an AI summary of it in this chart, "
+            "with a Prediction for the next 12 months. It uses only the "
+            "computed sign, lord, occupants and aspects, and the running "
+            "dasas and slow transits, with the provider and model from "
+            "Settings → AI.")
     WHAT = "house summaries"
+
+    def __init__(self, *args, today=None, **kwargs):
+        from datetime import date
+        self._today = today or date.today
+        super().__init__(*args, **kwargs)
 
     def show_house(self, house: int):
         self.show_item(int(house))
 
     def item_key(self, item):
-        return item
+        return (item, self._today().year)
 
     def item_period(self, item) -> int:
-        return int(item)
+        return self._today().year * 100 + int(item)
 
     def item_title(self, item) -> str:
         return f"House {item}"
@@ -77,5 +86,7 @@ class HouseSummaryPanel(AiSummaryPanel):
         return pr.house_facts(chart, int(item))
 
     def request(self, eng, chart, facts, subject, individual, on_token):
+        house = int(facts.split()[1])  # "HOUSE: 7 (...)"
+        timing = pr.house_timing_facts(chart, house, self._today())
         return eng.house_narrative(chart, facts, subject, individual,
-                                   on_token=on_token)
+                                   on_token=on_token, timing=timing)

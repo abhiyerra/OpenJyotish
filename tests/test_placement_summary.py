@@ -70,7 +70,7 @@ class _Engine:
         self.calls = []
 
     def planet_narrative(self, cd, facts, subject, individual,
-                         on_token=None):
+                         on_token=None, timing=""):
         head = facts.splitlines()[0]
         self.calls.append(head)
         on_token(f"About {head}.")
@@ -113,7 +113,9 @@ def test_main_window_planet_and_house_clicks_are_saved(qapp):
         win.house_table.selectRow(6)
         _wait(qapp, win.house_summary)
         assert engine.calls[-1].startswith("HOUSE: 7 (")
-        assert ns.get_narrative(pid, ns.HOUSE, 7) is not None
+        from datetime import date
+        assert ns.get_narrative(pid, ns.HOUSE,
+                                date.today().year * 100 + 7) is not None
         assert "House 7" in win.house_summary.title.text()
     finally:
         win.close()
@@ -159,3 +161,80 @@ def test_start_page_with_profiles_opens_last_on_dashboard(qapp):
     finally:
         again.close()
         again.deleteLater()
+
+
+def test_house_timing_facts(ref_chart):
+    from datetime import date
+    t = pr.house_timing_facts(ref_chart, 10, date(2027, 1, 1))
+    assert t.startswith("PREDICTION WINDOW: 2027-01-01 to 2028-01-01")
+    assert "RUNNING DASAS:" in t and "Mahadasha of " in t
+    assert "SLOW TRANSITS OVER THIS HOUSE" in t
+    assert "Sarvashtakavarga of this house: " in t
+    for line in t.splitlines():  # transit dates stay inside the window
+        if line.startswith("- ") and " to " in line and ": 20" in line:
+            end = line.rsplit(" to ", 1)[1]
+            assert end <= "2028-01-01", line
+
+
+def test_house_prompt_asks_for_prediction(ref_chart):
+    from jhora.ai.prompts import house_prompt
+    hf = pr.house_facts(ref_chart, 7)
+    plain = house_prompt(ref_chart, hf, max_context=8192)
+    assert "**Prediction**" not in plain
+    timing = pr.house_timing_facts(ref_chart, 7)
+    p = house_prompt(ref_chart, hf, max_context=8192, timing=timing)
+    assert "**Prediction**" in p and timing in p
+    assert "Use ONLY the TIMING facts" in p
+
+
+def test_house_repair_skips_the_prediction(ref_chart, monkeypatch):
+    from jhora.ai.engine import AiConfig, AiEngine
+    eng = AiEngine(AiConfig(max_context_tokens=8192))
+    draft = "Summary text.\n\n**Prediction**\nSaturn transits Aries in June."
+    monkeypatch.setattr(eng, "_chat_completion",
+                        lambda m, on_token=None: draft)
+    seen = []
+
+    def fake_repair(a, cd, notify=None):
+        seen.append(a)
+        return a.strip() + " (checked)"
+    monkeypatch.setattr(eng, "_repair", fake_repair)
+    out = eng.house_narrative(ref_chart, "HOUSE: 7 (x)", timing="t")
+    assert seen == ["Summary text.\n\n"]  # only the summary is repaired
+    assert out == ("Summary text. (checked)\n\n**Prediction**\n"
+                   "Saturn transits Aries in June.")
+
+
+def test_house_panel_saves_per_year_with_timing(qapp, ref_chart):
+    from datetime import date
+    from jhora.io import narratives as ns
+    from jhora.io import profiles as ps
+    from jhora.ui.placement_summary_widget import HouseSummaryPanel
+    pid = ps.save_profile(ps.Profile(
+        name="Ravi", year=1970, month=4, day=4, hour=17, minute=48,
+        tz="+0530", latitude=13.08, longitude=80.27))
+    seen = {}
+
+    class E:
+        class config:
+            provider, model = "claude-cli", ""
+
+        def house_narrative(self, cd, facts, subject, individual,
+                            on_token=None, timing=""):
+            seen["timing"] = timing
+            on_token("x\n\n**Prediction**\ny")
+            return "x\n\n**Prediction**\ny"
+    panel = HouseSummaryPanel(ai_engine_factory=E,
+                              today=lambda: date(2027, 1, 1))
+    panel.set_chart(ref_chart, "Ravi", profile_id=pid)
+    panel.show_house(4)
+    _wait(qapp, panel)
+    assert seen["timing"].startswith("PREDICTION WINDOW: 2027-01-01")
+    assert ns.get_narrative(pid, ns.HOUSE, 202704).text.endswith(
+        "**Prediction**\ny")
+    nxt = HouseSummaryPanel(ai_engine_factory=E,
+                            today=lambda: date(2028, 3, 1))
+    nxt.set_chart(ref_chart, "Ravi", profile_id=pid)
+    nxt.show_house(4)  # a new year: a new prediction is written
+    _wait(qapp, nxt)
+    assert seen["timing"].startswith("PREDICTION WINDOW: 2028-03-01")
