@@ -176,7 +176,11 @@ def _ensure_profile_columns(conn: sqlite3.Connection):
         if name not in cols:
             conn.execute(f"ALTER TABLE charts ADD COLUMN {name} {decl}")
             changed = True
-    if changed:
+    # Profile types renamed since (io.profiles._LEGACY_KEYS reads them too).
+    cur = conn.execute(
+        "UPDATE charts SET profile_type = 'partnership' "
+        "WHERE profile_type = 'marriage'")
+    if changed or cur.rowcount:
         conn.commit()
     # AI narratives saved with a profile (see jhora.io.narratives).
     conn.executescript("""

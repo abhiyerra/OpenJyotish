@@ -349,7 +349,8 @@ of a fresh thread, so continuity matters more than style."""
 
 def _narrative_subject(subject: str, individual: bool) -> str:
     return ("the person (address them as \"you\")" if individual else
-            f"{subject} (not a person: a marriage, home, organization, "
+            f"{subject} (not a person: a partnership (business or marriage), "
+            "home, organization, "
             "product or nation chart; write about it in the third person "
             "and read health and relationships in that collective sense)")
 

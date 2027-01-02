@@ -222,10 +222,13 @@ class MainWindow(QMainWindow):
         self.profile_type_combo = QComboBox()
         for t in profile_store.PROFILE_TYPES:
             self.profile_type_combo.addItem(t.label, t.key)
+            self.profile_type_combo.setItemData(
+                self.profile_type_combo.count() - 1, t.description,
+                Qt.ItemDataRole.ToolTipRole)
         self.profile_type_combo.setMaximumWidth(200)
         self.profile_type_combo.setToolTip(
-            "What this chart is for: a person, a marriage, a home, an "
-            "organization, a product or a nation")
+            "What this chart is for: a person, a partnership (business "
+            "or marriage), a home, an organization, a product or a nation")
         self.profile_moment_lbl = QLabel()
         self.profile_moment_lbl.setObjectName("profileMoment")
         self.profile_moment_lbl.setToolTip(
@@ -953,6 +956,9 @@ class MainWindow(QMainWindow):
         self._birth_form.setRowVisible(self._sex_row, individual)
         self.name_input.setPlaceholderText(t.name_hint)
         self.profile_moment_lbl.setText(f"Chart moment: {t.moment}")
+        self.profile_moment_lbl.setToolTip(
+            f"{t.description}. Enter this moment as the chart's date and "
+            "time.")
         # "Griha Pravesha" is a proper name; the rest read lower-case.
         moment = t.moment if t.key == "home" else t.moment.lower()
         self.date_input.setToolTip(f"Local date of the {moment}")

@@ -3,8 +3,8 @@
 A profile is a row in the existing ``charts`` table (so charts saved
 earlier via File → Save to Database appear as profiles too), plus the
 form fields needed to restore it exactly: sex, the timezone text as typed,
-the lunar-node mode, and the profile type (a person, a marriage, a home,
-an organization, a product or a nation).
+the lunar-node mode, and the profile type (a person, a partnership, a
+home, an organization, a product or a nation).
 
 Storage conventions match ``save_chart_to_db`` / JHD: ``tz_offset`` is
 east-positive hours (India = +5.5) and ``longitude`` is stored west-positive
@@ -26,28 +26,38 @@ class ProfileType(NamedTuple):
     plural: str  # sidebar group header
     name_hint: str  # Name field placeholder
     moment: str  # the moment the chart is cast for
+    description: str  # what the type covers (Type selector tooltip)
 
 
 PERSON = "person"
 INDIVIDUAL = PERSON  # the chart of one person (sex applies)
+PARTNERSHIP = "partnership"  # business partnerships and marriages
 
 PROFILE_TYPES = (
     ProfileType(PERSON, "Person", "People", "Person's name",
-                "Physical birth"),
-    ProfileType("marriage", "Marriage", "Marriages", "Couple's names",
-                "Solemnization"),
+                "Physical birth", "One person's birth chart"),
+    ProfileType(PARTNERSHIP, "Partnership", "Partnerships",
+                "Partners' names", "Solemnization or signing",
+                "Business partnerships and marriages: cast for the "
+                "signing of the partnership or the solemnization of the "
+                "marriage"),
     ProfileType("home", "Home", "Homes", "Home name or address",
-                "Griha Pravesha"),
+                "Griha Pravesha", "A home, cast for moving in"),
     ProfileType("organization", "Organization", "Organizations",
-                "Organization name", "Incorporation"),
+                "Organization name", "Incorporation",
+                "A company, charity or other body, cast for its "
+                "incorporation"),
     ProfileType("product", "Product", "Products", "Product name",
-                "Initial launch"),
+                "Initial launch", "A product or service, cast for its "
+                "first launch"),
     ProfileType("nation", "Nation", "Nations", "Nation name",
-                "Founding or independence"),
+                "Founding or independence",
+                "A country, cast for its founding or independence"),
 )
 _TYPES_BY_KEY = {t.key: t for t in PROFILE_TYPES}
 #: Keys written by earlier builds.
-_LEGACY_KEYS = {"individual": PERSON, "country": "nation"}
+_LEGACY_KEYS = {"individual": PERSON, "country": "nation",
+               "marriage": PARTNERSHIP}
 
 
 def profile_type(key: Optional[str]) -> ProfileType:

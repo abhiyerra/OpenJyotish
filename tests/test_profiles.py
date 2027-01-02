@@ -331,18 +331,19 @@ class TestGui:
 class TestProfileTypes:
     def test_types_offered(self):
         labels = [t.label for t in ps.PROFILE_TYPES]
-        assert labels == ["Person", "Marriage", "Home", "Organization",
+        assert labels == ["Person", "Partnership", "Home", "Organization",
                           "Product", "Nation"]
         assert [t.moment for t in ps.PROFILE_TYPES] == [
-            "Physical birth", "Solemnization", "Griha Pravesha",
+            "Physical birth", "Solemnization or signing", "Griha Pravesha",
             "Incorporation", "Initial launch", "Founding or independence"]
         assert len({t.key for t in ps.PROFILE_TYPES}) == len(labels)
 
     @pytest.mark.parametrize("key, label", [
-        ("marriage", "Marriage"), ("HOME", "Home"), ("product", "Product"),
+        ("partnership", "Partnership"), ("HOME", "Home"), ("product", "Product"),
         ("", "Person"), (None, "Person"), ("bogus", "Person"),
         # keys saved by the first version of profile types
         ("individual", "Person"), ("country", "Nation"),
+        ("marriage", "Partnership"),
     ])
     def test_lookup_defaults_to_person(self, key, label):
         assert ps.profile_type(key).label == label
@@ -413,13 +414,13 @@ class TestProfileTypeGui:
         from PyQt6.QtCore import Qt
         for name, key in (("Zed", ps.INDIVIDUAL), ("India", "nation"),
                           ("Acme", "organization"), ("Ann", ps.INDIVIDUAL),
-                          ("Ravi & Sita", "marriage"), ("Villa", "home"),
+                          ("Ravi & Sita", "partnership"), ("Villa", "home"),
                           ("Widget", "product")):
             _fill(window, name)
             _set_type(window, key)
             window._on_profile_save()
         assert [n.strip() for n in _names(window)] == [
-            "PEOPLE", "Ann", "Zed", "MARRIAGES", "Ravi & Sita", "HOMES",
+            "PEOPLE", "Ann", "Zed", "PARTNERSHIPS", "Ravi & Sita", "HOMES",
             "Villa", "ORGANIZATIONS", "Acme", "PRODUCTS", "Widget",
             "NATIONS", "India"]
         header = window.profile_list.item(0)
@@ -429,9 +430,9 @@ class TestProfileTypeGui:
 
     def test_browse_load_restores_type(self, window):
         from jhora.io.jhd_parser import load_chart_from_db
-        pid = ps.save_profile(_ravi(name="Wedding", type="marriage"))
+        pid = ps.save_profile(_ravi(name="Wedding", type="partnership"))
         window._fill_form_from_saved_chart(load_chart_from_db(pid))
-        assert window.profile_type_combo.currentData() == "marriage"
+        assert window.profile_type_combo.currentData() == "partnership"
 
 
 def test_first_version_type_keys_still_load():
@@ -473,3 +474,24 @@ def test_sidebar_plus_starts_a_new_profile():
     finally:
         win.close()
         win.deleteLater()
+
+
+def test_partnership_covers_business_and_marriage():
+    t = ps.profile_type("partnership")
+    assert t.label == "Partnership" and t.plural == "Partnerships"
+    assert "Business partnerships" in t.description
+    assert "marriages" in t.description
+
+
+def test_saved_marriage_profiles_become_partnerships():
+    from jhora.core import database as db
+    pid = ps.save_profile(_ravi(name="Wedding", type="partnership"))
+    conn = db.get_db()
+    conn.execute("UPDATE charts SET profile_type = 'marriage' WHERE id = ?",
+                 (pid,))
+    conn.commit()
+    assert ps.get_profile(pid).type == "partnership"  # read-side map
+    db._ensure_profile_columns(conn)  # what opening the DB runs
+    row = conn.execute("SELECT profile_type FROM charts WHERE id = ?",
+                       (pid,)).fetchone()
+    assert row[0] == "partnership"

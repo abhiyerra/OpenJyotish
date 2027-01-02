@@ -20,6 +20,10 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
   share a small registry (`jhora.ai.cli_providers`).
 
 ### Changed
+- The Marriage profile type is now Partnership, covering business
+  partnerships and marriages (chart moment: solemnization or signing).
+  Saved Marriage profiles become Partnerships automatically. Each type
+  now has a short description in the Type selector's tooltip.
 - Claude Code (`claude-cli`) is the default AI provider in Settings → AI
   and for `ai`, `teach` and `mundane --ai` (was `ollama`). Pick a local
   provider or pass `--provider ollama` to stay offline.
