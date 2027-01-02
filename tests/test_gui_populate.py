@@ -1067,3 +1067,36 @@ def test_settings_page_holds_ai_settings(main_window):
     ai_page = main_window.page_stack.widget(ai_idx)
     assert "Settings" not in [ai_page.tabText(i)
                               for i in range(ai_page.count())]
+
+
+def test_ai_provider_survives_restart(_qapp):
+    """Provider, model and URL picked in Settings → AI come back next run."""
+    from jhora.ui.main_window import MainWindow
+    first = MainWindow()
+    try:
+        first.ai_provider.setCurrentText("lmstudio")
+        first.ai_model.setCurrentText("qwen/qwen3.5-9b")
+        first.ai_base_url.setText("http://192.0.2.7:1234/v1")
+        first.ai_base_url.editingFinished.emit()
+    finally:
+        first.close()
+        first.deleteLater()
+    second = MainWindow()
+    try:
+        assert second.ai_provider.currentText() == "lmstudio"
+        assert second.ai_model.currentText() == "qwen/qwen3.5-9b"
+        assert second.ai_base_url.text() == "http://192.0.2.7:1234/v1"
+        assert second.ai_base_url.isEnabled()
+        second.ai_provider.setCurrentText("codex-cli")
+    finally:
+        second.close()
+        second.deleteLater()
+    third = MainWindow()
+    try:
+        assert third.ai_provider.currentText() == "codex-cli"
+        assert third.ai_model.currentText() == "default"
+        assert third.ai_base_url.text() == ""
+        assert not third.ai_base_url.isEnabled()
+    finally:
+        third.close()
+        third.deleteLater()

@@ -4340,6 +4340,7 @@ class MainWindow(QMainWindow):
         if hasattr(self, "ai_base_url"):
             self.ai_base_url.setText(preset.get("base_url", ""))
         self._apply_ai_provider_fields(provider)
+        self._save_ai_settings()
         self._ai_history.clear()
         self._ai_transcript.clear()
         self._ai_stream = ""
@@ -4412,6 +4413,7 @@ class MainWindow(QMainWindow):
                 self.ai_model.setCurrentText(
                     "default" if is_cli else "loaded")
             self.ai_model.blockSignals(False)
+            self._save_ai_settings()
 
             status = f"OK — {len(result['models'])} models"
             if is_cli:
@@ -4553,9 +4555,41 @@ class MainWindow(QMainWindow):
         layout.addWidget(group)
         layout.addStretch()
 
+        self._restore_ai_settings()
+        self.ai_model.currentTextChanged.connect(self._save_ai_settings)
+        self.ai_base_url.editingFinished.connect(self._save_ai_settings)
         self._apply_ai_provider_fields(self.ai_provider.currentText())
         self._on_ai_vdb_status()
         return w
+
+    _AI_PREFS = ("ai_provider", "ai_model", "ai_base_url")
+
+    def _restore_ai_settings(self):
+        """Bring back the provider, model and URL saved last session."""
+        from jhora.core.database import get_preference
+        provider, model, url = (get_preference(k) for k in self._AI_PREFS)
+        if provider not in PROVIDERS:  # unset, or a provider since removed
+            return
+        self._ai_restoring = True
+        try:
+            self.ai_provider.setCurrentText(provider)  # presets model + URL
+            if model:
+                self.ai_model.setCurrentText(model)
+            if url or not PROVIDERS[provider]["base_url"]:
+                self.ai_base_url.setText(url)
+        finally:
+            self._ai_restoring = False
+
+    def _save_ai_settings(self, *_):
+        if getattr(self, "_ai_restoring", False) or \
+                not hasattr(self, "ai_base_url"):
+            return
+        from jhora.core.database import set_preference
+        values = (self.ai_provider.currentText(),
+                  self.ai_model.currentText().strip(),
+                  self.ai_base_url.text().strip())
+        for key, value in zip(self._AI_PREFS, values):
+            set_preference(key, value)
 
     def _on_ai_vdb_build(self):
         self.ai_vdb_progress.clear()
