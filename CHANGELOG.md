@@ -5,6 +5,17 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
 ## Unreleased
 
 ### Added
+- Birth → Interpretation: ten more topics. Your Soul Planet (Atma Karaka,
+  Karakamsa, Ishta Devata), Karmas Stored in Chakras (the modern tantric
+  planet-chakra mapping, flagged as such), Panchang Reading (the five limbs
+  at birth, vara counted from sunrise), Deities and Mantras, Past Life
+  Reading (Ketu, 5th and 12th houses), Planets on Your Fingers (Hasta
+  Samudrika plus the gemstone finger), Your Yearly Vedic Birthday (next
+  Tithi Pravesha with its year lord, and the Tajaka solar return with
+  Muntha), Ayurvedic Constitution Analysis (dosha tally from Lagna, its
+  lord, the Moon and planets in the 1st; not medical advice), Amatya
+  Karaka (Karma Planet) in D-1, D-9 and D-10, and Your Spirit Animal
+  Reading (the birth nakshatra's yoni).
 - Birth → Nakshatras (after Houses): the birth (Janma) nakshatra with its
   deity, symbol, seven-fold nature, gana/yoni/nadi, naming syllable and
   Shakti (Taittiriya Brahmana, as given by David Frawley), and an AI

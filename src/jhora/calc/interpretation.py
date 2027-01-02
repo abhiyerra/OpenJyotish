@@ -130,6 +130,86 @@ TOPICS: Tuple[InterpTopic, ...] = (
                 "Give each mantra and syllable exactly as written in the "
                 "facts (never invent or alter a mantra), say what each is "
                 "for and how and when to chant it."),
+    InterpTopic("soul_planet", "Your Soul Planet", (Graha.SUN,),
+                "In Jaimini astrology the Atma Karaka, the planet with the "
+                "highest degree in its sign, is the soul's significator. Its "
+                "navamsa sign, the Karakamsa, shows the soul's deeper aims.",
+                "Explain the Atma Karaka, its placement and the Karakamsa, "
+                "and what the soul is here to learn."),
+    InterpTopic("chakras", "Karmas Stored in Chakras", (Graha.SATURN,),
+                "In the tantric mapping used in astro-Ayurveda (David "
+                "Frawley), each chakra holds a planet and its two signs: "
+                "root Saturn, sacral Jupiter, navel Mars, heart Venus, "
+                "throat Mercury, third eye the Sun and Moon. Planets in a "
+                "chakra's signs show karma gathered there.",
+                "Go chakra by chakra (root to third eye) using only the "
+                "facts: which chakras carry the most planets, which ruling "
+                "planets are strong or strained, and a simple practice for "
+                "each. Say this is a modern mapping, not classical "
+                "Parashari doctrine."),
+    InterpTopic("panchang", "Panchang Reading", (Graha.MOON,),
+                "The birth Panchang is the five limbs of the moment of "
+                "birth: tithi (lunar day), vara (weekday, from sunrise), "
+                "nakshatra, yoga and karana.",
+                "Explain each of the five limbs as given and what they say "
+                "together about temperament and fortune."),
+    InterpTopic("deities", "Deities and Mantras", (Graha.JUPITER,),
+                "Each planet has a presiding deity. The Ishta Devata "
+                "(12th from the Karakamsa) guides the spiritual path, the "
+                "Palana Devata protects, and the birth nakshatra has its "
+                "own deity.",
+                "Name each deity exactly as given, what it governs for "
+                "{you}, and the mantra given for it (quote mantras "
+                "exactly)."),
+    InterpTopic("past_life", "Past Life Reading", (Graha.KETU,),
+                "Tradition reads past-life karma from Ketu (what was "
+                "mastered), the 5th house of purva punya (merit carried "
+                "forward) and the 12th house, with Rahu showing the new "
+                "direction.",
+                "Describe the karmic inheritance, the skills carried over "
+                "and the lessons now, without claiming certainty about past "
+                "lives."),
+    InterpTopic("fingers", "Planets on Your Fingers", (Graha.MERCURY,),
+                "In Indian palmistry (Hasta Samudrika) each finger belongs "
+                "to a planet: index Jupiter, middle Saturn, ring Sun, "
+                "little Mercury, thumb Venus. The gemstone finger follows "
+                "the same planet.",
+                "Go finger by finger with the planet's strength from the "
+                "facts and what it suggests, and the gemstone advice given "
+                "(which finger and metal), exactly as stated."),
+    InterpTopic("vedic_birthday", "Your Yearly Vedic Birthday",
+                (Graha.SUN,),
+                "The Vedic birthday is the day the Moon returns to the "
+                "birth tithi while the Sun is in the birth month (Tithi "
+                "Pravesha); the Tajaka solar return (Varsha Pravesh) marks "
+                "the start of the astrological year.",
+                "Give the dates as stated, explain both birthdays, the "
+                "year lord and the Muntha, and how to mark the day."),
+    InterpTopic("ayurveda", "Ayurvedic Constitution Analysis",
+                (Graha.MOON,),
+                "Astro-Ayurveda (David Frawley) reads the doshas from the "
+                "Lagna, its lord, the Moon and the planets in the 1st: Vata "
+                "(Saturn, Rahu, air signs), Pitta (Sun, Mars, Ketu, fire "
+                "signs), Kapha (Moon, Venus, Jupiter, water signs).",
+                "Give the leading dosha and the mix from the tally, what "
+                "it suggests for diet, routine and balance. Add that this "
+                "is not medical advice."),
+    InterpTopic("amatya_karaka", "Amatya Karaka (Karma Planet)",
+                (Graha.SATURN,),
+                "The Amatya Karaka, second in degree after the Atma Karaka, "
+                "is the minister of the soul: the planet of career, work "
+                "and how {you} serve in the world.",
+                "Explain the Amatya Karaka, its placement in the birth "
+                "chart, Navamsa and Dasamsa, and what work suits it."),
+    InterpTopic("spirit_animal", "Your Spirit Animal Reading",
+                (Graha.MOON,),
+                "Each nakshatra has a yoni, an animal nature (Ashta Koota). "
+                "The birth nakshatra's animal is the instinctive "
+                "nature of {you}; the Lagna nakshatra's animal shows how it meets "
+                "the world.",
+                "Describe the animal, its instincts, gifts and shadow, "
+                "the animal it clashes with if given, and how to honour "
+                "it."),
 )
 
 _TOPIC_BY_KEY = {t.key: t for t in TOPICS}
@@ -442,12 +522,313 @@ def _sacred_sounds(cd: ChartData):
     return f"Syllable: {av['nama_syllable']}", rows
 
 
+def _soul_planet(cd: ChartData):
+    from jhora.calc.remedies import _devata_for_house, _navamsa_sign
+    ak = _karakas(cd)["AK"]
+    kk = Rasi(_navamsa_sign(cd.planets[ak.graha].longitude))
+    rows = [f"Atma Karaka {ak.graha.name.title()} at "
+            f"{cd.planets[ak.graha].degrees_in_rasi:.1f}° in its sign (the "
+            "highest of the chara karakas)",
+            f"{ak.graha.name.title()} in the birth chart: "
+            + _bits(cd, ak.graha),
+            f"Nakshatra of the Atma Karaka: "
+            f"{cd.planets[ak.graha].nakshatra_name} pada "
+            f"{cd.planets[ak.graha].nakshatra_pada}",
+            f"Karakamsa (its navamsa sign): {kk.full_name}; planets in "
+            f"{kk.full_name} in the birth chart: "
+            f"{_names(_in_sign(cd, kk.value))}"]
+    try:
+        ishta = _devata_for_house(cd, 12)
+        rows.append(f"Ishta Devata (12th from the Karakamsa): {ishta.title}")
+    except Exception:
+        pass
+    return f"Atma Karaka: {ak.graha.name.title()}", rows
+
+
+#: Chakra -> (ruling planets, signs), in the tantric mapping (Frawley).
+CHAKRAS = (
+    ("Muladhara (root)", (Graha.SATURN,), (9, 10)),
+    ("Svadhisthana (sacral)", (Graha.JUPITER,), (8, 11)),
+    ("Manipura (navel)", (Graha.MARS,), (0, 7)),
+    ("Anahata (heart)", (Graha.VENUS,), (1, 6)),
+    ("Vishuddha (throat)", (Graha.MERCURY,), (2, 5)),
+    ("Ajna (third eye)", (Graha.SUN, Graha.MOON), (3, 4)),
+)
+
+
+def _chakras(cd: ChartData):
+    bal = _shadbala(cd)
+    rows, loads = [], {}
+    for name, rulers, signs in CHAKRAS:
+        occ = [g for s in signs for g in _in_sign(cd, s)]
+        loads[name] = len(occ)
+        ruler_bits = []
+        for g in rulers:
+            p = cr.placement(cd, g)
+            b = f"{g.name.title()} {p.sign.full_name} house {p.house}"
+            if p.dignity and p.dignity != "node":
+                b += f", {p.dignity}"
+            if g in bal:
+                b += f", Shadbala {bal[g]:.1f}"
+            ruler_bits.append(b)
+        rows.append(f"{name}: signs {', '.join(Rasi(s).full_name for s in signs)}"
+                    f"; planets there {_names(occ)}; ruler "
+                    + "; ".join(ruler_bits))
+    top = max(loads, key=lambda k: loads[k])
+    rows.append("Most planets: " + ", ".join(
+        f"{k.split(' ')[0]} {v}" for k, v in
+        sorted(loads.items(), key=lambda kv: -kv[1])))
+    return f"Most karma: {top.split(' (')[0]}", rows
+
+
+_TITHI_NAMES = ("Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami",
+                "Shashthi", "Saptami", "Ashtami", "Navami", "Dashami",
+                "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi")
+_VARA = ("Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday",
+         "Saturday")
+
+
+def birth_panchanga(cd: ChartData) -> Dict[str, str]:
+    """Tithi, vara (from sunrise), nakshatra, yoga and karana at birth."""
+    from jhora.charts.chart import ChartBuilder
+    from jhora.calc.muhurta import (_YOGA_NAMES, _sunrise_sunset,
+                                    compute_panchanga)
+    sun = cd.planets[Graha.SUN].longitude
+    moon = cd.moon.longitude
+    idx = int(((moon - sun) % 360) // 12)
+    paksha = "Shukla" if idx < 15 else "Krishna"
+    n = idx % 15
+    tithi = ("Purnima" if idx == 14 else "Amavasya" if idx == 29
+             else f"{paksha} {_TITHI_NAMES[n]}")
+    bd = cd.birth_date.replace(tzinfo=None)
+    east = -ChartBuilder._parse_tz(cd.timezone, bd)
+    p = compute_panchanga(bd, cd.latitude, cd.longitude, east)
+    weekday = p.weekday  # Sun=0; civil
+    try:
+        sunrise, _ = _sunrise_sunset(bd, cd.latitude, cd.longitude, east)
+        if cd.julian_day < sunrise:  # before sunrise: previous vara
+            weekday = (weekday - 1) % 7
+    except Exception:
+        pass
+    return {"Tithi": tithi, "Paksha": paksha, "Vara": _VARA[weekday],
+            "Vara lord": SEVEN[weekday].name.title(),
+            "Nakshatra": cd.moon.nakshatra_name,
+            "Yoga": _YOGA_NAMES[p.yoga_index % 27],
+            "Karana": p.karana_name}
+
+
+def _panchang(cd: ChartData):
+    pc = birth_panchanga(cd)
+    rows = [f"{k}: {v}" for k, v in pc.items()]
+    lord = Graha[pc["Vara lord"].upper()]
+    rows.append(f"Vara lord {lord.name.title()} in the birth chart: "
+                + _bits(cd, lord))
+    return f"{pc['Tithi']} · {pc['Vara']}", rows
+
+
+def _deities(cd: ChartData):
+    from jhora.calc.nakshatra_reading import LORE
+    from jhora.calc.remedies import DEITY, MANTRA, _devata_for_house
+    rows = []
+    try:
+        for label, h in (("Ishta Devata (spiritual guide)", 12),
+                         ("Palana Devata (protector)", 9)):
+            d = _devata_for_house(cd, h)
+            rows.append(f"{label}: {d.title} ({d.detail})")
+    except Exception:
+        pass
+    lord = cr._lord_of(cd.lagna.rasi)
+    ak = _karakas(cd)["AK"].graha
+    for role, g in (("Lagna lord", lord), ("Atma Karaka", ak)):
+        rows.append(f"{role} {g.name.title()}: deity {DEITY[g]}; mantra "
+                    f"{MANTRA[g][0]}")
+    rows.append(f"Birth nakshatra {cd.moon.nakshatra_name}: deity "
+                f"{LORE[cd.moon.nakshatra].deity}")
+    return f"Lagna lord deity: {DEITY[lord]}", rows
+
+
+def _past_life(cd: ChartData):
+    rows = [f"Ketu (skills already mastered): {_bits(cd, Graha.KETU)}; "
+            f"nakshatra {cd.planets[Graha.KETU].nakshatra_name}",
+            f"Rahu (this life's new direction): {_bits(cd, Graha.RAHU)}"]
+    ketu_lord = cr._lord_of(cd.planets[Graha.KETU].rasi)
+    rows.append(f"Ketu's sign lord {ketu_lord.name.title()}: "
+                + _bits(cd, ketu_lord))
+    rows += ["", "5th HOUSE (purva punya, merit carried forward):"] + \
+        _house_line(cd, 5)
+    rows += ["", "12th HOUSE (endings and release):"] + _house_line(cd, 12)
+    return f"Ketu in house {_house(cd, Graha.KETU)}", rows
+
+
+#: Finger -> planet (Hasta Samudrika).
+FINGERS = (("Thumb", Graha.VENUS), ("Index finger", Graha.JUPITER),
+           ("Middle finger", Graha.SATURN), ("Ring finger", Graha.SUN),
+           ("Little finger", Graha.MERCURY))
+
+
+def _fingers(cd: ChartData):
+    from jhora.calc.remedies import _gemstone_items
+    bal = _shadbala(cd)
+    rows = []
+    for finger, g in FINGERS:
+        p = cr.placement(cd, g)
+        b = f"{finger}: {g.name.title()} - {p.sign.full_name}, house {p.house}"
+        if p.dignity:
+            b += f", {p.dignity}"
+        if g in bal:
+            b += f", Shadbala {bal[g]:.1f} rupas"
+        rows.append(b)
+    rows.append("Palm mounts: the Moon at the outer edge of the palm, Mars "
+                "between the thumb and index finger and below the little "
+                "finger")
+    try:
+        gem = _gemstone_items(cd, bal)
+        rows += [f"Gemstone advice: {it.title}: {it.detail}" for it in gem]
+    except Exception:
+        pass
+    strong = max((g for _, g in FINGERS if g in bal), key=lambda g: bal[g],
+                 default=None)
+    return (f"Strongest: {dict((g, f) for f, g in FINGERS)[strong]}"
+            if strong is not None else "Five fingers"), rows
+
+
+def _vedic_birthday(cd: ChartData, today=None):
+    from datetime import date
+    from jhora.calc import yearly_horoscope as yh
+    from jhora.calc.tithi_pravesha import TithiPraveshaCalculator
+    today = today or date.today()
+    pc = birth_panchanga(cd)
+    rows = [f"Birth tithi: {pc['Tithi']}; Sun at birth in "
+            f"{cd.planets[Graha.SUN].rasi_name} (the birth solar month)"]
+    year = today.year
+    tp = None
+    try:
+        calc = TithiPraveshaCalculator(cd)
+        for y in (year, year + 1):
+            e = calc.compute(y)
+            if e.event_date and e.event_date[:10] >= today.isoformat():
+                tp = e
+                break
+    except Exception:
+        tp = None
+    if tp is not None:
+        when = tp.event_date if "UT" in tp.event_date \
+            else f"{tp.event_date} UT"
+        rows.append(f"Next Vedic (tithi) birthday - Tithi Pravesha: {when}")
+        if tp.chart is not None:
+            pc_tp = birth_panchanga(tp.chart)  # vara counted from sunrise
+            rows.append(f"Vara {pc_tp['Vara']}: year lord "
+                        f"{pc_tp['Vara lord']} (the weekday lord of the "
+                        "Tithi Pravesha)")
+    v = None
+    for y in (year, year + 1):
+        try:
+            v = yh._varshaphal(cd, y)
+        except Exception:
+            v = None
+        if v is not None and v.pravesh_local.date() >= today:
+            break
+    if v is not None:
+        rows.append(f"Tajaka solar return (Varsha Pravesh): "
+                    f"{v.pravesh_local:%Y-%m-%d %H:%M} local, age {v.age}; "
+                    f"Muntha in {v.muntha_sign.full_name} (house "
+                    f"{v.muntha_house}, {v.muntha_grade})")
+    return (f"Next: {tp.event_date[:10]}" if tp is not None
+            else "Tithi Pravesha"), rows
+
+
+_PLANET_DOSHA = {Graha.SUN: ("Pitta",), Graha.MARS: ("Pitta",),
+                 Graha.KETU: ("Pitta",), Graha.SATURN: ("Vata",),
+                 Graha.RAHU: ("Vata",), Graha.MERCURY: ("Vata", "Pitta",
+                                                        "Kapha"),
+                 Graha.MOON: ("Kapha", "Vata"), Graha.VENUS: ("Kapha",
+                                                              "Vata"),
+                 Graha.JUPITER: ("Kapha",)}
+_ELEMENT_DOSHA = {"fire": ("Pitta",), "water": ("Kapha",),
+                  "air": ("Vata",), "earth": ("Kapha", "Vata")}
+
+
+def _ayurveda(cd: ChartData):
+    from jhora.calc.dignities import SIGN_TATTVA
+    score = {"Vata": 0.0, "Pitta": 0.0, "Kapha": 0.0}
+    rows = []
+
+    def add(what: str, doshas, weight: float):
+        for d in doshas:
+            score[d] += weight / len(doshas)
+        rows.append(f"{what}: {'/'.join(doshas)} (weight {weight:g})")
+
+    lag = cd.lagna.rasi
+    add(f"Lagna {lag.full_name} ({SIGN_TATTVA[lag.value]} sign)",
+        _ELEMENT_DOSHA[SIGN_TATTVA[lag.value]], 2)
+    lord = cr._lord_of(lag)
+    add(f"Lagna lord {lord.name.title()}", _PLANET_DOSHA[lord], 2)
+    add("Moon", _PLANET_DOSHA[Graha.MOON], 1)
+    ms = cd.moon.rasi.value
+    add(f"Moon sign {cd.moon.rasi_name} ({SIGN_TATTVA[ms]} sign)",
+        _ELEMENT_DOSHA[SIGN_TATTVA[ms]], 2)
+    for g in _in_sign(cd, lag.value):
+        add(f"{g.name.title()} in the 1st house", _PLANET_DOSHA[g], 1)
+    total = sum(score.values()) or 1
+    order = sorted(score, key=lambda d: -score[d])
+    rows.append("Tally: " + ", ".join(
+        f"{d} {100 * score[d] / total:.0f}%" for d in order))
+    lead = order[0] if score[order[0]] - score[order[1]] > 0.5 \
+        else f"{order[0]}-{order[1]}"
+    rows.append(f"Constitution: {lead}")
+    return f"Constitution: {lead}", rows
+
+
+def _amatya_karaka(cd: ChartData):
+    from jhora.charts.varga import VargaChartComputer
+    from jhora.types.varga import VargaLevel
+    ks = _karakas(cd)
+    amk, ak = ks["AmK"].graha, ks["AK"].graha
+    rows = [f"Amatya Karaka {amk.name.title()} (second-highest degree, "
+            f"{cd.planets[amk].degrees_in_rasi:.1f}°): " + _bits(cd, amk),
+            f"Atma Karaka {ak.name.title()}: " + _bits(cd, ak)]
+    comp = VargaChartComputer()
+    for lvl, label in ((VargaLevel.D_9, "Navamsa (D-9)"),
+                       (VargaLevel.D_10, "Dasamsa (D-10, career)")):
+        v = comp.compute(cd, lvl)
+        p = v.positions[amk]
+        h = (p.rasi.value - v.lagna_position.rasi.value) % 12 + 1
+        rows.append(f"{amk.name.title()} in the {label}: {p.rasi.full_name}, "
+                    f"house {h}")
+    rel = (_sign(cd.planets[amk].longitude)
+           - _sign(cd.planets[ak].longitude)) % 12 + 1
+    rows.append(f"Amatya Karaka is in house {rel} from the Atma Karaka")
+    return f"Amatya Karaka: {amk.name.title()}", rows
+
+
+def _spirit_animal(cd: ChartData):
+    from jhora.calc.kuta import _GANA, _YONI, _YONI_ENEMIES
+    from jhora.calc.nakshatra_reading import NATURE
+    nak = cd.moon.nakshatra
+    y = _YONI[nak]
+    rows = [f"Birth nakshatra {cd.moon.nakshatra_name}: yoni "
+            f"{y.animal} ({'male' if y.is_male else 'female'}); gana "
+            f"{_GANA[nak]}; nature {NATURE[nak].split(':')[0]}"]
+    enemies = _YONI_ENEMIES.get(y.animal, [])
+    rows.append("Natural enemy animal: " + (", ".join(enemies) or "none "
+                                             "listed"))
+    lag = cd.lagna.nakshatra
+    ly = _YONI[lag]
+    rows.append(f"Lagna nakshatra {cd.lagna.nakshatra_name}: yoni "
+                f"{ly.animal} ({'male' if ly.is_male else 'female'})")
+    return f"{y.animal}", rows
+
+
 _BUILDERS: Dict[str, Callable] = {
     "life_goals": _life_goals, "dominant_energy": _dominant_energy,
     "career": _career, "wealth": _wealth, "planetary": _planetary,
     "aspects": _aspects, "relationships": _relationships,
     "colors": _colors, "world_sees": _world_sees,
     "hidden_mind": _hidden_mind, "sacred_sounds": _sacred_sounds,
+    "soul_planet": _soul_planet, "chakras": _chakras, "panchang": _panchang,
+    "deities": _deities, "past_life": _past_life, "fingers": _fingers,
+    "vedic_birthday": _vedic_birthday, "ayurveda": _ayurveda,
+    "amatya_karaka": _amatya_karaka, "spirit_animal": _spirit_animal,
 }
 
 

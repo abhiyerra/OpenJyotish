@@ -13,7 +13,11 @@ TITLES = [
     "Wealth Insights", "Planetary Insights", "Aspects Insights",
     "Relationship Insights", "Your Favorable and Unfavorable Colors",
     "How the World Sees You", "Hidden Mind Patterns",
-    "Sacred Sounds Based on Your Birth Chart"]
+    "Sacred Sounds Based on Your Birth Chart", "Your Soul Planet",
+    "Karmas Stored in Chakras", "Panchang Reading", "Deities and Mantras",
+    "Past Life Reading", "Planets on Your Fingers",
+    "Your Yearly Vedic Birthday", "Ayurvedic Constitution Analysis",
+    "Amatya Karaka (Karma Planet)", "Your Spirit Animal Reading"]
 
 
 @pytest.fixture
@@ -22,7 +26,7 @@ def qapp():
     return QApplication.instance() or QApplication(sys.argv)
 
 
-def test_eleven_topics_in_order():
+def test_all_topics_in_order():
     assert [t.title for t in it.TOPICS] == TITLES
     assert all(t.guidance and t.intro for t in it.TOPICS)
 
@@ -128,3 +132,63 @@ def test_widget_topic_ai_and_save(qapp, ref_chart):
     period = [t.key for t in it.TOPICS].index("wealth") + 1
     assert ns.get_narrative(pid, ns.INTERPRETATION, period).text == \
         "About Wealth Insights."
+
+
+def test_every_topic_has_a_card_colour():
+    from jhora.ui.chart_reading_widget import TOPIC_COLORS
+    assert all(t.key in TOPIC_COLORS for t in it.TOPICS)
+
+
+def test_soul_planet_and_amatya_karaka(ref_chart):
+    from jhora.calc.karaka import compute_chara_karakas
+    ks = compute_chara_karakas({g: {"longitude": p.longitude}
+                                for g, p in ref_chart.planets.items()})
+    ak, amk = ks[0].graha, ks[1].graha
+    soul = it.interpret(ref_chart, "soul_planet")
+    assert soul.subtitle == f"Atma Karaka: {ak.name.title()}"
+    assert any(f.startswith("Karakamsa") for f in soul.facts)
+    amk_r = it.interpret(ref_chart, "amatya_karaka")
+    assert amk_r.subtitle == f"Amatya Karaka: {amk.name.title()}"
+    assert any("Dasamsa" in f for f in amk_r.facts)
+
+
+def test_birth_panchanga_uses_sunrise_vara():
+    from jhora.charts.chart import ChartBuilder
+    b = ChartBuilder()
+    before = b.build(1970, 4, 4, 4.5, 13.08, 80.27, tz="+0530")  # 04:30
+    after = b.build(1970, 4, 4, 9.0, 13.08, 80.27, tz="+0530")
+    assert it.birth_panchanga(after)["Vara"] == "Saturday"
+    assert it.birth_panchanga(before)["Vara"] == "Friday"  # pre-sunrise
+    pc = it.birth_panchanga(after)
+    assert set(pc) >= {"Tithi", "Vara", "Nakshatra", "Yoga", "Karana"}
+
+
+def test_chakras_cover_all_signs_once():
+    signs = [s for _, _, ss in it.CHAKRAS for s in ss]
+    assert sorted(signs) == list(range(12))
+
+
+def test_fingers_and_subtitle_with_sun(ref_chart):
+    r = it.interpret(ref_chart, "fingers")
+    assert [f.split(":")[0] for f in r.facts[:5]] == [
+        "Thumb", "Index finger", "Middle finger", "Ring finger",
+        "Little finger"]
+    assert r.subtitle.startswith("Strongest: ")
+
+
+def test_ayurveda_tally_and_vedic_birthday(ref_chart):
+    from datetime import date
+    ay = it.interpret(ref_chart, "ayurveda")
+    tally = next(f for f in ay.facts if f.startswith("Tally: "))
+    pct = [int(x.split()[-1].rstrip("%")) for x in tally[7:].split(", ")]
+    assert 99 <= sum(pct) <= 101
+    _sub, rows = it._vedic_birthday(ref_chart, today=date(2027, 1, 1))
+    assert rows[0].startswith("Birth tithi: ")
+    assert any("Tithi Pravesha" in r for r in rows)
+    assert not any("(UT) (UT)" in r or "UT UT" in r for r in rows)
+
+
+def test_spirit_animal_is_the_birth_yoni(ref_chart):
+    from jhora.calc.kuta import _YONI
+    r = it.interpret(ref_chart, "spirit_animal")
+    assert r.subtitle == _YONI[ref_chart.moon.nakshatra].animal

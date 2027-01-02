@@ -33,7 +33,11 @@ TOPIC_COLORS: Dict[str, str] = {
     "career": "#5a6cbd", "wealth": "#86a544", "planetary": "#7c7fd6",
     "aspects": "#c9604a", "relationships": "#b8639f", "colors": "#3c97a8",
     "world_sees": "#d9843a", "hidden_mind": "#3c9f84",
-    "sacred_sounds": "#c9a13b",
+    "sacred_sounds": "#c9a13b", "soul_planet": "#d9843a",
+    "chakras": "#7c7fd6", "panchang": "#3c97a8", "deities": "#c9a13b",
+    "past_life": "#3c9f84", "fingers": "#86a544",
+    "vedic_birthday": "#d9843a", "ayurveda": "#86a544",
+    "amatya_karaka": "#5a6cbd", "spirit_animal": "#c9604a",
 }
 
 DIGNITY_LABEL = {"exalted": "Exalted", "moolatrikona": "Moolatrikona",
