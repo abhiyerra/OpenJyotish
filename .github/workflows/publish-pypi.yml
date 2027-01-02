@@ -6,7 +6,7 @@ name: Publish PyPI
 #   2. Register the project name `jyotishraksa`
 #      (https://pypi.org/manage/projects/ → Create).
 #   3. In the project: Settings → Publishing → Add a pending publisher:
-#      GitHub repository dharmaraksa/JyotishRaksa,
+#      GitHub repository dharmaraksa/jyotishraksa,
 #      workflow filename publish-pypi.yml (tag-constrained to v*).
 # Afterwards every pushed v* tag publishes automatically.
 #

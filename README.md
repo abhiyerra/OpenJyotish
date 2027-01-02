@@ -26,8 +26,8 @@ dependencies. Install uv once
 then:
 
 ```bash
-git clone https://github.com/dharmaraksa/JyotishRaksa.git
-cd JyotishRaksa
+git clone https://github.com/dharmaraksa/jyotishraksa.git
+cd jyotishraksa
 uv sync                    # creates .venv with the locked dependencies
 uv run jyotishraksa gui     # or ./run.sh
 ```
@@ -54,7 +54,7 @@ Learn cite real textbooks with zero setup.
 
 ### Linux binaries (no Python needed)
 
-Each [release](https://github.com/dharmaraksa/JyotishRaksa/releases) ships
+Each [release](https://github.com/dharmaraksa/jyotishraksa/releases) ships
 ready-to-run Linux builds that include the app, glyph fonts and
 ephemeris data:
 

@@ -47,9 +47,9 @@ jyotishraksa = "jhora.__main__:main"
 openjyotish = "jhora.__main__:main"
 
 [project.urls]
-Homepage = "https://github.com/dharmaraksa/JyotishRaksa"
-Repository = "https://github.com/dharmaraksa/JyotishRaksa.git"
-Issues = "https://github.com/dharmaraksa/JyotishRaksa/issues"
+Homepage = "https://github.com/dharmaraksa/jyotishraksa"
+Repository = "https://github.com/dharmaraksa/jyotishraksa.git"
+Issues = "https://github.com/dharmaraksa/jyotishraksa/issues"
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -138,7 +138,7 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
   from sunrise. Both come from the same birth Panchang as Interpretation.
 
 ### Changed
-- Project links point to the renamed repository, github.com/dharmaraksa/JyotishRaksa (the AI guide stays on the upstream wiki).
+- Project links point to the renamed repository, github.com/dharmaraksa/jyotishraksa (the AI guide stays on the upstream wiki).
 - The app is renamed **JyotishRaksa** (formerly OpenJyotish): window
   titles and sidebar, reports, CLI help, the `jyotishraksa` command (the
   `openjyotish` command is kept as an alias), the Python distribution

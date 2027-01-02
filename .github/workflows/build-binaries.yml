@@ -106,7 +106,7 @@ jobs:
           Section: science
           Priority: optional
           Architecture: amd64
-          Maintainer: JyotishRaksa Contributors <https://github.com/dharmaraksa/JyotishRaksa>
+          Maintainer: JyotishRaksa Contributors <https://github.com/dharmaraksa/jyotishraksa>
           Description: Free open-source Vedic astrology toolkit
            GUI and CLI for Jyotish charts, dasas, transits and AI readings.
           EOF
