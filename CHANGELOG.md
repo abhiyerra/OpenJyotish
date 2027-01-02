@@ -5,6 +5,17 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
 ## Unreleased
 
 ### Added
+- Daily, Monthly and Yearly Horoscope narratives end with **3 things to
+  focus on** and **3 things to avoid** (put back to three if needed).
+- Strengths: click any row in Shadbala, Bhava Bala, Vimsopaka, the
+  Ashtakavarga tables, the Arudhas, Chara Karakas or Sahamas for an AI
+  summary of it, with what the table measures (e.g. the BPHS Shadbala
+  minimums) and the planet's or house's natal facts; saved with the
+  profile.
+- Transits → Transits and Transits → Chakras: an ✦ AI Summary of the
+  current transits (houses, bindus, gochara, changes in the next 30 days,
+  Saturn phase) and of the Sarvatobhadra vedhas struck by transits and the
+  Kota Chakra; saved per day.
 - Birth → Yogas: each yoga's AI summary ends with a **Prediction** for the
   next 12 months. Following the classical rule that a yoga acts in the
   periods of the planets forming it, the facts say whether the running
@@ -127,6 +138,15 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
   from sunrise. Both come from the same birth Panchang as Interpretation.
 
 ### Changed
+- Dasas → Reading is the first Dasas tab.
+- Muhurta starts at the current location set on Dashboard → Daily
+  Horoscope (city, coordinates, time zone), falling back to the profile's
+  place; every Muhurta table (Find, Choghadiya, Hora, Adjuncts) starts
+  with a Date column.
+- Matchmaking: the girl is the current chart and the boy is picked from
+  the saved profiles (with each profile's own settings).
+- Prompts: the instruction section is never truncated, even on a tiny
+  context budget (as its docstring always promised).
 - Wheel moved from Birth to Transits (after the Transits tab).
 - Muhurta → Muhurta is now the first tab of the Muhurta page.
 - Remedies moved from Muhurta to Birth (after Yogas). Marriage remedies now

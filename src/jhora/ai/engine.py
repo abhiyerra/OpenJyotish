@@ -755,7 +755,9 @@ class AiEngine:
                 cd, facts, subject, individual,
                 max_context=self.config.max_context_tokens)},
         ]
-        return self._chat_completion(messages, on_token)
+        # Each horoscope ends with 3 things to focus on and 3 to avoid.
+        return self._ensure_three(self._chat_completion(messages, on_token),
+                                  TLDR_LISTS)
 
     def monthly_narrative(self, cd: ChartData, facts: str,
                           subject: str = "you", individual: bool = True,
@@ -771,7 +773,9 @@ class AiEngine:
                 cd, facts, subject, individual,
                 max_context=self.config.max_context_tokens)},
         ]
-        return self._chat_completion(messages, on_token)
+        # Each horoscope ends with 3 things to focus on and 3 to avoid.
+        return self._ensure_three(self._chat_completion(messages, on_token),
+                                  TLDR_LISTS)
 
     def daily_narrative(self, cd: ChartData, facts: str,
                         subject: str = "you", individual: bool = True,
@@ -787,7 +791,9 @@ class AiEngine:
                 cd, facts, subject, individual,
                 max_context=self.config.max_context_tokens)},
         ]
-        return self._chat_completion(messages, on_token)
+        # Each horoscope ends with 3 things to focus on and 3 to avoid.
+        return self._ensure_three(self._chat_completion(messages, on_token),
+                                  TLDR_LISTS)
 
     def chart_reading_narrative(self, cd: ChartData, facts: str, topic: str,
                                 subject: str = "you",
@@ -905,6 +911,26 @@ class AiEngine:
                 "reading.\n\nREADING:\n" + text)},
         ]) or ""
         return fixed if has_three_items(fixed, headings) else text
+
+    def table_narrative(self, cd: ChartData, facts: str, title: str,
+                        guidance: str = "", subject: str = "you",
+                        individual: bool = True,
+                        on_token: Optional[Callable[[str], None]] = None,
+                        notify: Optional[Callable[[str], None]] = None,
+                        repair: bool = True) -> str:
+        """AI summary of a computed table row or tab (Strengths rows,
+        Transits, Chakras). ``repair`` runs verify-and-repair for natal
+        facts; transit summaries pass False (it checks against today's
+        sky and would misread changes later in the window)."""
+        from jhora.ai.prompts import table_prompt
+        messages = [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": table_prompt(
+                cd, facts, title, guidance, subject, individual,
+                max_context=self.config.max_context_tokens)},
+        ]
+        text = self._chat_completion(messages, on_token)
+        return self._repair(text, cd, notify) if repair else text
 
     def tldr_narrative(self, cd: ChartData, facts: str,
                        subject: str = "you", individual: bool = True,

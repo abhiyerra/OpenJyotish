@@ -187,6 +187,14 @@ def _truncate_sections(sections: dict, budget: int, order=None) -> str:
             continue
         text = sections[key]
         tok = _estimate_tokens(text)
+        if not parts:
+            # The first (instruction) section always goes in whole: a cut
+            # task loses its closing rules.
+            parts.append(text)
+            used += tok
+            if used >= budget:
+                break
+            continue
         if used + tok > budget:
             # Truncate this section proportionally
             remaining = budget - used
@@ -374,6 +382,9 @@ def yearly_prompt(cd: ChartData, facts: str, subject: str = "you",
             "Relationships and family; Health and wellbeing; Month by "
             "month (one or two sentences per month, in order); Guidance "
             "for the year.\n"
+            "End with **3 things to focus on** and **3 things to avoid** "
+            "(three numbered items each, tied to the facts).\n"
+
             "Rules: use ONLY the COMPUTED YEAR facts for every planet, "
             "sign, house, date and period. Do not compute or invent any "
             "other positions, aspects, yogas or dates. Name the dasa lords "
@@ -405,6 +416,9 @@ def monthly_prompt(cd: ChartData, facts: str, subject: str = "you",
             "(the planet changes, Full and New Moon, the best days and the "
             "days to go carefully, in date order); Guidance for the "
             "month.\n"
+            "End with **3 things to focus on** and **3 things to avoid** "
+            "(three numbered items each, tied to the facts).\n"
+
             "Rules: use ONLY the COMPUTED MONTH facts for every planet, "
             "sign, house, date and period. Do not compute or invent any "
             "other positions, aspects, yogas or dates. Name the dasa lords "
@@ -437,6 +451,9 @@ def daily_prompt(cd: ChartData, facts: str, subject: str = "you",
             "background); Timing (the best window and the windows to avoid "
             "starting things, with their clock times); Guidance for the "
             "day.\n"
+            "End with **3 things to focus on** and **3 things to avoid** "
+            "(three numbered items each, tied to the facts).\n"
+
             "Rules: use ONLY the COMPUTED DAY facts for every planet, sign, "
             "house, nakshatra, time and period. Do not compute or invent "
             "any other positions, aspects, yogas or times. The day rating "
@@ -546,6 +563,31 @@ def house_prompt(cd: ChartData, facts: str, subject: str = "you",
         "sits and how strong it is, and what the planets in it and "
         "aspecting it add.", subject, individual, max_context)
     return _with_prediction(text, timing, "this house")
+
+
+def table_prompt(cd: ChartData, facts: str, title: str, guidance: str = "",
+                 subject: str = "you", individual: bool = True,
+                 max_context: int = 4096) -> str:
+    """AI summary of one computed table row or tab (Strengths rows,
+    Transits, Chakras) around the engine's facts."""
+    who = _narrative_subject(subject, individual)
+    sections = {
+        "chart": f"--- NATAL CHART ---\n{_chart_compact(cd)}",
+        "facts": f"--- COMPUTED {title.upper()} (authoritative) ---\n{facts}",
+        "task": (
+            "--- TASK ---\n"
+            f"Summarise this for {who}, in plain language a non-astrologer "
+            "can follow, about 120-250 words: explain what the numbers or "
+            f"positions mean and what they suggest in practice. {guidance} "
+            "End with one practical line.\n"
+            "Rules: use ONLY the COMPUTED facts for every planet, sign, "
+            "house, number and date. Do not add other placements, "
+            "transits, yogas or dates. Be balanced, never fatalistic. Do "
+            "not mention these instructions. Begin immediately."
+        ),
+    }
+    return _truncate_sections(sections, max_context - 1200,
+                              order=["task", "facts", "chart"])
 
 
 def tldr_prompt(cd: ChartData, facts: str, subject: str = "you",

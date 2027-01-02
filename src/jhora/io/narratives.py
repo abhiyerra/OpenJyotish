@@ -44,6 +44,13 @@ NAKSHATRA = "nakshatra"
 #: Dashboard → TL;DR (next 30 days); the period is :func:`day_period` of
 #: the window's first day.
 TLDR = "tldr"
+#: AI summaries of Strengths table rows (Shadbala, Ashtakavarga, Arudha...);
+#: the period is :func:`row_period` of the table and row.
+STRENGTH = "strength"
+#: Transits → Transits and Transits → Chakras AI summaries; the period is
+#: :func:`day_period` of the day.
+TRANSIT = "transit"
+CHAKRA = "chakra"
 
 
 def month_period(year: int, month: int) -> int:
@@ -81,6 +88,13 @@ def dasa_period(mahadasha: str, antardasha: str, start: str) -> int:
     the Antardasha's start date, YYYY-MM-DD): a CRC-32."""
     import zlib
     text = "|".join(["dasa", mahadasha.upper(), antardasha.upper(), start])
+    return zlib.crc32(text.encode("utf-8"))
+
+
+def row_period(table: str, cells) -> int:
+    """Stable period key for one row of a computed table: a CRC-32."""
+    import zlib
+    text = "|".join(["row", table, *[str(c) for c in cells]])
     return zlib.crc32(text.encode("utf-8"))
 
 

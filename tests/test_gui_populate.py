@@ -246,8 +246,9 @@ def test_muhurta_choghadiya_button_shows_slots(main_window):
                for i in range(main_window.muhurta_table.columnCount())]
     assert "Slot" in headers and "Rating" in headers and "Lord" in headers
     # First row should be a Day slot, row 9 a Night slot
-    assert main_window.muhurta_table.item(0, 1).text() == "Day"
-    assert main_window.muhurta_table.item(8, 1).text() == "Night"
+    assert main_window.muhurta_table.item(0, 2).text() == "Day"
+    assert main_window.muhurta_table.item(8, 2).text() == "Night"
+    assert headers[0] == "Date"
 
 
 def test_muhurta_adjuncts_button_shows_windows_and_grades(main_window, chart):
@@ -261,8 +262,8 @@ def test_muhurta_adjuncts_button_shows_windows_and_grades(main_window, chart):
         main_window._on_muhurta_adjuncts()
         headers = [main_window.muhurta_table.horizontalHeaderItem(i).text()
                    for i in range(main_window.muhurta_table.columnCount())]
-        assert headers == ["Item", "Start", "End", "Detail"]
-        items = [main_window.muhurta_table.item(row, 0).text()
+        assert headers == ["Date", "Item", "Start", "End", "Detail"]
+        items = [main_window.muhurta_table.item(row, 1).text()
                  for row in range(main_window.muhurta_table.rowCount())]
         assert "Sunrise" in items
         assert "DurMuhurta1" in items
@@ -590,7 +591,8 @@ def test_reading_tab_lives_on_birth_data(main_window):
     assert birth.widget(2) is main_window.interpretation
     assert not any(t.endswith("Strengths") for t in labels)
     st = main_window.strengths_tabs
-    assert birth.widget(8) is st
+    assert birth.widget(8).isAncestorOf(st)
+    assert birth.widget(8).isAncestorOf(main_window.strength_summary)
     assert [st.tabText(i) for i in range(st.count())] == [
         "Shadbala", "Arudha && Karaka", "Ashtakavarga"]
     assert not any(t.endswith("Chart & Varga") for t in labels)

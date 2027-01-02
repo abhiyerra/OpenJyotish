@@ -228,7 +228,7 @@ def test_engine_yearly_narrative_uses_facts_without_repair(ref_chart,
     seen = {}
 
     def fake_completion(messages, on_token=None):
-        seen["messages"] = messages
+        seen.setdefault("messages", messages)  # the horoscope call
         on_token and on_token("**Overview**")
         return "**Overview** A good year."
     monkeypatch.setattr(eng, "_chat_completion", fake_completion)
@@ -313,3 +313,32 @@ def test_widget_ai_narrative_collective_chart(qapp, ref_chart):
     w.generate_narrative()
     _wait(qapp, w)
     assert engine.calls[0][1:] == ("Acme", False)
+
+
+def test_yearly_prompt_asks_for_focus_and_avoid(ref_chart, report):
+    from jhora.ai.prompts import yearly_prompt, monthly_prompt, daily_prompt
+    facts = yh.report_facts(report)
+    for fn in (yearly_prompt, monthly_prompt, daily_prompt):
+        p = fn(ref_chart, facts, max_context=8192)
+        assert "**3 things to focus on**" in p
+        assert "**3 things to avoid**" in p
+
+
+def test_horoscope_lists_restored_to_three(ref_chart, report, monkeypatch):
+    from jhora.ai.engine import AiConfig, AiEngine
+    eng = AiEngine(AiConfig(max_context_tokens=8192))
+    broken = ("**Overview** x\n\n**3 things to focus on**\n1. a\n2. b\n\n"
+              "**3 things to avoid**\n1. c\n2. d\n3. e")
+    fixed = broken.replace("2. b\n", "2. b\n3. f\n")
+    replies = iter([broken, fixed])
+    monkeypatch.setattr(eng, "_chat_completion",
+                        lambda m, on_token=None: next(replies))
+    assert eng.yearly_narrative(ref_chart, yh.report_facts(report)) == fixed
+
+
+def test_instruction_section_is_never_truncated():
+    from jhora.ai.prompts import _truncate_sections
+    task = "T" * 3000 + " Begin immediately."
+    out = _truncate_sections({"task": task, "facts": "F" * 3000},
+                             100, order=["task", "facts"])
+    assert out.startswith(task) and "F" * 50 not in out

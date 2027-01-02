@@ -117,7 +117,7 @@ def test_main_window_has_dasa_reading_tab(qapp):
     try:
         tabs = win.dasa_tabs
         assert [tabs.tabText(i) for i in range(tabs.count())] == [
-            "Dasa Periods", "Reading"]
+            "Reading", "Dasa Periods"]
         win.name_input.setText("Tester")
         win._on_calculate()
         assert win.dasa_reading.current is not None

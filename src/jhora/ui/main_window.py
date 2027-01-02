@@ -29,6 +29,7 @@ from jhora.charts.varga import (VargaChartComputer, VargaChartData,
                                 get_variants_for_level)
 from jhora.core.database import get_db, set_db_path
 from jhora.ephemeris.swe import SweEngine
+from jhora.io import narratives as narrative_store
 from jhora.io.atlas import (AtlasCity, AtlasReader, StaticAtlasReader,
                             open_default_atlas)
 from jhora.io import profiles as profile_store
@@ -655,7 +656,26 @@ class MainWindow(QMainWindow):
                                    "Arudha && Karaka")
         self.strengths_tabs.addTab(self._build_ashtakavarga_tab(),
                                    "Ashtakavarga")
-        self.birth_tabs.addTab(self.strengths_tabs, "Strengths")
+        from jhora.ui.table_summary_widget import (STRENGTH_TABLES,
+                                                   RowSummaryPanel)
+        self.strength_summary = RowSummaryPanel(
+            ai_engine_factory=self._get_ai_engine)
+        for attr in STRENGTH_TABLES:
+            self._setup_summary_table(
+                getattr(self, attr),
+                lambda a=attr: self._on_strength_row(a),
+                "Click a row for an AI summary below")
+        strengths_page = QWidget()
+        sp_lay = QVBoxLayout(strengths_page)
+        sp_lay.setContentsMargins(0, 0, 0, 0)
+        sp_split = QSplitter(Qt.Orientation.Vertical)
+        sp_split.addWidget(self.strengths_tabs)
+        sp_split.addWidget(self.strength_summary)
+        sp_split.setStretchFactor(0, 3)
+        sp_split.setStretchFactor(1, 2)
+        sp_split.setChildrenCollapsible(False)
+        sp_lay.addWidget(sp_split)
+        self.birth_tabs.addTab(strengths_page, "Strengths")
         self.birth_tabs.addTab(self._build_yoga_tab(), "Yogas")
         self.birth_tabs.addTab(self._build_remedies_tab(), "Remedies")
         self.birth_tabs.addTab(self._build_compare_tab(), "Compare")
@@ -664,10 +684,10 @@ class MainWindow(QMainWindow):
         # 2. Dasas
         from jhora.ui.dasa_reading_widget import DasaReadingWidget
         self.dasa_tabs = dasa_sub = QTabWidget()
-        dasa_sub.addTab(self.dasa_widget, "Dasa Periods")
         self.dasa_reading = DasaReadingWidget(
             ai_engine_factory=self._get_ai_engine)
         dasa_sub.addTab(self.dasa_reading, "Reading")
+        dasa_sub.addTab(self.dasa_widget, "Dasa Periods")
         self.page_stack.addWidget(dasa_sub)
 
         # 3. Transits: Upcoming (the current dasa, transits, strengths and
@@ -1117,6 +1137,9 @@ class MainWindow(QMainWindow):
             self.varga_summary.attach_profile(profile_id)
             self.planet_summary.attach_profile(profile_id)
             self.house_summary.attach_profile(profile_id)
+            for panel in (self.strength_summary, self.transit_summary,
+                          self.chakra_summary):
+                panel.attach_profile(profile_id)
             self.monthly_horoscope.attach_profile(profile_id)
             self.chart_reading.attach_profile(profile_id)
             self.interpretation.attach_profile(profile_id)
@@ -1146,6 +1169,9 @@ class MainWindow(QMainWindow):
             self.varga_summary.attach_profile(None)
             self.planet_summary.attach_profile(None)
             self.house_summary.attach_profile(None)
+            for panel in (self.strength_summary, self.transit_summary,
+                          self.chakra_summary):
+                panel.attach_profile(None)
             self.monthly_horoscope.attach_profile(None)
             self.chart_reading.attach_profile(None)
             self.interpretation.attach_profile(None)
@@ -1501,11 +1527,16 @@ class MainWindow(QMainWindow):
             self.cmp_a_label.setText(f"A — {self._main_birth_label()}")
             self._refresh_compare_profiles()  # A's profile is not a B
             self._refresh_remedy_partners()
+            who = self.name_input.text().strip() or "Current chart"
+            self.kuta_girl_label.setText(
+                f"{who}: {self._main_birth_label()}")
             summary_args = (
                 self.chart_data, self.name_input.text(),
                 self._form_profile_type().key == profile_store.INDIVIDUAL)
             summary_pid = self._profile_id_for_chart(self.chart_data)
-            for panel in (self.planet_summary, self.house_summary):
+            for panel in (self.planet_summary, self.house_summary,
+                          self.strength_summary, self.transit_summary,
+                          self.chakra_summary):
                 panel.set_chart(*summary_args, profile_id=summary_pid)
             self._update_planet_table()
             self._update_house_table()
@@ -1657,6 +1688,41 @@ class MainWindow(QMainWindow):
         row = self._selected_row(self.planet_table)
         if 0 <= row < len(self._planet_bodies):
             self.planet_summary.show_body(self._planet_bodies[row])
+
+    def _on_strength_row(self, attr: str):
+        table = getattr(self, attr)
+        row = self._selected_row(table)
+        if row < 0:
+            return
+        headers = [table.horizontalHeaderItem(c).text()
+                   if table.horizontalHeaderItem(c) else ""
+                   for c in range(table.columnCount())]
+        cells = [table.item(row, c).text() if table.item(row, c) else ""
+                 for c in range(table.columnCount())]
+        self.strength_summary.show_row(attr, headers, cells)
+
+    def _tab_with_summary(self, body: QWidget, panel, button) -> QWidget:
+        """A tab's content on top, an ✦ AI Summary button and its panel
+        below."""
+        w = QWidget()
+        lay = QVBoxLayout(w)
+        lay.setContentsMargins(0, 0, 0, 0)
+        bottom = QWidget()
+        bl = QVBoxLayout(bottom)
+        bl.setContentsMargins(8, 0, 8, 8)
+        row = QHBoxLayout()
+        row.addStretch()
+        row.addWidget(button)
+        bl.addLayout(row)
+        bl.addWidget(panel, 1)
+        split = QSplitter(Qt.Orientation.Vertical)
+        split.addWidget(body)
+        split.addWidget(bottom)
+        split.setStretchFactor(0, 3)
+        split.setStretchFactor(1, 2)
+        split.setChildrenCollapsible(False)
+        lay.addWidget(split)
+        return w
 
     def _on_house_selected(self):
         row = self._selected_row(self.house_table)
@@ -3081,57 +3147,24 @@ class MainWindow(QMainWindow):
         layout.setContentsMargins(8, 8, 8, 8)
         layout.setSpacing(8)
 
-        # Girl inputs
-        girl_group = QGroupBox("Girl (or use current chart)")
+        # Girl: the current chart; Boy: a saved profile
+        girl_group = QGroupBox("Girl (the current chart)")
         gg = QHBoxLayout(girl_group)
-        gg.addWidget(QLabel("Date:"))
-        self.kuta_girl_date = QDateEdit()
-        self.kuta_girl_date.setCalendarPopup(True)
-        self.kuta_girl_date.setDate(QDate(2000, 1, 1))
-        gg.addWidget(self.kuta_girl_date)
-        gg.addWidget(QLabel("Time:"))
-        self.kuta_girl_time = QTimeEdit()
-        self.kuta_girl_time.setTime(QTime(12, 0))
-        gg.addWidget(self.kuta_girl_time)
-        gg.addWidget(QLabel("TZ:"))
-        self.kuta_girl_tz = QLineEdit("+0530")
-        self.kuta_girl_tz.setMaximumWidth(80)
-        gg.addWidget(self.kuta_girl_tz)
-        gg.addWidget(QLabel("Lat:"))
-        self.kuta_girl_lat = QLineEdit("13.08")
-        self.kuta_girl_lat.setMaximumWidth(80)
-        gg.addWidget(self.kuta_girl_lat)
-        gg.addWidget(QLabel("Lon:"))
-        self.kuta_girl_lon = QLineEdit("80.27")
-        self.kuta_girl_lon.setMaximumWidth(80)
-        gg.addWidget(self.kuta_girl_lon)
+        self.kuta_girl_label = QLabel(
+            "Calculate a chart or pick a profile in the sidebar.")
+        gg.addWidget(self.kuta_girl_label, 1)
         layout.addWidget(girl_group)
 
-        # Boy inputs
         boy_group = QGroupBox("Boy")
         bg = QHBoxLayout(boy_group)
-        bg.addWidget(QLabel("Date:"))
-        self.kuta_boy_date = QDateEdit()
-        self.kuta_boy_date.setCalendarPopup(True)
-        self.kuta_boy_date.setDate(QDate(2000, 1, 1))
-        bg.addWidget(self.kuta_boy_date)
-        bg.addWidget(QLabel("Time:"))
-        self.kuta_boy_time = QTimeEdit()
-        self.kuta_boy_time.setTime(QTime(12, 0))
-        bg.addWidget(self.kuta_boy_time)
-        bg.addWidget(QLabel("TZ:"))
-        self.kuta_boy_tz = QLineEdit("+0530")
-        self.kuta_boy_tz.setMaximumWidth(80)
-        bg.addWidget(self.kuta_boy_tz)
-        bg.addWidget(QLabel("Lat:"))
-        self.kuta_boy_lat = QLineEdit("13.08")
-        self.kuta_boy_lat.setMaximumWidth(80)
-        bg.addWidget(self.kuta_boy_lat)
-        bg.addWidget(QLabel("Lon:"))
-        self.kuta_boy_lon = QLineEdit("80.27")
-        self.kuta_boy_lon.setMaximumWidth(80)
-        bg.addWidget(self.kuta_boy_lon)
+        bg.addWidget(QLabel("Profile:"))
+        self.kuta_boy_combo = QComboBox()
+        self.kuta_boy_combo.setMinimumWidth(240)
+        self.kuta_boy_combo.setToolTip("Pick the boy from the saved profiles")
+        bg.addWidget(self.kuta_boy_combo)
+        bg.addStretch()
         layout.addWidget(boy_group)
+        self._fill_profile_combo(self.kuta_boy_combo, "Pick a profile…")
 
         # Scoring system toggle
         system_row = QHBoxLayout()
@@ -3423,18 +3456,54 @@ class MainWindow(QMainWindow):
         return w
 
     def _sync_muhurta_inputs(self):
-        """Muhurta looks ahead from now, at the current chart's (the loaded
-        profile's) place and timezone."""
+        """Muhurta looks ahead from now, at the current location (the one
+        set on Dashboard → Daily Horoscope) or, without one, at the loaded
+        profile's place and timezone."""
         now = datetime.now()
         self.muhurta_date.setDate(QDate(now.year, now.month, now.day))
         self.muhurta_time.setTime(QTime(now.hour, now.minute))
-        for src, dst in ((self.tz_input, self.muhurta_tz),
-                         (self.lat_input, self.muhurta_lat),
-                         (self.lon_input, self.muhurta_lon)):
-            if src.text().strip():
-                dst.setText(src.text().strip())
-        self.muhurta_city.setText(self.city_input.text().strip())
+        here = self._current_location()
+        if here is not None:
+            self.muhurta_tz.setText(str(here["tz"]))
+            self.muhurta_lat.setText(str(here["lat"]))
+            self.muhurta_lon.setText(str(here["lon"]))
+            self.muhurta_city.setText(str(here.get("city", "")))
+        else:
+            for src, dst in ((self.tz_input, self.muhurta_tz),
+                             (self.lat_input, self.muhurta_lat),
+                             (self.lon_input, self.muhurta_lon)):
+                if src.text().strip():
+                    dst.setText(src.text().strip())
+            self.muhurta_city.setText(self.city_input.text().strip())
+        self.muhurta_city.setCursorPosition(0)
         self.muhurta_city_results.setHidden(True)
+
+    def _prepend_date_column(self, when: list):
+        """Muhurta table: a Date column first (each row's own date, so
+        night slots after midnight show the next day)."""
+        t = self.muhurta_table
+        t.insertColumn(0)
+        t.setHorizontalHeaderItem(0, QTableWidgetItem("Date"))
+        for row, value in enumerate(when[:t.rowCount()]):
+            d = value.date() if hasattr(value, "date") else value
+            item = QTableWidgetItem(d.strftime("%Y-%m-%d"))
+            item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsEditable)
+            t.setItem(row, 0, item)
+        t.resizeColumnsToContents()
+
+    @staticmethod
+    def _current_location() -> Optional[dict]:
+        """The current location saved on Dashboard → Daily Horoscope
+        (city, lat, lon, tz), or None if none is set."""
+        import json
+        try:
+            from jhora.core.database import get_preference
+            from jhora.ui.daily_planner_widget import LOCATION_PREF
+            saved = json.loads(get_preference(LOCATION_PREF) or "{}")
+            float(saved.get("lat", "")), float(saved.get("lon", ""))
+        except (TypeError, ValueError, ImportError):
+            return None
+        return saved if saved.get("tz") else None
 
     def _on_muhurta_city_search(self):
         text = self.muhurta_city.text().strip()
@@ -3576,7 +3645,7 @@ class MainWindow(QMainWindow):
             self.muhurta_table.setItem(i, 5, QTableWidgetItem(lg))
             self.muhurta_table.setItem(i, 6, QTableWidgetItem(ab))
 
-        self.muhurta_table.resizeColumnsToContents()
+        self._prepend_date_column([r.datetime for r in results])
 
         self.muhurta_result.setText(
             f"Found <b>{len(results)}</b> times  |  "
@@ -3632,7 +3701,8 @@ class MainWindow(QMainWindow):
             for col, item in enumerate(items):
                 self.muhurta_table.setItem(row, col, item)
 
-        self.muhurta_table.resizeColumnsToContents()
+        self._prepend_date_column(
+            [s.start for s in cd.day_slots + cd.night_slots])
 
         self.muhurta_result.setText(
             f"Choghadiya — {cd.date.strftime('%A %d %B %Y')}  "
@@ -3690,7 +3760,7 @@ class MainWindow(QMainWindow):
             for col, item in enumerate(items):
                 self.muhurta_table.setItem(row, col, item)
 
-        self.muhurta_table.resizeColumnsToContents()
+        self._prepend_date_column([s.start for s in slots])
 
         wd = (dt.weekday() + 1) % 7
         self.muhurta_result.setText(
@@ -3767,7 +3837,7 @@ class MainWindow(QMainWindow):
             self.muhurta_table.setItem(row, 1, QTableWidgetItem(start))
             self.muhurta_table.setItem(row, 2, QTableWidgetItem(end))
             self.muhurta_table.setItem(row, 3, QTableWidgetItem(detail))
-        self.muhurta_table.resizeColumnsToContents()
+        self._prepend_date_column([dt] * len(rows))
 
         if info.tara_bala is None:
             tara_line = "Tara Bala: unavailable (no Janma nakshatra)"
@@ -4231,11 +4301,17 @@ class MainWindow(QMainWindow):
         self.remedy_table.resizeColumnsToContents()
 
     def _refresh_remedy_partners(self):
-        """Remedies → Partner: "None" plus every saved profile except the
-        current chart's. Keeps the picked partner if still offered."""
-        if not hasattr(self, "remedy_partner_combo"):
-            return
-        combo = self.remedy_partner_combo
+        """Remedies → Partner and Matchmaking → Boy: saved profiles except
+        the current chart's."""
+        if hasattr(self, "remedy_partner_combo"):
+            self._fill_profile_combo(self.remedy_partner_combo,
+                                     "None (no marriage remedies)")
+        if hasattr(self, "kuta_boy_combo"):
+            self._fill_profile_combo(self.kuta_boy_combo, "Pick a profile…")
+
+    def _fill_profile_combo(self, combo: QComboBox, none_label: str):
+        """``none_label`` plus every saved profile except the current
+        chart's; keeps the pick if it is still offered."""
         keep = combo.currentData()
         try:
             people = profile_store.list_profiles()
@@ -4243,7 +4319,7 @@ class MainWindow(QMainWindow):
             people = []
         combo.blockSignals(True)
         combo.clear()
-        combo.addItem("None (no marriage remedies)", None)
+        combo.addItem(none_label, None)
         for p in people:
             if p.id == self._current_profile_id:
                 continue
@@ -4284,33 +4360,22 @@ class MainWindow(QMainWindow):
 
     def _on_kuta_match(self):
         from jhora.calc.kuta import ScoringSystem, compute_kuta
-        qd_g = self.kuta_girl_date.date()
-        qt_g = self.kuta_girl_time.time()
-        qd_b = self.kuta_boy_date.date()
-        qt_b = self.kuta_boy_time.time()
-        tz_g = self.kuta_girl_tz.text().strip()
-        tz_b = self.kuta_boy_tz.text().strip()
-        lat_g = float(self.kuta_girl_lat.text().strip())
-        lon_g = float(self.kuta_girl_lon.text().strip())
-        lat_b = float(self.kuta_boy_lat.text().strip())
-        lon_b = float(self.kuta_boy_lon.text().strip())
-        ayanamsa = self.ayanamsa_combo.currentText().lower()
-
         is_ashta_koota = self.kuta_system_combo.currentIndex() == 1
         system = ScoringSystem.ASHTA_KOOTA if is_ashta_koota else ScoringSystem.PORUTHAM
-
-        builder = ChartBuilder()
-        builder.swe.set_sidereal_mode(ayanamsa)
-        g_chart = builder.build(
-            year=qd_g.year(), month=qd_g.month(), day=qd_g.day(),
-            hour=qt_g.hour() + qt_g.minute() / 60.0 + qt_g.second() / 3600.0,
-            lat=lat_g, lon=lon_g, tz=tz_g, ayanamsa=ayanamsa,
-        )
-        b_chart = builder.build(
-            year=qd_b.year(), month=qd_b.month(), day=qd_b.day(),
-            hour=qt_b.hour() + qt_b.minute() / 60.0 + qt_b.second() / 3600.0,
-            lat=lat_b, lon=lon_b, tz=tz_b, ayanamsa=ayanamsa,
-        )
+        g_chart = self.chart_data
+        if g_chart is None:
+            QMessageBox.warning(self, "Matchmaking",
+                                "Calculate a chart or pick a profile first: "
+                                "it is the girl's chart.")
+            return
+        pid = self.kuta_boy_combo.currentData()
+        p = profile_store.get_profile(int(pid)) if pid is not None else None
+        if p is None:
+            QMessageBox.warning(self, "Matchmaking",
+                                "Pick the boy from the saved profiles.")
+            self._fill_profile_combo(self.kuta_boy_combo, "Pick a profile…")
+            return
+        b_chart = self._chart_from_profile(p)
 
         result = compute_kuta(
             g_chart.planet(Graha.MOON).longitude,
@@ -4376,7 +4441,18 @@ class MainWindow(QMainWindow):
         self.tr_sade_table.setAlternatingRowColors(True)
         self.tr_sade_table.setMaximumHeight(150)
         layout.addWidget(self.tr_sade_table, stretch=1)
-        return w
+        from jhora.calc.tab_facts import transit_facts
+        from jhora.ui.table_summary_widget import TabSummaryPanel
+        self.transit_summary = TabSummaryPanel(
+            narrative_store.TRANSIT, "current transits",
+            "Cover the favourable and unfavourable transits, the changes "
+            "coming in the next 30 days and the Saturn phase.",
+            transit_facts, ai_engine_factory=self._get_ai_engine)
+        self.transit_ai_btn = QPushButton("✦ AI Summary")
+        self.transit_ai_btn.setToolTip("AI summary of the current transits")
+        self.transit_ai_btn.clicked.connect(self.transit_summary.summarise)
+        return self._tab_with_summary(w, self.transit_summary,
+                                      self.transit_ai_btn)
 
     def _populate_transit_table(self, cd: ChartData):
         from datetime import date as _date
@@ -4470,7 +4546,20 @@ class MainWindow(QMainWindow):
         side.addWidget(self.ch_kota_text)
         body.addLayout(side, stretch=1)
         layout.addLayout(body, stretch=1)
-        return w
+        from jhora.calc.tab_facts import chakra_facts
+        from jhora.ui.table_summary_widget import TabSummaryPanel
+        self.chakra_summary = TabSummaryPanel(
+            narrative_store.CHAKRA, "Sarvatobhadra and Kota chakras",
+            "Say which vedha nakshatras are struck by transiting planets "
+            "now and whether those planets are benefics or malefics, and "
+            "what the Kota Chakra shows.",
+            lambda cd: chakra_facts(cd, self.ch_ref_combo.currentIndex()),
+            ai_engine_factory=self._get_ai_engine)
+        self.chakra_ai_btn = QPushButton("✦ AI Summary")
+        self.chakra_ai_btn.setToolTip("AI summary of the chakras")
+        self.chakra_ai_btn.clicked.connect(self.chakra_summary.summarise)
+        return self._tab_with_summary(w, self.chakra_summary,
+                                      self.chakra_ai_btn)
 
     def _populate_chakra_tab(self, cd: ChartData):
         from jhora.types.nakshatra import Nakshatra
