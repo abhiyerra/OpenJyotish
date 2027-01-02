@@ -5,6 +5,8 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
 ## Unreleased
 
 ### Added
+- A + button beside PROFILES in the sidebar starts a new profile: a
+  blank Birth Data form with nothing selected, ready for Save Profile.
 - Chart Reading page: nine topic cards for the profile selected in the sidebar
   (Personality/Lagna, True Essence/Moon, External Persona/Sun, Karmic
   Blueprint/Rahu-Ketu, then Mars, Mercury, Venus, Jupiter, Saturn). Each

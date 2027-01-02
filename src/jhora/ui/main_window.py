@@ -14,7 +14,7 @@ from PyQt6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox, Q
                              QSlider, QSpinBox, QSplitter,
                              QStackedWidget, QTableWidget, QTableWidgetItem,
                              QTabWidget, QTextEdit,
-                             QTimeEdit, QVBoxLayout, QWidget)
+                             QTimeEdit, QToolButton, QVBoxLayout, QWidget)
 
 from jhora.ai.engine import DEFAULT_PROVIDER, PROVIDERS, AiConfig, AiEngine
 from jhora.ui.fonts import mono_family, mono_font, ui_font
@@ -801,9 +801,24 @@ class MainWindow(QMainWindow):
         lay = QVBoxLayout(panel)
         lay.setContentsMargins(0, 8, 0, 0)
         lay.setSpacing(2)
+        # Header row: PROFILES ............ [+]
+        header_row = QFrame()
+        header_row.setObjectName("profileHeader")
+        hl = QHBoxLayout(header_row)
+        hl.setContentsMargins(0, 0, 10, 0)
+        hl.setSpacing(0)
         header = QLabel("PROFILES")
-        header.setObjectName("sectionLbl")
-        lay.addWidget(header)
+        header.setObjectName("profileHeaderLbl")
+        hl.addWidget(header)
+        hl.addStretch(1)
+        self.profile_add_btn = QToolButton()
+        self.profile_add_btn.setObjectName("profileAddBtn")
+        self.profile_add_btn.setText("+")
+        self.profile_add_btn.setToolTip("New profile: a blank Birth Data form")
+        self.profile_add_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.profile_add_btn.clicked.connect(self._start_new_profile)
+        hl.addWidget(self.profile_add_btn)
+        lay.addWidget(header_row)
         self.profile_list = QListWidget()
         self.profile_list.setObjectName("profiles")
         # Shrinks (and scrolls) before the nav list has to on short windows.
@@ -814,7 +829,7 @@ class MainWindow(QMainWindow):
         self.profile_list.itemActivated.connect(self._on_profile_selected)
         lay.addWidget(self.profile_list, 1)
         self.profile_empty = QLabel(
-            "No profiles yet.\nEnter birth data and\nclick Save Profile.")
+            "No profiles yet.\nClick + or enter birth\ndata and Save Profile.")
         self.profile_empty.setObjectName("profileEmpty")
         lay.addWidget(self.profile_empty)
         self._refresh_profiles()
@@ -984,6 +999,18 @@ class MainWindow(QMainWindow):
         self._fill_form_from_profile(p)
         self._on_calculate(land_on_chart=False)  # stay on the current page
         self.statusBar().showMessage(f"Loaded profile: {p.name}")
+
+    def _start_new_profile(self):
+        """Sidebar + : a fresh Person on the Birth Data page."""
+        self._current_profile_id = None
+        self._set_form_profile_type(profile_store.PERSON)
+        self.name_input.clear()
+        self._refresh_profiles()  # nothing selected in the list
+        self.nav_list.setCurrentRow(0)
+        self.name_input.setFocus()
+        self.setWindowTitle("OpenJyotish — Vedic Astrology")
+        self.statusBar().showMessage(
+            "New profile: enter the name and birth data, then Save Profile.")
 
     def _on_profile_save(self):
         name = self.name_input.text().strip()

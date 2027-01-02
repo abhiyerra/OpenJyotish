@@ -447,3 +447,29 @@ def test_first_version_type_keys_still_load():
     row = get_db().execute("SELECT profile_type FROM charts WHERE id = ?",
                            (pid,)).fetchone()
     assert row[0] == "nation"
+
+
+def test_sidebar_plus_starts_a_new_profile():
+    from PyQt6.QtWidgets import QApplication
+    from jhora.io import profiles as ps
+    from jhora.ui.main_window import MainWindow
+    app = QApplication.instance() or QApplication([])  # noqa: F841
+    win = MainWindow()
+    try:
+        win.name_input.setText("Tester")
+        win._on_profile_save()
+        pid = win._current_profile_id
+        assert pid is not None
+        win.nav_list.setCurrentRow(3)  # somewhere else
+        win.profile_add_btn.click()
+        assert win.nav_list.currentRow() == 0  # Birth Data
+        assert win.name_input.text() == ""
+        assert win._current_profile_id is None
+        assert win.profile_list.currentItem() is None
+        assert ps.get_profile(pid) is not None  # nothing deleted
+        win.name_input.setText("Second")
+        win._on_profile_save()
+        assert {p.name for p in ps.list_profiles()} == {"Tester", "Second"}
+    finally:
+        win.close()
+        win.deleteLater()

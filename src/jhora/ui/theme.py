@@ -51,6 +51,14 @@ QListWidget#nav::item:selected {{ background-color: {SIDEBAR_SEL};
 QLabel#sectionLbl {{ color: {DIM}; font-size: 10px; font-weight: bold;
                    letter-spacing: 1px; padding: 4px 22px 2px 22px;
                    border-top: 1px solid {BORDER}; }}
+QFrame#profileHeader {{ border-top: 1px solid {BORDER}; }}
+QLabel#profileHeaderLbl {{ color: {DIM}; font-size: 10px; font-weight: bold;
+                   letter-spacing: 1px; padding: 4px 22px 2px 22px; }}
+QToolButton#profileAddBtn {{ color: {DIM}; background: transparent;
+                   border: 1px solid transparent; border-radius: 4px;
+                   font-size: 15px; font-weight: bold; padding: 0px 5px; }}
+QToolButton#profileAddBtn:hover {{ color: {GOLD}; border-color: {BORDER};
+                   background-color: {BG_HOVER}; }}
 QListWidget#profiles {{ background-color: {SIDEBAR_BG}; border: none;
                        outline: none; padding: 2px 8px; }}
 QListWidget#profiles::item {{ color: {TEXT}; padding: 6px 14px;
