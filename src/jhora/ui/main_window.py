@@ -880,6 +880,7 @@ class MainWindow(QMainWindow):
         self.profile_empty.setVisible(not people)
         self.profile_list.setVisible(bool(people))
         self._update_profile_buttons()
+        self._refresh_compare_profiles()
 
     def _update_profile_buttons(self, *_):
         """Delete appears only when the Name matches a saved profile."""
@@ -1425,6 +1426,7 @@ class MainWindow(QMainWindow):
             self.chart_widget.set_chart_data(self.chart_data)
             self.cmp_chart_a.set_chart_data(self.chart_data)
             self.cmp_a_label.setText(f"A — {self._main_birth_label()}")
+            self._refresh_compare_profiles()  # A's profile is not a B
             self._update_planet_table()
             self._update_house_table()
             self._update_dasa_text()
@@ -6174,6 +6176,19 @@ class MainWindow(QMainWindow):
         layout.setContentsMargins(8, 8, 8, 8)
         layout.setSpacing(8)
 
+        pick = QHBoxLayout()
+        pick.addWidget(QLabel("Compare with"))
+        self.cmp_profile_combo = QComboBox()
+        self.cmp_profile_combo.setMinimumWidth(220)
+        self.cmp_profile_combo.setToolTip(
+            "Pick another saved profile as chart B, or enter B by hand")
+        self.cmp_profile_combo.activated.connect(self._on_compare_profile)
+        pick.addWidget(self.cmp_profile_combo)
+        pick.addStretch()
+        layout.addLayout(pick)
+        self._cmp_profile = None  # the profile B was filled from
+        self._cmp_filling = False
+
         form = QHBoxLayout()
         form.addWidget(QLabel("B date"))
         self.cmp_date = QDateEdit()
@@ -6190,11 +6205,13 @@ class MainWindow(QMainWindow):
         form.addWidget(self.cmp_tz)
         form.addWidget(QLabel("Lat"))
         self.cmp_lat = QLineEdit()
-        self.cmp_lat.setMaximumWidth(70)
+        self.cmp_lat.setMinimumWidth(100)
+        self.cmp_lat.setMaximumWidth(120)
         form.addWidget(self.cmp_lat)
         form.addWidget(QLabel("Lon"))
         self.cmp_lon = QLineEdit()
-        self.cmp_lon.setMaximumWidth(70)
+        self.cmp_lon.setMinimumWidth(100)
+        self.cmp_lon.setMaximumWidth(120)
         form.addWidget(self.cmp_lon)
         self.cmp_copy_btn = QPushButton("Copy from A")
         self.cmp_copy_btn.clicked.connect(self._on_compare_copy_a)
@@ -6205,6 +6222,12 @@ class MainWindow(QMainWindow):
         form.addWidget(self.cmp_go_btn)
         form.addStretch()
         layout.addLayout(form)
+        # Editing B by hand detaches it from the picked profile.
+        self.cmp_date.dateChanged.connect(self._on_compare_manual_edit)
+        self.cmp_time.timeChanged.connect(self._on_compare_manual_edit)
+        for line in (self.cmp_tz, self.cmp_lat, self.cmp_lon):
+            line.textEdited.connect(self._on_compare_manual_edit)
+        self._refresh_compare_profiles()
 
         split = QSplitter(Qt.Orientation.Horizontal)
         left = QWidget()
@@ -6243,11 +6266,83 @@ class MainWindow(QMainWindow):
                 f"{self.lon_input.text().strip()}")
 
     def _on_compare_copy_a(self):
-        self.cmp_date.setDate(self.date_input.date())
-        self.cmp_time.setTime(self.time_input.time())
-        self.cmp_tz.setText(self.tz_input.text())
-        self.cmp_lat.setText(self.lat_input.text())
-        self.cmp_lon.setText(self.lon_input.text())
+        self._cmp_filling = True
+        try:
+            self.cmp_date.setDate(self.date_input.date())
+            self.cmp_time.setTime(self.time_input.time())
+            self.cmp_tz.setText(self.tz_input.text())
+            self.cmp_lat.setText(self.lat_input.text())
+            self.cmp_lon.setText(self.lon_input.text())
+        finally:
+            self._cmp_filling = False
+        self._set_compare_profile(None)
+
+    def _refresh_compare_profiles(self):
+        """Compare → "Compare with": every saved profile except chart A's,
+        after a "Manual entry" item. Keeps the picked profile if it still
+        exists."""
+        if not hasattr(self, "cmp_profile_combo"):
+            return
+        try:
+            people = profile_store.list_profiles()
+        except Exception:
+            people = []
+        keep = self._cmp_profile.id if self._cmp_profile else None
+        combo = self.cmp_profile_combo
+        combo.blockSignals(True)
+        combo.clear()
+        combo.addItem("Manual entry", None)
+        for p in people:
+            if p.id == self._current_profile_id:
+                continue
+            label = profile_store.profile_type(p.type).label
+            combo.addItem(f"{p.name}  ({label})", p.id)
+            combo.setItemData(
+                combo.count() - 1,
+                f"{p.year:04d}-{p.month:02d}-{p.day:02d} "
+                f"{p.hour:02d}:{p.minute:02d}"
+                + (f" · {p.city}" if p.city else ""),
+                Qt.ItemDataRole.ToolTipRole)
+        idx = combo.findData(keep) if keep is not None else -1
+        combo.setCurrentIndex(max(idx, 0))
+        combo.blockSignals(False)
+        if keep is not None and idx < 0:
+            self._cmp_profile = None  # deleted, or it is now chart A
+
+    def _set_compare_profile(self, p):
+        self._cmp_profile = p
+        combo = self.cmp_profile_combo
+        idx = combo.findData(p.id) if p is not None else 0
+        combo.blockSignals(True)
+        combo.setCurrentIndex(max(idx, 0))
+        combo.blockSignals(False)
+
+    def _on_compare_profile(self, index: int):
+        """A profile picked as B: fill B's fields from it and compare."""
+        pid = self.cmp_profile_combo.itemData(index)
+        if pid is None:
+            self._cmp_profile = None
+            return
+        p = profile_store.get_profile(int(pid))
+        if p is None:
+            self._refresh_compare_profiles()
+            return
+        self._cmp_filling = True
+        try:
+            self.cmp_date.setDate(QDate(p.year, p.month, p.day))
+            self.cmp_time.setTime(QTime(p.hour, p.minute, p.second))
+            self.cmp_tz.setText(p.tz)
+            self.cmp_lat.setText(f"{p.latitude:.4f}")
+            self.cmp_lon.setText(f"{p.longitude:.4f}")
+        finally:
+            self._cmp_filling = False
+        self._cmp_profile = p
+        if self.chart_data is not None:
+            self._on_compare()
+
+    def _on_compare_manual_edit(self, *_):
+        if not self._cmp_filling and self._cmp_profile is not None:
+            self._set_compare_profile(None)
 
     def _on_compare(self):
         if not self.chart_data:
@@ -6270,21 +6365,28 @@ class MainWindow(QMainWindow):
         qd = self.cmp_date.date()
         qt = self.cmp_time.time()
         hour = qt.hour() + qt.minute() / 60.0 + qt.second() / 3600.0
-        sex_val = "Male" if self.sex_male.isChecked() else "Female"
+        p = self._cmp_profile
+        if p is not None:  # B is a saved profile: use its own settings
+            sex_val = p.sex if p.is_individual else ""
+            ayanamsa, nodes = p.ayanamsa or "lahiri", p.nodes or "mean"
+        else:
+            sex_val = "Male" if self.sex_male.isChecked() else "Female"
+            ayanamsa = self.ayanamsa_combo.currentText().lower()
+            nodes = self.nodes_combo.currentText()
         try:
             cd_b = self.builder.build(
                 year=qd.year(), month=qd.month(), day=qd.day(),
                 hour=hour, lat=lat, lon=lon, tz=tz,
-                ayanamsa=self.ayanamsa_combo.currentText().lower(),
-                nodes=self.nodes_combo.currentText(), sex=sex_val)
+                ayanamsa=ayanamsa, nodes=nodes, sex=sex_val)
         except Exception as exc:
             QMessageBox.warning(self, "Compare Failed", str(exc))
             return
         self.cmp_chart_a.set_chart_data(self.chart_data)
         self.cmp_a_label.setText(f"A — {self._main_birth_label()}")
         self.cmp_chart_b.set_chart_data(cd_b)
+        who = f"{p.name} · " if p is not None else ""
         self.cmp_b_label.setText(
-            f"B — {qd.year():04d}-{qd.month():02d}-{qd.day():02d} "
+            f"B — {who}{qd.year():04d}-{qd.month():02d}-{qd.day():02d} "
             f"{qt.hour():02d}:{qt.minute():02d} {tz} {lat_s} {lon_s}")
 
     # --- Consolidated View (three-column layout) ---

@@ -5,6 +5,9 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
 ## Unreleased
 
 ### Added
+- Birth Data → Compare: a "Compare with" menu of the other saved profiles.
+  Picking one fills chart B from it (with its own sex, ayanamsa and nodes)
+  and compares right away. "Manual entry" keeps typing B by hand.
 - Chart & Varga → Yogas: click a yoga for a short AI summary under the
   table (how it forms here, what it brings, its strength, when it is
   felt), written only from the detected yoga and its planets'

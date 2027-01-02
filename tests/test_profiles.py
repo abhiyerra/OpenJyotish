@@ -293,6 +293,46 @@ class TestGui:
         assert window.birth_tabs.tabText(
             window.birth_tabs.currentIndex()) == "Chart View"
 
+    def test_compare_picks_another_profile_as_b(self, window):
+        from PyQt6.QtCore import QDate, QTime
+        _fill(window, "Ravi")
+        window.profile_save_btn.click()
+        ravi = window._current_profile_id
+        # A second profile (a male, different date and place).
+        window._start_new_profile()
+        window.name_input.setText("Sita")
+        window.date_input.setDate(QDate(1985, 11, 2))
+        window.time_input.setTime(QTime(6, 15, 30))
+        window.tz_input.setText("+0100")
+        window.lat_input.setText("45.4100")
+        window.lon_input.setText("11.8800")
+        window.sex_male.setChecked(True)
+        window.profile_save_btn.click()
+        sita = window._current_profile_id
+        combo = window.cmp_profile_combo
+        # Chart A is Sita: only the other profile is offered.
+        assert [combo.itemText(i) for i in range(combo.count())] == [
+            "Manual entry", "Ravi  (Person)"]
+        window._load_profile(sita)
+        window._on_calculate(land_on_chart=False)
+        combo.setCurrentIndex(1)
+        combo.activated.emit(1)
+        assert window.cmp_date.date() == QDate(1970, 4, 4)
+        assert window.cmp_time.time() == QTime(17, 48, 20)
+        assert window.cmp_tz.text() == "+0530"
+        assert window.cmp_lat.text() == "13.0827"
+        cd_b = window.cmp_chart_b.chart_data
+        assert cd_b is not None and cd_b.sex == "Female"  # Ravi's own
+        assert window.cmp_b_label.text().startswith("B — Ravi · 1970-04-04")
+        # Editing B by hand goes back to Manual entry.
+        window.cmp_lat.textEdited.emit("13.1")
+        assert combo.currentIndex() == 0
+        assert window._cmp_profile is None
+        # Loading Ravi as A removes Ravi from the B list.
+        window._load_profile(ravi)
+        assert [combo.itemText(i) for i in range(combo.count())] == [
+            "Manual entry", "Sita  (Person)"]
+
     def test_delete_removes_from_sidebar(self, window, auto_yes):
         _fill(window)
         window.profile_save_btn.click()
