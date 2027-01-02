@@ -41,9 +41,9 @@ def test_invalid_fields_give_none(tz, lat, lon):
 
 def test_example_command_adds_only_non_defaults():
     bd = "2000-01-01 00:00:00 +0000 51.5 -0.12"
-    assert example_command(bd) == f'openjyotish chart "{bd}"'
+    assert example_command(bd) == f'jyotishraksa chart "{bd}"'
     assert example_command(bd, "Raman", "true") == \
-        f'openjyotish chart "{bd}" --ayanamsa raman --nodes true'
+        f'jyotishraksa chart "{bd}" --ayanamsa raman --nodes true'
 
 
 def test_example_command_runs(monkeypatch):
@@ -81,7 +81,7 @@ def test_gui_box_tracks_the_form(window):
     assert window.cli_birthdata.text() == \
         "1990-01-15 08:30:05 -0500 40.7128 -74.0060"
     assert window.cli_example.text() == \
-        'openjyotish chart "1990-01-15 08:30:05 -0500 40.7128 -74.0060"'
+        'jyotishraksa chart "1990-01-15 08:30:05 -0500 40.7128 -74.0060"'
     window.nodes_combo.setCurrentText("true")
     assert window.cli_example.text().endswith("--nodes true")
 

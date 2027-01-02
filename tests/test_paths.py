@@ -29,7 +29,7 @@ def test_user_data_dir_frozen(monkeypatch, tmp_path):
         assert str(paths.user_data_dir()).startswith(str(tmp_path))
     else:
         d = paths.user_data_dir()
-        assert d.name == "OpenJyotish"
+        assert d.name in ("JyotishRaksa", "OpenJyotish")
 
 
 def test_default_ephe_path_dev_only():
@@ -40,3 +40,38 @@ def test_default_ephe_path_dev_only():
 def test_tzdata_available():
     import zoneinfo
     assert zoneinfo.ZoneInfo("Europe/Rome") is not None
+
+
+def _fake_home(monkeypatch, tmp_path):
+    import jhora.paths as paths
+    monkeypatch.setattr(paths, "_data_base", lambda: tmp_path)
+    return paths
+
+
+def test_new_name_when_nothing_exists(monkeypatch, tmp_path):
+    paths = _fake_home(monkeypatch, tmp_path)
+    assert paths.user_data_dir() == tmp_path / "JyotishRaksa"
+    assert paths.migrate_legacy_data_dir() == tmp_path / "JyotishRaksa"
+    assert not (tmp_path / "JyotishRaksa").exists()  # nothing to move
+
+
+def test_legacy_folder_is_read_then_moved(monkeypatch, tmp_path):
+    paths = _fake_home(monkeypatch, tmp_path)
+    old = tmp_path / "OpenJyotish"
+    (old / "ephe").mkdir(parents=True)
+    (old / "jhora.db").write_text("db")
+    assert paths.user_data_dir() == old  # still readable before the move
+    assert paths.migrate_legacy_data_dir() == tmp_path / "JyotishRaksa"
+    new = tmp_path / "JyotishRaksa"
+    assert (new / "jhora.db").read_text() == "db" and (new / "ephe").is_dir()
+    assert not old.exists()
+    assert paths.user_data_dir() == new
+
+
+def test_existing_new_folder_wins(monkeypatch, tmp_path):
+    paths = _fake_home(monkeypatch, tmp_path)
+    (tmp_path / "OpenJyotish").mkdir()
+    (tmp_path / "JyotishRaksa").mkdir()
+    assert paths.user_data_dir() == tmp_path / "JyotishRaksa"
+    paths.migrate_legacy_data_dir()
+    assert (tmp_path / "OpenJyotish").exists()  # never overwritten

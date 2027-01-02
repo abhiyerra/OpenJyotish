@@ -37,7 +37,7 @@ def example_command(birthdata: str, ayanamsa: str = "lahiri",
                     nodes: str = "mean", command: str = "chart") -> str:
     """A runnable command for the birth data, with only non-default
     calculation options."""
-    cmd = f'openjyotish {command} "{birthdata}"'
+    cmd = f'jyotishraksa {command} "{birthdata}"'
     if ayanamsa and ayanamsa.lower() != "lahiri":
         cmd += f" --ayanamsa {ayanamsa.lower()}"
     if nodes and nodes.lower() != "mean":

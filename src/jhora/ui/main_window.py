@@ -105,7 +105,7 @@ class MainWindow(QMainWindow):
         self._load_profile(pid)
 
     def _init_ui(self):
-        self.setWindowTitle("OpenJyotish — Vedic Astrology")
+        self.setWindowTitle("JyotishRaksa — Vedic Astrology")
         self.setMinimumSize(1100, 760)
         self.setStyleSheet(STYLE)
 
@@ -742,7 +742,7 @@ class MainWindow(QMainWindow):
         lay.setContentsMargins(0, 0, 0, 0)
         lay.setSpacing(0)
 
-        brand = QLabel("☸ OpenJyotish")
+        brand = QLabel("☸ JyotishRaksa")
         brand.setObjectName("brand")
         lay.addWidget(brand)
         sub = QLabel("Vedic Astrology Toolkit")
@@ -802,7 +802,7 @@ class MainWindow(QMainWindow):
         self.cli_birthdata.setReadOnly(True)
         self.cli_birthdata.setFont(mono)
         self.cli_birthdata.setToolTip(
-            "Paste this as the birth data argument of any openjyotish "
+            "Paste this as the birth data argument of any jyotishraksa "
             "command")
         row.addWidget(self.cli_birthdata, 1)
         self.cli_copy_btn = QPushButton("Copy")
@@ -1052,7 +1052,7 @@ class MainWindow(QMainWindow):
             idx = combo.findText(value or "", Qt.MatchFlag.MatchFixedString)
             if idx >= 0:
                 combo.setCurrentIndex(idx)
-        self.setWindowTitle(f"OpenJyotish — {p.name}")
+        self.setWindowTitle(f"JyotishRaksa — {p.name}")
 
     def _on_profile_selected(self, item: QListWidgetItem):
         profile_id = item.data(Qt.ItemDataRole.UserRole)
@@ -1091,7 +1091,7 @@ class MainWindow(QMainWindow):
         self.nav_list.setCurrentRow(NAV_BIRTH_DATA)
         self.birth_tabs.setCurrentIndex(0)  # the form, not Reading
         self.name_input.setFocus()
-        self.setWindowTitle("OpenJyotish — Vedic Astrology")
+        self.setWindowTitle("JyotishRaksa — Vedic Astrology")
         self.statusBar().showMessage(
             "New profile: enter the name and birth data, then Save Profile.")
 
@@ -1147,7 +1147,7 @@ class MainWindow(QMainWindow):
             self.tldr.attach_profile(profile_id)
             self.dasa_reading.attach_profile(profile_id)
             self.yearly_horoscope.attach_profile(profile_id)
-        self.setWindowTitle(f"OpenJyotish — {p.name}")
+        self.setWindowTitle(f"JyotishRaksa — {p.name}")
         verb = "Updated" if existing is not None else "Saved"
         self.statusBar().showMessage(f"{verb} profile: {p.name}")
 
@@ -1252,7 +1252,7 @@ class MainWindow(QMainWindow):
         if data.name:
             self.name_input.setText(data.name)
         self.current_file = filepath
-        self.setWindowTitle(f"OpenJyotish — {data.name}")
+        self.setWindowTitle(f"JyotishRaksa — {data.name}")
         if filepath:
             self.statusBar().showMessage(f"Opened: {filepath}")
 
@@ -1277,7 +1277,7 @@ class MainWindow(QMainWindow):
                 latitude=lat, longitude=-lon,
                 city=city,
             )
-            self.setWindowTitle(f"OpenJyotish — {name}")
+            self.setWindowTitle(f"JyotishRaksa — {name}")
             self.statusBar().showMessage(f"Saved to database (ID: {chart_id})")
             self._refresh_profiles()
         except Exception as e:
@@ -5013,7 +5013,7 @@ class MainWindow(QMainWindow):
         if data.get("city"):
             self.city_input.setText(data["city"])
         self._set_form_profile_type(data.get("profile_type"))
-        self.setWindowTitle(f"OpenJyotish — {data['name']}")
+        self.setWindowTitle(f"JyotishRaksa — {data['name']}")
 
     def _on_chart_browse(self):
         charts = list_charts()

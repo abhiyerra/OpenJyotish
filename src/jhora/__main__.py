@@ -4,6 +4,9 @@ import sys
 
 
 def main():
+    # The app was renamed from JyotishRaksa: move its data folder once.
+    from jhora.paths import migrate_legacy_data_dir
+    migrate_legacy_data_dir()
     if len(sys.argv) > 1 and sys.argv[1] == "--gui":
         sys.argv.pop(1)
         _run_gui()
@@ -17,7 +20,7 @@ def _run_gui():
     from jhora.ui.main_window import MainWindow
 
     app = QApplication(sys.argv)
-    app.setApplicationName("OpenJyotish")
+    app.setApplicationName("JyotishRaksa")
     app.setStyle("Fusion")
     window = MainWindow()
     window.showMaximized()

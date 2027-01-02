@@ -1,8 +1,8 @@
 # -*- mode: python ; coding: utf-8 -*-
-"""PyInstaller bundle: OpenJyotish GUI (windowed) + CLI (console).
+"""PyInstaller bundle: JyotishRaksa GUI (windowed) + CLI (console).
 
 Build on the target OS (binaries are platform-specific); CI builds Linux:
-    uv run --with pyinstaller pyinstaller packaging/OpenJyotish.spec
+    uv run --with pyinstaller pyinstaller packaging/JyotishRaksa.spec
 """
 
 import os
@@ -60,18 +60,18 @@ cli_pyz = PYZ(cli_analysis.pure, cli_analysis.zipped_data, cipher=block_cipher)
 gui_exe = EXE(
     gui_pyz, gui_analysis.scripts, [],
     exclude_binaries=True,
-    name="OpenJyotish",
+    name="JyotishRaksa",
     debug=False,
     strip=False,
     upx=False,
     console=False,
     disable_windowed_traceback=False,
 )
-# The GUI is "OpenJyotish"; on a case-insensitive filesystem (macOS by
-# default) a CLI named "openjyotish" would overwrite it in the same
+# The GUI is "JyotishRaksa"; on a case-insensitive filesystem (macOS by
+# default) a CLI named "jyotishraksa" would overwrite it in the same
 # folder, so only case-sensitive Linux gets the plain name.
-cli_name = "openjyotish" if sys.platform.startswith("linux") \
-    else "openjyotish-cli"
+cli_name = "jyotishraksa" if sys.platform.startswith("linux") \
+    else "jyotishraksa-cli"
 cli_exe = EXE(
     cli_pyz, cli_analysis.scripts, [],
     exclude_binaries=True,
@@ -88,15 +88,15 @@ coll = COLLECT(
     gui_analysis.datas, cli_analysis.datas,
     strip=False,
     upx=False,
-    name="OpenJyotish",
+    name="JyotishRaksa",
 )
 
 if sys.platform == "darwin":
     app = BUNDLE(
         coll,
-        name="OpenJyotish.app",
+        name="JyotishRaksa.app",
         icon=None,
-        bundle_identifier="com.openjyotish.app",
+        bundle_identifier="com.jyotishraksa.app",
         info_plist={
             "NSHighResolutionCapable": "True",
             "LSMinimumSystemVersion": "11.0",

@@ -19,7 +19,7 @@ class TestUv:
     def test_lockfile_is_tracked_next_to_pyproject(self):
         assert _exists("uv.lock")
         lock = _read("uv.lock")
-        assert 'name = "openjyotish"' in lock
+        assert 'name = "jyotishraksa"' in lock
 
     def test_dev_group_provides_pytest(self):
         project = tomllib.loads(_read("pyproject.toml"))
@@ -41,7 +41,7 @@ class TestUv:
 class TestLauncher:
     def test_run_sh_uses_uv_and_gui_command(self):
         text = _read("run.sh")
-        assert "uv run openjyotish gui" in text
+        assert "uv run jyotishraksa gui" in text
         assert "--gui" not in text
         assert os.access(os.path.join(REPO, "run.sh"), os.X_OK)
 
@@ -77,7 +77,7 @@ class TestWorkflows:
 class TestBundle:
     def test_no_windows_packaging(self):
         assert not _exists("packaging/windows")
-        spec = _read("packaging/OpenJyotish.spec")
+        spec = _read("packaging/JyotishRaksa.spec")
         assert "win32" not in spec
 
     def test_frozen_bundle_includes_glyph_fonts(self):
@@ -85,13 +85,13 @@ class TestBundle:
         names = os.listdir(fonts)
         assert "ZodiacFontFREE.ttf" in names
         assert any(n.lower().startswith("ofl") for n in names)
-        spec = _read("packaging/OpenJyotish.spec")
+        spec = _read("packaging/JyotishRaksa.spec")
         assert "ui\", \"assets" in spec or 'ui/assets' in spec
 
     def test_bundle_names_gui_and_cli(self):
-        spec = _read("packaging/OpenJyotish.spec")
-        assert 'name="OpenJyotish"' in spec
-        # Linux (case-sensitive) CLI is "openjyotish"; elsewhere it must
+        spec = _read("packaging/JyotishRaksa.spec")
+        assert 'name="JyotishRaksa"' in spec
+        # Linux (case-sensitive) CLI is "jyotishraksa"; elsewhere it must
         # not collide with the GUI binary.
-        assert '"openjyotish" if sys.platform.startswith("linux")' in spec
-        assert '"openjyotish-cli"' in spec
+        assert '"jyotishraksa" if sys.platform.startswith("linux")' in spec
+        assert '"jyotishraksa-cli"' in spec

@@ -1,3 +1,3 @@
 """
-Command-line interface for OpenJyotish.
+Command-line interface for JyotishRaksa.
 """

@@ -3,7 +3,7 @@ name: Publish PyPI
 # Publishes the sdist + wheel to PyPI on release tags using Trusted
 # Publishing (OIDC) — no API token stored. One-time setup by the owner:
 #   1. Create an account at https://pypi.org, log in.
-#   2. Register the project name `openjyotish`
+#   2. Register the project name `jyotishraksa`
 #      (https://pypi.org/manage/projects/ → Create).
 #   3. In the project: Settings → Publishing → Add a pending publisher:
 #      GitHub repository velteyn/OpenJyotish,
@@ -40,9 +40,9 @@ jobs:
         run: |
           version="$(uv run --no-project python -c "import tomllib; print(tomllib.load(open('pyproject.toml','rb'))['project']['version'])")"
           echo "version=${version}"
-          if curl -fsS "https://pypi.org/pypi/openjyotish/${version}/json" >/dev/null; then
+          if curl -fsS "https://pypi.org/pypi/jyotishraksa/${version}/json" >/dev/null; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "openjyotish ${version} is already published — skipping upload."
+            echo "jyotishraksa ${version} is already published — skipping upload."
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi

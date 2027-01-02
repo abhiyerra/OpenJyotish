@@ -1,4 +1,4 @@
-"""OpenJyotish UI theme — modern dark palette inspired by Vedic gold.
+"""JyotishRaksa UI theme — modern dark palette inspired by Vedic gold.
 
 Single source of truth for colors and the global stylesheet.
 Import `apply_theme(app)` to set the application-wide look.
@@ -210,7 +210,7 @@ QMessageBox QPushButton {{ background-color: {GOLD}; color: #14100a;
 
 
 def apply_theme(app) -> None:
-    """Apply the OpenJyotish theme to a QApplication."""
+    """Apply the JyotishRaksa theme to a QApplication."""
     from jhora.ui.fonts import ui_font
     app.setStyleSheet(STYLESHEET)
     # The platform UI font (a named family like "Segoe UI" is missing off

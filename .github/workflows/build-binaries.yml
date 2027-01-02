@@ -65,51 +65,52 @@ jobs:
           echo "version=${RAW#v}" >> "$GITHUB_OUTPUT"
 
       - name: PyInstaller bundle
-        run: uv run --no-dev --with pyinstaller pyinstaller packaging/OpenJyotish.spec --noconfirm
+        run: uv run --no-dev --with pyinstaller pyinstaller packaging/JyotishRaksa.spec --noconfirm
 
       - name: Smoke test (CLI boots)
         run: |
           # NOTE: no pipes here — `| head` SIGPIPEs the frozen binary into
           # a false failure.
-          ls dist/OpenJyotish/
-          test -f dist/OpenJyotish/OpenJyotish
-          test -f dist/OpenJyotish/openjyotish
-          timeout 300 ./dist/OpenJyotish/openjyotish --version
+          ls dist/JyotishRaksa/
+          test -f dist/JyotishRaksa/JyotishRaksa
+          test -f dist/JyotishRaksa/jyotishraksa
+          timeout 300 ./dist/JyotishRaksa/jyotishraksa --version
 
       - name: Linux tarball
         run: |
-          tar -czf "OpenJyotish-${{ steps.ver.outputs.version }}-Linux-x86_64.tar.gz" -C dist OpenJyotish
+          tar -czf "JyotishRaksa-${{ steps.ver.outputs.version }}-Linux-x86_64.tar.gz" -C dist JyotishRaksa
 
       - name: Debian package
         run: |
           V="${{ steps.ver.outputs.version }}"
           PKG="pkgroot"
           rm -rf "$PKG"
-          mkdir -p "$PKG/opt/openjyotish" "$PKG/usr/bin" \
+          mkdir -p "$PKG/opt/jyotishraksa" "$PKG/usr/bin" \
             "$PKG/usr/share/applications" "$PKG/DEBIAN"
-          cp -R dist/OpenJyotish/. "$PKG/opt/openjyotish/"
-          ln -s /opt/openjyotish/openjyotish "$PKG/usr/bin/openjyotish"
-          ln -s /opt/openjyotish/openjyotish "$PKG/usr/bin/jhora"
-          cat > "$PKG/usr/share/applications/openjyotish.desktop" <<EOF
+          cp -R dist/JyotishRaksa/. "$PKG/opt/jyotishraksa/"
+          ln -s /opt/jyotishraksa/jyotishraksa "$PKG/usr/bin/jyotishraksa"
+          ln -s /opt/jyotishraksa/jyotishraksa "$PKG/usr/bin/jhora"
+          ln -s /opt/jyotishraksa/jyotishraksa "$PKG/usr/bin/openjyotish"
+          cat > "$PKG/usr/share/applications/jyotishraksa.desktop" <<EOF
           [Desktop Entry]
-          Name=OpenJyotish
+          Name=JyotishRaksa
           Comment=Free Vedic astrology toolkit
-          Exec=/opt/openjyotish/OpenJyotish
+          Exec=/opt/jyotishraksa/JyotishRaksa
           Terminal=false
           Type=Application
           Categories=Education;Science;
           EOF
           cat > "$PKG/DEBIAN/control" <<EOF
-          Package: openjyotish
+          Package: jyotishraksa
           Version: $V
           Section: science
           Priority: optional
           Architecture: amd64
-          Maintainer: OpenJyotish Contributors <https://github.com/velteyn/OpenJyotish>
+          Maintainer: JyotishRaksa Contributors <https://github.com/velteyn/OpenJyotish>
           Description: Free open-source Vedic astrology toolkit
            GUI and CLI for Jyotish charts, dasas, transits and AI readings.
           EOF
-          dpkg-deb --build "$PKG" "OpenJyotish-${V}-Linux-amd64.deb"
+          dpkg-deb --build "$PKG" "JyotishRaksa-${V}-Linux-amd64.deb"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
@@ -117,8 +118,8 @@ jobs:
           if-no-files-found: error
           name: binaries-linux
           path: |
-            OpenJyotish-*.tar.gz
-            OpenJyotish-*.deb
+            JyotishRaksa-*.tar.gz
+            JyotishRaksa-*.deb
 
   attach-release:
     needs: build
@@ -149,7 +150,7 @@ jobs:
           # Create the release on first use (replaces the old release.yml).
           gh release view "$tag" --repo "${{ github.repository }}" >/dev/null 2>&1 || \
             gh release create "$tag" --repo "${{ github.repository }}" \
-              --title "OpenJyotish $tag" --generate-notes --verify-tag
+              --title "JyotishRaksa $tag" --generate-notes --verify-tag
           mapfile -t files < <(find to-release -type f)
           gh release upload "${{ steps.tag.outputs.tag }}" "${files[@]}" \
             --repo "${{ github.repository }}" --clobber

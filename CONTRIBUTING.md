@@ -1,6 +1,6 @@
-# Contributing to OpenJyotish
+# Contributing to JyotishRaksa
 
-Thanks for your interest in contributing. OpenJyotish is a free, open-source
+Thanks for your interest in contributing. JyotishRaksa is a free, open-source
 Vedic astrology toolkit — we welcome fixes, features, and documentation.
 
 ## Quick Start
@@ -11,7 +11,7 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then:
 git clone https://github.com/velteyn/OpenJyotish.git
 cd OpenJyotish
 uv sync                           # .venv with locked deps + pytest
-uv run openjyotish download-ephe  # ephemeris (not in git)
+uv run jyotishraksa download-ephe  # ephemeris (not in git)
 ```
 
 Add or change a dependency with `uv add <pkg>` (or edit `pyproject.toml`

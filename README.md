@@ -1,4 +1,6 @@
-# OpenJyotish — Free Vedic Astrology Toolkit
+# JyotishRaksa — Free Vedic Astrology Toolkit
+
+*Formerly OpenJyotish. The `openjyotish` command still works as an alias.*
 
 Free, open-source, cross-platform Vedic astrology software.  
 **CLI** + **GUI** (PyQt6). AI-powered readings via local LLMs.
@@ -18,7 +20,7 @@ Free, open-source, cross-platform Vedic astrology software.
 
 ### From source with uv (Linux and macOS)
 
-OpenJyotish uses [uv](https://docs.astral.sh/uv/) for its environment and
+JyotishRaksa uses [uv](https://docs.astral.sh/uv/) for its environment and
 dependencies. Install uv once
 ([instructions](https://docs.astral.sh/uv/getting-started/installation/)),
 then:
@@ -27,20 +29,20 @@ then:
 git clone https://github.com/velteyn/OpenJyotish.git
 cd OpenJyotish
 uv sync                    # creates .venv with the locked dependencies
-uv run openjyotish gui     # or ./run.sh
+uv run jyotishraksa gui     # or ./run.sh
 ```
 
 uv uses Python 3.15 (pinned in `.python-version`) and downloads it if you
 don't have it; any Python 3.11+ still works. Run any
-command through uv (`uv run openjyotish chart "…"`), or put `openjyotish`
+command through uv (`uv run jyotishraksa chart "…"`), or put `jyotishraksa`
 on your PATH with `uv tool install .` so the examples below work as
 written.
 
 Ephemeris data (2 files, ~1 MB) is offered as a one-time download on
 your first Calculate (or Settings → Ephemeris → Download, or
-`uv run openjyotish download-ephe`). Your own textbook `.txt` files go
+`uv run jyotishraksa download-ephe`). Your own textbook `.txt` files go
 in the books folder inside your per-user data directory (Settings → Knowledge →
-"Import books…" or `openjyotish knowledge-import f.txt`), then
+"Import books…" or `jyotishraksa knowledge-import f.txt`), then
 Build/Rebuild the Vector DB. The public repo ships a clean database
 (schema + city atlas, no book texts): your library stays yours. Out of
 the box you still get a working library: our 10-chapter OpenJyotish
@@ -58,46 +60,46 @@ ephemeris data:
 
 | File | Install |
 |------|---------|
-| `OpenJyotish-<ver>-Linux-amd64.deb` | `sudo dpkg -i …` (menu entry + `openjyotish` CLI) |
-| `OpenJyotish-<ver>-Linux-x86_64.tar.gz` | unpack anywhere; run `OpenJyotish` (GUI) or `openjyotish` (CLI) |
+| `JyotishRaksa-<ver>-Linux-amd64.deb` | `sudo dpkg -i …` (menu entry + `jyotishraksa` CLI) |
+| `JyotishRaksa-<ver>-Linux-x86_64.tar.gz` | unpack anywhere; run `JyotishRaksa` (GUI) or `jyotishraksa` (CLI) |
 
 ## One-Minute Examples
 
 ```bash
 # Get your chart
-openjyotish chart "1973-03-14 14:55 +0100 45.41 11.88"
+jyotishraksa chart "1973-03-14 14:55 +0100 45.41 11.88"
 
 # Everything at a glance (AI-friendly JSON)
-openjyotish analyze "1973-03-14 14:55 +0100 45.41 11.88"
+jyotishraksa analyze "1973-03-14 14:55 +0100 45.41 11.88"
 
 # Current dasa period
-openjyotish dasa-timeline "1973-03-14 14:55 +0100 45.41 11.88"
+jyotishraksa dasa-timeline "1973-03-14 14:55 +0100 45.41 11.88"
 
 # Choghadiya — auspicious/inauspicious time slots for today
-openjyotish choghadiya --lat 28.61 --lon 77.21 --tz 5.5
+jyotishraksa choghadiya --lat 28.61 --lon 77.21 --tz 5.5
 
 # Strengths
-openjyotish shadbala --bhava --vimsopaka "birthdata"
+jyotishraksa shadbala --bhava --vimsopaka "birthdata"
 
 # Prediction (Tithi Pravesha)
-openjyotish tithi-pravesha "birthdata"
+jyotishraksa tithi-pravesha "birthdata"
 
 # Matchmaking
-openjyotish kuta "girl_birthdata" "boy_birthdata"
+jyotishraksa kuta "girl_birthdata" "boy_birthdata"
 
 # AI interpretation (defaults to the Claude Code CLI; or Codex, Ollama, …)
 # Full guide: https://github.com/velteyn/OpenJyotish/wiki/AI-Complete-Guide
-openjyotish ai "birthdata"                      # claude-cli
-openjyotish ai "birthdata" --provider ollama
-openjyotish ai "birthdata" --provider codex-cli
-openjyotish teach "How do I read my 7th house?" --chart "birthdata"
+jyotishraksa ai "birthdata"                      # claude-cli
+jyotishraksa ai "birthdata" --provider ollama
+jyotishraksa ai "birthdata" --provider codex-cli
+jyotishraksa teach "How do I read my 7th house?" --chart "birthdata"
 
 # Any coding agent (Claude Code, opencode, …): export once, ask anything
 # Example: docs/AI-AGENT-FORTUNE.md
-openjyotish analyze "1990-01-15 17:30 +0530 12.9716 77.5946" > chart.json
+jyotishraksa analyze "1990-01-15 17:30 +0530 12.9716 77.5946" > chart.json
 
 # Launch desktop app
-./run.sh      # same as: uv run openjyotish gui
+./run.sh      # same as: uv run jyotishraksa gui
 ```
 
 ## Birth Data Format
@@ -115,7 +117,7 @@ All commands accept birth data as: `"YYYY-MM-DD HH:MM TZ LAT LON"`
 
 ## GUI
 
-`uv run openjyotish gui` or `./run.sh` — 13 main categories with sub-tabs:
+`uv run jyotishraksa gui` or `./run.sh` — 13 main categories with sub-tabs:
 
 | Category | Contains |
 |----------|----------|
@@ -200,21 +202,21 @@ loader steps (plus the `--provider`/`--model`/`--url` setting) are in
 One command, everything computed. Pipe to AI agents, `jq`, or Python:
 
 ```bash
-openjyotish analyze "birthdata"
+jyotishraksa analyze "birthdata"
 # → 10KB JSON — 21 sections, every calculation
 
 # Pipe it around
-openjyotish analyze "..." | jq '.planets.Su.house'
-openjyotish analyze "..." | jq '.dasa.mahadashas[] | select(.current)'
-openjyotish analyze "..." | jq '.dasa.systems'   # current MD in every dasa system
-openjyotish analyze "..." | jq '.choghadiya.current'   # current Choghadiya slot
-openjyotish analyze "..." | jq '.muhurta_adjuncts.chandra_bala'   # daily adjunct grades
+jyotishraksa analyze "..." | jq '.planets.Su.house'
+jyotishraksa analyze "..." | jq '.dasa.mahadashas[] | select(.current)'
+jyotishraksa analyze "..." | jq '.dasa.systems'   # current MD in every dasa system
+jyotishraksa analyze "..." | jq '.choghadiya.current'   # current Choghadiya slot
+jyotishraksa analyze "..." | jq '.muhurta_adjuncts.chandra_bala'   # daily adjunct grades
 ```
 
 ```python
 import json, subprocess
 data = json.loads(subprocess.run(
-    ["openjyotish", "analyze", birthdata], capture_output=True, text=True
+    ["jyotishraksa", "analyze", birthdata], capture_output=True, text=True
 ).stdout)
 ```
 

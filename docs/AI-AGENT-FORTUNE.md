@@ -1,12 +1,12 @@
 # Read your future with any AI coding agent
 
-OpenJyotish computes. Any AI agent reads. The engine owns every fact;
+JyotishRaksa computes. Any AI agent reads. The engine owns every fact;
 the agent owns only wording.
 
 ## 1. Export your chart once
 
 ```bash
-openjyotish analyze "1990-01-15 17:30 +0530 12.9716 77.5946" > chart.json
+jyotishraksa analyze "1990-01-15 17:30 +0530 12.9716 77.5946" > chart.json
 ```
 
 That file holds 32 sections: planets, lagna, nakshatras, Vimshottari,
@@ -36,10 +36,10 @@ Any LLM chat: attach `chart.json` and paste the same prompt.
 ## 3. Rules for a credible reading
 
 - Dates and positions come from `chart.json` only, never from memory.
-- Wording is assistance; facts are engine output (`openjyotish dasa`,
+- Wording is assistance; facts are engine output (`jyotishraksa dasa`,
   `transit-search`, `yogas` re-check anything quoted).
 - Tradition: Parasara mainstream (SJC/Rath, K.N. Rao, Raman, PVR).
   Name the rule behind each claim (e.g. Yogakaraka, Sade-Sati phase).
 
-Built-in alternative (needs Ollama/LM Studio): `openjyotish ai "birthdata"`.
+Built-in alternative (needs Ollama/LM Studio): `jyotishraksa ai "birthdata"`.
 Full guide: https://github.com/velteyn/OpenJyotish/wiki/AI-Complete-Guide

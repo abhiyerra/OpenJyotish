@@ -1,5 +1,5 @@
 """
-OpenJyotish — Vedic astrology calculator
+JyotishRaksa — Vedic astrology calculator
 """
 
 __version__ = "1.12.0"

@@ -25,16 +25,47 @@ def resource_path(*parts: str) -> Path:
     return base.joinpath(*parts)
 
 
-def user_data_dir(appname: str = "OpenJyotish") -> Path:
-    """Writable per-user directory for the database and user files."""
+APP_NAME = "JyotishRaksa"
+#: The app's earlier name: its data folder is moved to the new one.
+LEGACY_APP_NAME = "OpenJyotish"
+
+
+def _data_base() -> Path:
     if os.name == "nt":
-        base = Path(os.environ.get("APPDATA", str(Path.home())))
-    elif sys.platform == "darwin":
-        base = Path.home() / "Library" / "Application Support"
-    else:
-        base = Path(os.environ.get("XDG_DATA_HOME",
-                                   str(Path.home() / ".local" / "share")))
-    return base / appname
+        return Path(os.environ.get("APPDATA", str(Path.home())))
+    if sys.platform == "darwin":
+        return Path.home() / "Library" / "Application Support"
+    return Path(os.environ.get("XDG_DATA_HOME",
+                               str(Path.home() / ".local" / "share")))
+
+
+def user_data_dir(appname: str = APP_NAME) -> Path:
+    """Writable per-user directory for the database and user files.
+
+    Until :func:`migrate_legacy_data_dir` has moved it, an existing folder
+    from the app's earlier name (OpenJyotish) is used, so nothing is lost.
+    """
+    base = _data_base()
+    new = base / appname
+    if appname == APP_NAME and not new.exists():
+        old = base / LEGACY_APP_NAME
+        if old.is_dir():
+            return old
+    return new
+
+
+def migrate_legacy_data_dir() -> Path:
+    """Move the OpenJyotish data folder (database, ephemeris, books) to
+    the JyotishRaksa one, once, at app start. If the move fails (another
+    drive, permissions) the old folder keeps being used."""
+    base = _data_base()
+    new, old = base / APP_NAME, base / LEGACY_APP_NAME
+    if not new.exists() and old.is_dir():
+        try:
+            old.rename(new)
+        except OSError:
+            return old
+    return new
 
 
 def default_ephe_path() -> Path | None:

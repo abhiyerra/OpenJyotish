@@ -24,7 +24,7 @@
 
 <!-- Steps to verify the change works -->
 ```bash
-openjyotish <command> "<birthdata>"
+jyotishraksa <command> "<birthdata>"
 ```
 
 ## Screenshots (if UI change)
