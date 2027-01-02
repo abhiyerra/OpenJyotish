@@ -56,11 +56,11 @@ sha256sum openjyotish-astrologer-lora-v1.tar.gz > openjyotish-astrologer-lora-v1
 
 # Create the release once (or reuse an existing tag), then upload the assets.
 gh release create astrologer-lora-v1 \
-    --repo velteyn/OpenJyotish \
+    --repo dharmaraksa/JyotishRaksa \
     --title "Astrologer LoRA v1" \
     --notes-file openjyotish-astrologer-lora-v1/MODEL_CARD.md
 gh release upload astrologer-lora-v1 \
-    --repo velteyn/OpenJyotish \
+    --repo dharmaraksa/JyotishRaksa \
     openjyotish-astrologer-lora-v1.tar.gz \
     openjyotish-astrologer-lora-v1.tar.gz.sha256 \
     openjyotish-astrologer-lora-v1/MODEL_CARD.md

@@ -26,8 +26,8 @@ dependencies. Install uv once
 then:
 
 ```bash
-git clone https://github.com/velteyn/OpenJyotish.git
-cd OpenJyotish
+git clone https://github.com/dharmaraksa/JyotishRaksa.git
+cd JyotishRaksa
 uv sync                    # creates .venv with the locked dependencies
 uv run jyotishraksa gui     # or ./run.sh
 ```
@@ -54,7 +54,7 @@ Learn cite real textbooks with zero setup.
 
 ### Linux binaries (no Python needed)
 
-Each [release](https://github.com/velteyn/OpenJyotish/releases) ships
+Each [release](https://github.com/dharmaraksa/JyotishRaksa/releases) ships
 ready-to-run Linux builds that include the app, glyph fonts and
 ephemeris data:
 

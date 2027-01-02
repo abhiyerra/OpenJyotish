@@ -8,8 +8,8 @@ Vedic astrology toolkit — we welcome fixes, features, and documentation.
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then:
 
 ```bash
-git clone https://github.com/velteyn/OpenJyotish.git
-cd OpenJyotish
+git clone https://github.com/dharmaraksa/JyotishRaksa.git
+cd JyotishRaksa
 uv sync                           # .venv with locked deps + pytest
 uv run jyotishraksa download-ephe  # ephemeris (not in git)
 ```
@@ -110,4 +110,4 @@ By contributing, you agree that your code will be licensed under the
 
 ## Questions?
 
-Open an issue on GitHub: https://github.com/velteyn/OpenJyotish/issues
+Open an issue on GitHub: https://github.com/dharmaraksa/JyotishRaksa/issues
