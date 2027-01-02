@@ -625,11 +625,10 @@ class MainWindow(QMainWindow):
         spec_sub.addTab(self._build_points_tab(), "Points && Maitri")
         self.page_stack.addWidget(spec_sub)
 
-        # 6. AI & Knowledge
+        # 6. AI & Learn
         ai_sub = QTabWidget()
         ai_sub.addTab(self._build_ai_chat_tab(), "AI Chat")
         ai_sub.addTab(self._build_ai_teacher_tab(), "AI Teacher")
-        ai_sub.addTab(self._build_knowledge_tab(), "Knowledge")
         self.page_stack.addWidget(ai_sub)
         # Built here (it reads the AI Chat provider widgets); shown on the
         # Settings page at the end of the sidebar.
@@ -653,6 +652,7 @@ class MainWindow(QMainWindow):
         # 10. Settings
         self.settings_tabs = QTabWidget()
         self.settings_tabs.addTab(ai_settings, "AI")
+        self.settings_tabs.addTab(self._build_knowledge_tab(), "Knowledge")
         self.page_stack.addWidget(self.settings_tabs)
 
         right_layout.addWidget(self.page_stack)

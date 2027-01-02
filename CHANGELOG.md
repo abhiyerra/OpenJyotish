@@ -31,6 +31,7 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
   share a small registry (`jhora.ai.cli_providers`).
 
 ### Changed
+- The Knowledge tab moved from AI & Learn to Settings (next to AI).
 - Chart & Varga merged into Birth Data: its tabs (Chart View, Compare,
   Planets, Houses & Chalit, Varga Charts, Yogas) follow Birth Data and
   Reading. Calculate lands on the Chart View tab.

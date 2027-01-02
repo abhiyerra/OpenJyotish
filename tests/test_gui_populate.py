@@ -1064,7 +1064,8 @@ def test_settings_page_holds_ai_settings(main_window):
     assert labels[-1].endswith("Settings")
     settings = main_window.page_stack.widget(len(labels) - 1)
     assert settings is main_window.settings_tabs
-    assert settings.tabText(0) == "AI"
+    assert [settings.tabText(i) for i in range(settings.count())] == [
+        "AI", "Knowledge"]
     ai_idx = next(i for i, t in enumerate(labels) if t.endswith("AI & Learn"))
     ai_page = main_window.page_stack.widget(ai_idx)
     assert "Settings" not in [ai_page.tabText(i)
@@ -1143,7 +1144,7 @@ def test_reading_tab_lives_on_birth_data(main_window):
     ai_idx = next(i for i, t in enumerate(labels) if t.endswith("AI & Learn"))
     ai_page = main_window.page_stack.widget(ai_idx)
     assert [ai_page.tabText(i) for i in range(ai_page.count())] == [
-        "AI Chat", "AI Teacher", "Knowledge"]
+        "AI Chat", "AI Teacher"]
 
 
 def test_reading_is_written_automatically(main_window):

@@ -39,7 +39,7 @@ written.
 Ephemeris data (2 files, ~1 MB) is offered as a one-time download on
 your first Calculate (or Tools → Ephemeris → Download, or
 `uv run openjyotish download-ephe`). Your own textbook `.txt` files go
-in the books folder inside your per-user data directory (Knowledge tab →
+in the books folder inside your per-user data directory (Settings → Knowledge →
 "Import books…" or `openjyotish knowledge-import f.txt`), then
 Build/Rebuild the Vector DB. The public repo ships a clean database
 (schema + city atlas, no book texts): your library stays yours. Out of
@@ -125,11 +125,11 @@ All commands accept birth data as: `"YYYY-MM-DD HH:MM TZ LAT LON"`
 | **Dasas** | Dasa Periods with interactive bar chart |
 | **Transits & Tajaka** | Transits, Tajaka & TP, Mundane, Chakras |
 | **Special** | Matchmaking, Prasna, Muhurta (incl. Choghadiya), Calendar, KP, Remedies, Points & Maitri (incl. Marana, Vaiseshikamsa) |
-| **AI & Learn** | AI Chat, AI Teacher, Knowledge |
+| **AI & Learn** | AI Chat, AI Teacher |
 | **Tools** | Ephemeris |
 | **Wheel** | Circular natal + transit bi-wheel (Lagna-left, glyphs, drishti) |
 | **Chart Reading** | Birth Chart: nine topic cards (Personality, True Essence, External Persona, Karmic Blueprint, Mars, Mercury, Venus, Jupiter, Saturn) for the selected profile, with AI readings saved to the profile |
-| **Settings** | AI (provider, model, context, vector DB) |
+| **Settings** | AI (provider, model, context, vector DB); Knowledge (books library, import, search) |
 
 **Getting started**: Fill form → "Find" city → "Now" button → "Calculate"
 

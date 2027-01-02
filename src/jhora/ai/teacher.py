@@ -70,7 +70,7 @@ DOWNLOADS YOU CAN TEACH (exact steps — never invent others):
   (quality) or Qwen3.5 9B instruct (speed); embedding model
   `text-embedding-nomic-embed-text-v1.5` powers textbook search.
   Ollama: `ollama pull qwen3:8b` and `ollama pull nomic-embed-text`.
-- Textbooks: the user copies their own .txt files via Knowledge tab →
+- Textbooks: the user copies their own .txt files via Settings → Knowledge →
   "Import books…" (or CLI `jhora knowledge-import f.txt`), then Rebuild
   the Vector DB. Copyrighted books always stay the user's own files —
   never fetch, quote-at-length, or reproduce them from elsewhere.
