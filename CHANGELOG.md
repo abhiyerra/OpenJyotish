@@ -31,6 +31,8 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
   share a small registry (`jhora.ai.cli_providers`).
 
 ### Changed
+- The rule-based Reading moved from AI & Learn to a Reading tab on the
+  Birth Data page (next to the birth form).
 - The Marriage profile type is now Partnership, covering business
   partnerships and marriages (chart moment: solemnization or signing).
   Saved Marriage profiles become Partnerships automatically. Each type

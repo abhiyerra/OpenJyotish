@@ -559,8 +559,11 @@ class MainWindow(QMainWindow):
         vg.addWidget(self.varga_table, 1)
 
         # ── Pages (order must match the sidebar nav) ──
-        # 0. Birth Data
-        self.page_stack.addWidget(birth_page)
+        # 0. Birth Data: the form, plus the rule-based Reading of the chart
+        self.birth_tabs = QTabWidget()
+        self.birth_tabs.addTab(birth_page, "Birth Data")
+        self.birth_tabs.addTab(self._build_interpreter_tab(), "Reading")
+        self.page_stack.addWidget(self.birth_tabs)
 
         # 1. Dashboard
         self.page_stack.addWidget(self._build_dashboard_tab())
@@ -611,7 +614,6 @@ class MainWindow(QMainWindow):
         ai_sub.addTab(self._build_ai_chat_tab(), "AI Chat")
         ai_sub.addTab(self._build_ai_teacher_tab(), "AI Teacher")
         ai_sub.addTab(self._build_knowledge_tab(), "Knowledge")
-        ai_sub.addTab(self._build_interpreter_tab(), "Reading")
         self.page_stack.addWidget(ai_sub)
         # Built here (it reads the AI Chat provider widgets); shown on the
         # Settings page at the end of the sidebar.
@@ -1016,6 +1018,7 @@ class MainWindow(QMainWindow):
         self.name_input.clear()
         self._refresh_profiles()  # nothing selected in the list
         self.nav_list.setCurrentRow(0)
+        self.birth_tabs.setCurrentIndex(0)  # the form, not Reading
         self.name_input.setFocus()
         self.setWindowTitle("OpenJyotish — Vedic Astrology")
         self.statusBar().showMessage(

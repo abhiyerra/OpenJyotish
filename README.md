@@ -119,14 +119,14 @@ All commands accept birth data as: `"YYYY-MM-DD HH:MM TZ LAT LON"`
 
 | Category | Contains |
 |----------|----------|
-| **Birth Data** | Birth form + confirmation chart (Calculate lands on Chart View) |
+| **Birth Data** | Birth form + confirmation chart (Calculate lands on Chart View); Reading (rule-based chart reading) |
 | **Dashboard** | Current dasa, transits, strengths, upcoming |
 | **Chart & Varga** | Chart View (Planets & Data, Ashtakavarga), Compare, Planets, Houses & Chalit, Varga Charts, Yogas |
 | **Strengths** | Shadbala, Arudha & Karaka, Ashtakavarga |
 | **Dasas** | Dasa Periods with interactive bar chart |
 | **Transits & Tajaka** | Transits, Tajaka & TP, Mundane, Chakras |
 | **Special** | Matchmaking, Prasna, Muhurta (incl. Choghadiya), Calendar, KP, Remedies, Points & Maitri (incl. Marana, Vaiseshikamsa) |
-| **AI & Learn** | AI Chat, AI Teacher, Knowledge, Reading |
+| **AI & Learn** | AI Chat, AI Teacher, Knowledge |
 | **Tools** | Ephemeris |
 | **Wheel** | Circular natal + transit bi-wheel (Lagna-left, glyphs, drishti) |
 | **Chart Reading** | Birth Chart: nine topic cards (Personality, True Essence, External Persona, Karmic Blueprint, Mars, Mercury, Venus, Jupiter, Saturn) for the selected profile, with AI readings saved to the profile |

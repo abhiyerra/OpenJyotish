@@ -1123,3 +1123,25 @@ def test_ai_tuning_garbled_prefs_fall_back(_qapp):
     finally:
         w.close()
         w.deleteLater()
+
+
+def test_reading_tab_lives_on_birth_data(main_window):
+    """Reading moved from AI & Learn to a tab on the Birth Data page."""
+    labels = [main_window.nav_list.item(i).text()
+              for i in range(main_window.nav_list.count())]
+    birth = main_window.page_stack.widget(0)
+    assert birth is main_window.birth_tabs
+    assert [birth.tabText(i) for i in range(birth.count())] == [
+        "Birth Data", "Reading"]
+    assert birth.widget(1).isAncestorOf(main_window.int_generate_btn)
+    ai_idx = next(i for i, t in enumerate(labels) if t.endswith("AI & Learn"))
+    ai_page = main_window.page_stack.widget(ai_idx)
+    assert [ai_page.tabText(i) for i in range(ai_page.count())] == [
+        "AI Chat", "AI Teacher", "Knowledge"]
+
+
+def test_new_profile_shows_the_form_tab(main_window):
+    main_window.birth_tabs.setCurrentIndex(1)
+    main_window.profile_add_btn.click()
+    assert main_window.nav_list.currentRow() == 0
+    assert main_window.birth_tabs.currentIndex() == 0
