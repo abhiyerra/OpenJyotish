@@ -222,3 +222,57 @@ class TestTaskCriteria(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestBusinessAndTravelTasks:
+    """Product launch, business formation, travel, contracts and property
+    purchase follow the Muhurta Chintamani nakshatra natures."""
+
+    NEW = ("product_launch", "business_formation", "travel", "contracts",
+           "property_purchase")
+
+    def test_tasks_exist_with_labels_and_criteria(self):
+        from jhora.calc.muhurta import _TASK_CRITERIA, MuhurtaTask
+        for value in self.NEW:
+            t = MuhurtaTask(value)
+            assert t.label and t in _TASK_CRITERIA
+            c = _TASK_CRITERIA[t]
+            assert c.preferred_nakshatras and c.comments
+            # Rikta tithis, the 8th and 15 (Amavasya shares it) never pass.
+            assert not {4, 8, 9, 14, 15} & set(c.preferred_tithis)
+            assert 2 not in c.preferred_weekdays  # not Tuesday
+
+    def test_groups(self):
+        from jhora.calc.muhurta import _TASK_CRITERIA, MuhurtaTask
+        from jhora.types.nakshatra import Nakshatra as N
+        c = _TASK_CRITERIA
+        travel = c[MuhurtaTask.TRAVEL]
+        assert travel.preferred_lagnas == [0, 3, 6, 9]  # movable
+        assert N.PUNARVASU.value in travel.preferred_nakshatras
+        assert N.ROHINI.value not in travel.preferred_nakshatras
+        prop = c[MuhurtaTask.PROPERTY_PURCHASE]
+        assert prop.preferred_lagnas == [1, 4, 7, 10]  # fixed
+        for n in (N.ROHINI, N.UTTARA_PHALGUNI, N.UTTARA_SHADHA,
+                  N.UTTARA_BHADRAPADA):
+            assert n.value in prop.preferred_nakshatras
+        launch = c[MuhurtaTask.PRODUCT_LAUNCH]
+        for n in (N.ASVINI, N.PUSHYA, N.HASTA):
+            assert n.value in launch.preferred_nakshatras
+        assert c[MuhurtaTask.BUSINESS_FORMATION].preferred_lagnas == \
+            [1, 4, 7, 10]
+
+    def test_evaluate_runs_for_each_new_task(self):
+        from datetime import datetime
+        from jhora.calc.muhurta import MuhurtaTask, evaluate_time
+        for value in self.NEW:
+            r = evaluate_time(datetime(2027, 1, 7, 10, 0), 13.08, 80.27,
+                              5.5, MuhurtaTask(value))
+            assert r.task is MuhurtaTask(value)
+
+
+def test_cli_accepts_new_tasks():
+    from typer.testing import CliRunner
+    from jhora.cli.main import app
+    r = CliRunner().invoke(app, ["muhurta", "2027-01-07", "10:00",
+                                 "--task", "product_launch"])
+    assert r.exit_code == 0, r.output

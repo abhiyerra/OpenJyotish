@@ -2756,7 +2756,9 @@ def muhurta(
                              help="Task: general, wedding, new_job, housewarming, "
                                   "naming_child, first_rice, teaching_alphabet, "
                                   "sacred_thread, new_vehicle, placing_idols, "
-                                  "house_construction"),
+                                  "house_construction, product_launch, "
+                                  "business_formation, travel, contracts, "
+                                  "property_purchase"),
     find: bool = typer.Option(False, "--find", "-f", help="Scan entire day for best times (10-min steps)"),
     best: int = typer.Option(5, "--best", "-b", help="Number of best times to show (with --find)"),
     adjuncts: bool = typer.Option(False, "--adjuncts", help="Show daily Durmuhurta/Varjya/Panchaka windows and Bala grades"),
@@ -2770,19 +2772,7 @@ def muhurta(
     from jhora.types.nakshatra import Nakshatra
     from datetime import datetime
 
-    task_map = {
-        "general": MuhurtaTask.GENERAL,
-        "wedding": MuhurtaTask.WEDDING,
-        "new_job": MuhurtaTask.NEW_JOB,
-        "housewarming": MuhurtaTask.HOUSEWARMING,
-        "naming_child": MuhurtaTask.NAMING_CHILD,
-        "first_rice": MuhurtaTask.FIRST_RICE,
-        "teaching_alphabet": MuhurtaTask.TEACHING_ALPHABET,
-        "sacred_thread": MuhurtaTask.SACRED_THREAD,
-        "new_vehicle": MuhurtaTask.NEW_VEHICLE,
-        "placing_idols": MuhurtaTask.PLACING_IDOLS,
-        "house_construction": MuhurtaTask.HOUSE_CONSTRUCTION,
-    }
+    task_map = {mt.value: mt for mt in MuhurtaTask}
     t = task_map.get(task.lower().replace(" ", "_"))
     if t is None:
         console.print(f"[red]Unknown task: {task}[/red]")

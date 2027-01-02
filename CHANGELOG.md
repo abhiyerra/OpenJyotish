@@ -5,6 +5,11 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
 ## Unreleased
 
 ### Added
+- Muhurta tasks: Product Launch / Opening a Shop, Business Formation /
+  Incorporation, Travel / Journey (Yatra), Signing Contracts / Agreements
+  and Property / Land Purchase (GUI and `muhurta --task`). Their rules use
+  the standard nakshatra natures (Dhruva, Chara, Kshipra, Mridu), shubha
+  tithis and weekdays, and fixed or movable lagnas as the texts prescribe.
 - Birth → Planets and Birth → Houses: click a row for a short AI summary
   of that planet (or the Lagna) or house, built only from the computed
   placement, nakshatra, lordships, conjunctions and aspects (houses:

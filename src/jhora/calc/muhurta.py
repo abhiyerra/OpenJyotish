@@ -35,6 +35,11 @@ class MuhurtaTask(Enum):
     NEW_VEHICLE = "new_vehicle"
     PLACING_IDOLS = "placing_idols"
     HOUSE_CONSTRUCTION = "house_construction"
+    PRODUCT_LAUNCH = "product_launch"
+    BUSINESS_FORMATION = "business_formation"
+    TRAVEL = "travel"
+    CONTRACTS = "contracts"
+    PROPERTY_PURCHASE = "property_purchase"
 
     @property
     def label(self) -> str:
@@ -50,6 +55,11 @@ class MuhurtaTask(Enum):
             "new_vehicle": "Buying a New Vehicle",
             "placing_idols": "Placing New Idols in Pooja",
             "house_construction": "House Construction (Bhoomi Pooja)",
+            "product_launch": "Product Launch / Opening a Shop",
+            "business_formation": "Business Formation / Incorporation",
+            "travel": "Travel / Journey (Yatra)",
+            "contracts": "Signing Contracts / Agreements",
+            "property_purchase": "Property / Land Purchase",
         }[self.value]
 
 
@@ -63,7 +73,75 @@ class TaskCriteria:
     preferred_nakshatras: List[int]
     comments: str = ""
 
+# Nakshatra natures (Muhurta Chintamani, followed by B.V. Raman and PVR),
+# 0 = Ashwini. Dhruva (fixed) suits lasting works such as foundations and
+# buying land; Chara (movable) journeys and vehicles; Kshipra (swift) trade,
+# commerce and travel; Mridu (soft) agreements, friendship and the arts.
+_DHRUVA = [3, 11, 20, 25]          # Rohini, U.Phalguni, U.Ashadha, U.Bhadra
+_CHARA = [6, 14, 21, 22, 23]       # Punarvasu, Swati, Shravana, Dhanishta,
+#                                    Shatabhisha
+_KSHIPRA = [0, 7, 12]              # Ashwini, Pushya, Hasta
+_MRIDU = [4, 13, 16, 26]           # Mrigashira, Chitra, Anuradha, Revati
+
+# Shubha tithis (Nanda, Bhadra, Jaya and Purna less the Rikta 4/9/14, the
+# 8th and the 6th/12th). 15 is left out: the criteria number tithis 1-15
+# within the paksha, so 15 would admit Amavasya along with Purnima.
+_SHUBHA_TITHIS = [2, 3, 5, 7, 10, 11, 13]
+_SHUBHA_WEEKDAYS = [1, 3, 4, 5]    # Mon, Wed, Thu, Fri
+_FIXED_LAGNAS = [1, 4, 7, 10]      # Ta, Le, Sc, Aq (sthira: lasting works)
+_MOVABLE_LAGNAS = [0, 3, 6, 9]     # Ar, Cn, Li, Cp (chara: journeys)
+
+
+def _nakshatras(*groups: List[int]) -> List[int]:
+    return sorted({n for g in groups for n in g})
+
+
 _TASK_CRITERIA: Dict[MuhurtaTask, TaskCriteria] = {
+    MuhurtaTask.PRODUCT_LAUNCH: TaskCriteria(
+        preferred_tithis=_SHUBHA_TITHIS,
+        preferred_weekdays=_SHUBHA_WEEKDAYS,
+        preferred_lagnas=[],
+        preferred_nakshatras=_nakshatras(_KSHIPRA, _DHRUVA, _MRIDU),
+        comments="Trade and commerce (vyapara): Kshipra, Dhruva and Mridu "
+                 "nakshatras; strong 2nd, 10th and 11th, Mercury and "
+                 "Jupiter strong; 8th empty",
+    ),
+    MuhurtaTask.BUSINESS_FORMATION: TaskCriteria(
+        preferred_tithis=_SHUBHA_TITHIS,
+        preferred_weekdays=_SHUBHA_WEEKDAYS,
+        preferred_lagnas=_FIXED_LAGNAS,
+        preferred_nakshatras=_nakshatras(_DHRUVA, _KSHIPRA, _MRIDU),
+        comments="A lasting venture: fixed (sthira) lagna; Dhruva, Kshipra "
+                 "and Mridu nakshatras; 7th clean for partners, 10th and "
+                 "11th strong; 8th empty",
+    ),
+    MuhurtaTask.TRAVEL: TaskCriteria(
+        preferred_tithis=_SHUBHA_TITHIS,
+        preferred_weekdays=_SHUBHA_WEEKDAYS,
+        preferred_lagnas=_MOVABLE_LAGNAS,
+        preferred_nakshatras=[0, 4, 6, 7, 12, 16, 21, 22, 26],
+        comments="Yatra: Ashwini, Mrigashira, Punarvasu, Pushya, Hasta, "
+                 "Anuradha, Shravana, Dhanishta, Revati; movable (chara) "
+                 "lagna; check Disha Shoola for the direction",
+    ),
+    MuhurtaTask.CONTRACTS: TaskCriteria(
+        preferred_tithis=_SHUBHA_TITHIS,
+        preferred_weekdays=_SHUBHA_WEEKDAYS,
+        preferred_lagnas=_FIXED_LAGNAS,
+        preferred_nakshatras=_nakshatras(_MRIDU, _KSHIPRA, _DHRUVA),
+        comments="Agreements: Mridu, Kshipra and Dhruva nakshatras; fixed "
+                 "lagna so the agreement lasts; Mercury strong, 7th house "
+                 "(the other party) and its lord clean",
+    ),
+    MuhurtaTask.PROPERTY_PURCHASE: TaskCriteria(
+        preferred_tithis=_SHUBHA_TITHIS,
+        preferred_weekdays=_SHUBHA_WEEKDAYS,
+        preferred_lagnas=_FIXED_LAGNAS,
+        preferred_nakshatras=_nakshatras(_DHRUVA, _MRIDU, [7]),
+        comments="Buying land or property: Dhruva and Mridu nakshatras "
+                 "and Pushya; fixed lagna; 4th house and its lord strong; "
+                 "8th empty",
+    ),
     MuhurtaTask.HOUSE_CONSTRUCTION: TaskCriteria(
         preferred_tithis=[2, 3, 5, 7, 11, 13, 15],
         preferred_weekdays=[1, 3, 4, 5],  # Mon, Wed, Thu, Fri
