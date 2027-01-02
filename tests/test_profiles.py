@@ -293,6 +293,31 @@ class TestGui:
         assert window.birth_tabs.tabText(
             window.birth_tabs.currentIndex()) == "Chart"
 
+    def test_muhurta_follows_the_loaded_profile(self, window):
+        from PyQt6.QtCore import QDate, QTime
+        _fill(window, "Ravi")
+        window.profile_save_btn.click()
+        ravi = window._current_profile_id
+        window._start_new_profile()
+        window.name_input.setText("Sita")
+        window.date_input.setDate(QDate(1985, 11, 2))
+        window.time_input.setTime(QTime(6, 15, 0))
+        window.tz_input.setText("+0100")
+        window.lat_input.setText("45.4100")
+        window.lon_input.setText("11.8800")
+        window.profile_save_btn.click()
+        window._on_calculate(land_on_chart=False)
+        # Today's date (not the birth date), at the profile's place.
+        assert window.muhurta_date.date() == QDate.currentDate()
+        assert window.muhurta_tz.text() == "+0100"
+        assert window.muhurta_lat.text() == "45.4100"
+        window.muhurta_date.setDate(QDate(2030, 1, 1))
+        window._load_profile(ravi)
+        assert window.muhurta_date.date() == QDate.currentDate()
+        assert window.muhurta_tz.text() == "+0530"
+        assert window.muhurta_lat.text() == "13.0827"
+        assert window.muhurta_lon.text() == "80.2707"
+
     def test_compare_picks_another_profile_as_b(self, window):
         from PyQt6.QtCore import QDate, QTime
         _fill(window, "Ravi")

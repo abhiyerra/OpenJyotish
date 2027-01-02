@@ -1506,6 +1506,7 @@ class MainWindow(QMainWindow):
                 report.set_person(self.name_input.text(), self.chart_data,
                                   **report_args)
             self._sync_calendar_place()
+            self._sync_muhurta_inputs()
 
             if self.navamsa_toggle.isChecked():
                 self._on_navamsa_toggle(True)
@@ -3365,6 +3366,18 @@ class MainWindow(QMainWindow):
         layout.addWidget(self.muhurta_table, stretch=1)
 
         return w
+
+    def _sync_muhurta_inputs(self):
+        """Muhurta looks ahead from now, at the current chart's (the loaded
+        profile's) place and timezone."""
+        now = datetime.now()
+        self.muhurta_date.setDate(QDate(now.year, now.month, now.day))
+        self.muhurta_time.setTime(QTime(now.hour, now.minute))
+        for src, dst in ((self.tz_input, self.muhurta_tz),
+                         (self.lat_input, self.muhurta_lat),
+                         (self.lon_input, self.muhurta_lon)):
+            if src.text().strip():
+                dst.setText(src.text().strip())
 
     def _get_muhurta_inputs(self):
         from datetime import datetime
