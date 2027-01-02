@@ -5,6 +5,12 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
 ## Unreleased
 
 ### Added
+- Dasas → Reading: the running Vimshottari Mahadasha, Antardasha and
+  Pratyantardasha (dates, lords' houses and lordships, the next
+  Antardashas) and an AI reading of them with exactly 3 things to do and
+  3 to avoid. Built only from the computed dasas, checked by verify-and-
+  repair (a repair that drops a numbered item is put back to three), and
+  saved with the profile per Mahadasha / Antardasha.
 - Muhurta tasks: Product Launch / Opening a Shop, Business Formation /
   Incorporation, Travel / Journey (Yatra), Signing Contracts / Agreements
   and Property / Land Purchase (GUI and `muhurta --task`). Their rules use

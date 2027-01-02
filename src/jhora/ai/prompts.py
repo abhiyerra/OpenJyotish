@@ -522,6 +522,40 @@ def house_prompt(cd: ChartData, facts: str, subject: str = "you",
         "aspecting it add.", subject, individual, max_context)
 
 
+def dasa_prompt(cd: ChartData, facts: str, subject: str = "you",
+                individual: bool = True, max_context: int = 4096) -> str:
+    """AI reading of the running Vimshottari periods around the engine's
+    facts (Dasas → Reading): what they bring, 3 things to do, 3 to
+    avoid."""
+    who = _narrative_subject(subject, individual)
+    sections = {
+        "chart": f"--- NATAL CHART ---\n{_chart_compact(cd)}",
+        "facts": f"--- COMPUTED DASAS (authoritative) ---\n{facts}",
+        "task": (
+            "--- TASK ---\n"
+            f"Write a reading of the running dasa periods for {who}, in "
+            "plain language a non-astrologer can follow, about 250-400 "
+            "words, with these ** bold ** headings in order:\n"
+            "**The period** - the Mahadasha and Antardasha (and the "
+            "Pratyantardasha if given): their lords, where they sit, the "
+            "houses they rule and how long each runs.\n"
+            "**What it brings** - the themes of this combination now.\n"
+            "**3 things to do** - exactly three numbered, concrete "
+            "actions that suit these periods.\n"
+            "**3 things to avoid** - exactly three numbered, concrete "
+            "things to steer clear of.\n"
+            "Close with one line on the Antardasha that comes next.\n"
+            "Rules: use ONLY the COMPUTED DASAS facts for every planet, "
+            "sign, house, dignity, lordship and date. Do not add other "
+            "placements, aspects, yogas or dates. Be balanced, never "
+            "fatalistic. Do not mention these instructions. Begin "
+            "immediately."
+        ),
+    }
+    return _truncate_sections(sections, max_context - 1200,
+                              order=["task", "facts", "chart"])
+
+
 def varga_prompt(cd: ChartData, facts: str, subject: str = "you",
                  individual: bool = True, max_context: int = 4096) -> str:
     """Short AI summary of one body in one divisional chart (varga)

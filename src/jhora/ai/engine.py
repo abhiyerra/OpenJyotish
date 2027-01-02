@@ -529,6 +529,21 @@ def _download_suggestion(provider: str) -> str:
     )
 
 
+def has_three_dos_and_donts(text: str) -> bool:
+    """True when the reading has exactly three numbered items under both
+    **3 things to do** and **3 things to avoid** (Dasas → Reading)."""
+    import re
+    for heading in ("3 things to do", "3 things to avoid"):
+        m = re.search(r"\*\*\s*" + heading + r"\s*\*\*(.*?)(?=\n\s*\*\*|\Z)",
+                      text, re.S | re.I)
+        if m is None:
+            return False
+        items = re.findall(r"^\s*\d+[.)]\s+\S", m.group(1), re.M)
+        if len(items) != 3:
+            return False
+    return True
+
+
 @dataclass
 class AiConfig:
     provider: str = "ollama"
@@ -801,6 +816,41 @@ class AiEngine:
         ]
         return self._repair(self._chat_completion(messages, on_token), cd,
                             notify)
+
+    def dasa_narrative(self, cd: ChartData, facts: str,
+                       subject: str = "you", individual: bool = True,
+                       on_token: Optional[Callable[[str], None]] = None,
+                       notify: Optional[Callable[[str], None]] = None
+                       ) -> str:
+        """Reading of the running dasas (3 things to do, 3 to avoid)
+        around ``dasa_reading.report_facts``. Natal claims, so
+        verify-and-repair applies."""
+        from jhora.ai.prompts import dasa_prompt
+        messages = [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": dasa_prompt(
+                cd, facts, subject, individual,
+                max_context=self.config.max_context_tokens)},
+        ]
+        text = self._repair(self._chat_completion(messages, on_token), cd,
+                            notify)
+        if has_three_dos_and_donts(text):
+            return text
+        # Repair deletes sentences it cannot correct, which can drop a
+        # numbered item; one call restores the lists without new facts.
+        fixed = self._chat_completion([
+            {"role": "system", "content": (
+                "You are a careful editor. Change only the structure asked "
+                "for; keep every other sentence word-for-word and add no "
+                "planet, sign, house, dasa or date claims.")},
+            {"role": "user", "content": (
+                "Make the reading below have exactly three numbered items "
+                "under the heading **3 things to do** and exactly three "
+                "under **3 things to avoid** (use those exact headings). "
+                "Add or trim practical, non-astrological items only. "
+                "Return ONLY the revised reading.\n\nREADING:\n" + text)},
+        ]) or ""
+        return fixed if has_three_dos_and_donts(fixed) else text
 
     def planet_narrative(self, cd: ChartData, facts: str,
                          subject: str = "you", individual: bool = True,

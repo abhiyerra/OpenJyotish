@@ -31,6 +31,9 @@ VARGA = "varga"
 PLANET = "planet"
 #: House summaries (Birth → Houses); the period is the house number 1-12.
 HOUSE = "house"
+#: Dasa readings (Dasas → Reading); the period is :func:`dasa_period` of
+#: the running Mahadasha and Antardasha.
+DASA = "dasa"
 
 
 def month_period(year: int, month: int) -> int:
@@ -52,6 +55,14 @@ def varga_period(level: int, variant: str, body: str) -> int:
     divisional chart and variant: a CRC-32, like :func:`yoga_period`."""
     import zlib
     text = "|".join(["varga", str(level), variant, body])
+    return zlib.crc32(text.encode("utf-8"))
+
+
+def dasa_period(mahadasha: str, antardasha: str, start: str) -> int:
+    """Stable period key for one Mahadasha / Antardasha pair (``start`` is
+    the Antardasha's start date, YYYY-MM-DD): a CRC-32."""
+    import zlib
+    text = "|".join(["dasa", mahadasha.upper(), antardasha.upper(), start])
     return zlib.crc32(text.encode("utf-8"))
 
 

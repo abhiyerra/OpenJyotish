@@ -646,8 +646,12 @@ class MainWindow(QMainWindow):
         self.page_stack.addWidget(self.birth_tabs)
 
         # 2. Dasas
-        dasa_sub = QTabWidget()
+        from jhora.ui.dasa_reading_widget import DasaReadingWidget
+        self.dasa_tabs = dasa_sub = QTabWidget()
         dasa_sub.addTab(self.dasa_widget, "Dasa Periods")
+        self.dasa_reading = DasaReadingWidget(
+            ai_engine_factory=self._get_ai_engine)
+        dasa_sub.addTab(self.dasa_reading, "Reading")
         self.page_stack.addWidget(dasa_sub)
 
         # 3. Transits: Upcoming (the current dasa, transits, strengths and
@@ -1099,6 +1103,7 @@ class MainWindow(QMainWindow):
             self.house_summary.attach_profile(profile_id)
             self.monthly_horoscope.attach_profile(profile_id)
             self.chart_reading.attach_profile(profile_id)
+            self.dasa_reading.attach_profile(profile_id)
             self.yearly_horoscope.attach_profile(profile_id)
         self.setWindowTitle(f"OpenJyotish — {p.name}")
         verb = "Updated" if existing is not None else "Saved"
@@ -1124,6 +1129,7 @@ class MainWindow(QMainWindow):
             self.house_summary.attach_profile(None)
             self.monthly_horoscope.attach_profile(None)
             self.chart_reading.attach_profile(None)
+            self.dasa_reading.attach_profile(None)
             self.yearly_horoscope.attach_profile(None)
         self._refresh_profiles()
         self.statusBar().showMessage(f"Deleted profile: {existing.name}")
@@ -1506,7 +1512,7 @@ class MainWindow(QMainWindow):
                 self.name_input.text(), self.chart_data,
                 self.city_input.text(), **report_args)
             for report in (self.monthly_horoscope, self.yearly_horoscope,
-                           self.chart_reading):
+                           self.chart_reading, self.dasa_reading):
                 report.set_person(self.name_input.text(), self.chart_data,
                                   **report_args)
             self._sync_calendar_place()
