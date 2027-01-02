@@ -20,7 +20,7 @@ from jhora.charts.varga import VargaChartComputer, VargaChartData, get_variants_
 from jhora.calc.shadbala import ShadbalaComputer
 from jhora.calc.bhava_bala import BhavaBalaComputer
 from jhora.calc.vimsopaka import VimsopakaComputer, VimsopakaScheme
-from jhora.ai.engine import AiEngine, AiConfig, PROVIDERS
+from jhora.ai.engine import AiEngine, AiConfig, DEFAULT_PROVIDER, PROVIDERS
 from jhora.calc.mundane import MundaneCalculator, MUNDANE_HOUSES
 from jhora.calc.tithi_pravesha import TithiPraveshaCalculator
 from jhora.calc.chalit import ChalitComputer
@@ -2977,8 +2977,8 @@ def _print_repaired(state, text: str):
 def ai(
     birthdata: str = typer.Argument(None, help="Birth data"),
     ayanamsa: str = typer.Option(DEFAULT_AYANAMSA, "--ayanamsa", "-a"),
-    provider: str = typer.Option("ollama", "--provider", "-p",
-                                 help="AI provider: ollama, lmstudio, unsloth, custom, claude-cli, codex-cli"),
+    provider: str = typer.Option(DEFAULT_PROVIDER, "--provider", "-p",
+                                 help="AI provider: claude-cli (default), codex-cli, ollama, lmstudio, unsloth, custom"),
     model: str = typer.Option("", "--model", "-m", help="Model name"),
     base_url: str = typer.Option("", "--url", help="Custom API base URL"),
     mode: str = typer.Option("interpret", "--mode",
@@ -3091,7 +3091,7 @@ def ai(
 def teach(
     question: str = typer.Argument(..., help="What do you want to learn about Vedic astrology?"),
     birthdata: str = typer.Option(None, "--chart", "-c", help="Optional: your birth data for chart-based teaching"),
-    provider: str = typer.Option("ollama", "--provider", "-p"),
+    provider: str = typer.Option(DEFAULT_PROVIDER, "--provider", "-p"),
     model: str = typer.Option("", "--model", "-m"),
     ayanamsa: str = typer.Option(DEFAULT_AYANAMSA, "--ayanamsa", "-a"),
     chat: bool = typer.Option(False, "--chat",
@@ -3194,7 +3194,7 @@ def mundane(
     lon: float = typer.Option(77.21, "--lon", help="Longitude (default: Delhi)"),
     tz: str = typer.Option("+0530", "--tz", help="Timezone (default: +0530)"),
     ai: bool = typer.Option(False, "--ai", help="Use AI to interpret the ingress chart"),
-    provider: str = typer.Option("ollama", "--provider", "-p"),
+    provider: str = typer.Option(DEFAULT_PROVIDER, "--provider", "-p"),
     model: str = typer.Option("", "--model", "-m"),
 ):
     """Mundane astrology — solar ingresses, eclipses, world event indicators."""

@@ -16,7 +16,7 @@ from PyQt6.QtWidgets import (QApplication, QButtonGroup, QCheckBox, QComboBox, Q
                              QTabWidget, QTextEdit,
                              QTimeEdit, QVBoxLayout, QWidget)
 
-from jhora.ai.engine import PROVIDERS, AiConfig, AiEngine
+from jhora.ai.engine import DEFAULT_PROVIDER, PROVIDERS, AiConfig, AiEngine
 from jhora.ui.fonts import mono_family, mono_font, ui_font
 from jhora.ui.richtext import apply_output_font, md_document
 from jhora.calc.ashtakavarga import (_OCCUPANT_GRAHAS, all_bhinna_ashtakavarga,
@@ -4449,7 +4449,7 @@ class MainWindow(QMainWindow):
         cfg.addWidget(QLabel("Provider:"))
         self.ai_provider = QComboBox()
         self.ai_provider.addItems(list(PROVIDERS.keys()))
-        self.ai_provider.setCurrentText("ollama")
+        self.ai_provider.setCurrentText(DEFAULT_PROVIDER)
         self.ai_provider.currentTextChanged.connect(self._on_ai_provider_changed)
         cfg.addWidget(self.ai_provider)
 
@@ -4462,11 +4462,12 @@ class MainWindow(QMainWindow):
             "server, auto-loading when missing. Free text still accepted "
             "but not guaranteed.")
         self.ai_model.setFixedWidth(260)
-        self._refresh_ai_model_items(select="llama3.2")
+        self._refresh_ai_model_items(
+            select=PROVIDERS[DEFAULT_PROVIDER]["default_model"])
         cfg.addWidget(self.ai_model)
 
         cfg.addWidget(QLabel("URL:"))
-        self.ai_base_url = QLineEdit("http://localhost:11434/v1")
+        self.ai_base_url = QLineEdit(PROVIDERS[DEFAULT_PROVIDER]["base_url"])
         self.ai_base_url.setFixedWidth(220)
         self.ai_base_url.setToolTip(
             "API base URL, preset per provider — edit for remote servers "
@@ -4552,6 +4553,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(group)
         layout.addStretch()
 
+        self._apply_ai_provider_fields(self.ai_provider.currentText())
         self._on_ai_vdb_status()
         return w
 
@@ -4560,7 +4562,7 @@ class MainWindow(QMainWindow):
         self.ai_vdb_build.setEnabled(False)
         self.ai_vdb_rebuild.setEnabled(False)
 
-        provider = self.ai_provider.currentText() if hasattr(self, 'ai_provider') else "ollama"
+        provider = self.ai_provider.currentText() if hasattr(self, 'ai_provider') else DEFAULT_PROVIDER
         from jhora.ai.embeddings import embedding_model_status
         status = embedding_model_status(provider=provider)
         if not status["ok"]:
@@ -5061,7 +5063,7 @@ class MainWindow(QMainWindow):
         self._update_teach_meter()
         self._set_teach_buttons_enabled(False)
 
-        provider = self.ai_provider.currentText() if hasattr(self, 'ai_provider') else "ollama"
+        provider = self.ai_provider.currentText() if hasattr(self, 'ai_provider') else DEFAULT_PROVIDER
         model = self.ai_model.currentText().strip() if hasattr(self, 'ai_model') else ""
         if hasattr(self, 'ai_base_url') and self.ai_base_url.text().strip():
             base_url = self.ai_base_url.text().strip()
@@ -5144,7 +5146,7 @@ class MainWindow(QMainWindow):
         chart = self.chart_data if hasattr(self, "chart_data") else None
         try:
             provider = self.ai_provider.currentText() \
-                if hasattr(self, "ai_provider") else "ollama"
+                if hasattr(self, "ai_provider") else DEFAULT_PROVIDER
             teacher = AiTeacher(provider=provider)
             used, threshold = teacher.context_usage(chart,
                                                     self._teach_history)

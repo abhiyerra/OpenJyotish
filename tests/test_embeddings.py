@@ -255,6 +255,7 @@ def test_check_populates_model_combo(_qapp, monkeypatch):
 
     monkeypatch.setattr(mw, "AiEngine", _FakeEngine)
     window = MainWindow()
+    window.ai_provider.setCurrentText("lmstudio")  # a server provider
     window._on_ai_health_check()
     items = [window.ai_model.itemText(i)
              for i in range(window.ai_model.count())]

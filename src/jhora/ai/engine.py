@@ -67,6 +67,10 @@ PROVIDERS = {
     },
 }
 
+#: Provider the GUI and CLI start with: the local Claude Code CLI, which
+#: needs no server, model download or API key beyond `claude` itself.
+DEFAULT_PROVIDER = claude_cli.PROVIDER
+
 # Model values that mean "whatever the server has" rather than a concrete
 # choice the user made. These are resolved to a real chat model at request time.
 PLACEHOLDER_MODELS = {"", "loaded", "model", "unsloth-model", "auto", "llama3.2", "llama3"}

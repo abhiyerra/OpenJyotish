@@ -85,10 +85,10 @@ openjyotish tithi-pravesha "birthdata"
 # Matchmaking
 openjyotish kuta "girl_birthdata" "boy_birthdata"
 
-# AI interpretation (needs Ollama, or the Claude Code / Codex CLI)
+# AI interpretation (defaults to the Claude Code CLI; or Codex, Ollama, …)
 # Full guide: https://github.com/velteyn/OpenJyotish/wiki/AI-Complete-Guide
-openjyotish ai "birthdata"
-openjyotish ai "birthdata" --provider claude-cli
+openjyotish ai "birthdata"                      # claude-cli
+openjyotish ai "birthdata" --provider ollama
 openjyotish ai "birthdata" --provider codex-cli
 openjyotish teach "How do I read my 7th house?" --chart "birthdata"
 
@@ -153,11 +153,13 @@ guaranteed**.
 
 Full audit trail, per-model scorecards and setup laws: `docs/AI_LESSONS.md`.
 
-### Claude Code (optional, cloud)
+### Claude Code (default, cloud)
 
-If you have [Claude Code](https://claude.com/claude-code) installed and
-logged in, choose **`claude-cli`** as the Provider in **Settings → AI**
-(or pass `--provider claude-cli` to `ai` / `teach`). The app runs
+**`claude-cli`** is the default Provider in **Settings → AI** and for the
+`ai`, `teach` and `mundane --ai` commands. Install
+[Claude Code](https://claude.com/claude-code) and log in, and the AI
+features work with no further setup. To stay local/offline, pick `ollama`,
+`lmstudio` or `unsloth` in Settings → AI (or pass `--provider`). The app runs
 `claude -p` as a subprocess: no server to start and no API key to enter, since
 the CLI uses your existing login. Pick `default` (your Claude Code setting),
 `sonnet`, `opus` or `haiku` in the Model box. Answers stream into AI Chat and

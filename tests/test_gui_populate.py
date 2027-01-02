@@ -106,8 +106,11 @@ def test_ai_chat_buttons_created(main_window):
 
 
 def test_ai_settings_provider_defaults(main_window):
-    """Provider defaults to ollama (since restored to original)."""
-    assert main_window.ai_provider.currentText() == "ollama"
+    """Provider defaults to the local Claude Code CLI (no server URL)."""
+    assert main_window.ai_provider.currentText() == "claude-cli"
+    assert main_window.ai_model.currentText() == "default"
+    assert main_window.ai_base_url.text() == ""
+    assert not main_window.ai_base_url.isEnabled()
 
 
 def test_ai_settings_provider_change(main_window):

@@ -18,6 +18,9 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
   share a small registry (`jhora.ai.cli_providers`).
 
 ### Changed
+- Claude Code (`claude-cli`) is the default AI provider in Settings → AI
+  and for `ai`, `teach` and `mundane --ai` (was `ollama`). Pick a local
+  provider or pass `--provider ollama` to stay offline.
 - Python 3.15 is the default: `.python-version` pins it for `uv sync`,
   and CI, the Linux binaries and the PyPI publish use it. CI also runs
   the suite on 3.11, the oldest supported version (`requires-python`
