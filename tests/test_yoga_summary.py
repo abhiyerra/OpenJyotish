@@ -113,3 +113,68 @@ def test_main_window_click_yoga(qapp):
     finally:
         win.close()
         win.deleteLater()
+
+
+def _ravi_profile():
+    from jhora.io import profiles as ps
+    return ps.save_profile(ps.Profile(
+        name="Ravi", year=1970, month=4, day=4, hour=17, minute=48,
+        tz="+0530", latitude=13.08, longitude=80.27))
+
+
+def test_yoga_period_is_stable_and_distinct(ref_chart):
+    from jhora.ui.yoga_summary_widget import yoga_period
+    ys = yg.detect_all(ref_chart)
+    again = yg.detect_all(ref_chart)
+    assert [yoga_period(y) for y in ys] == [yoga_period(y) for y in again]
+    keys = {(y.name, y.category, y.planets) for y in ys}
+    assert len({yoga_period(y) for y in ys}) == len(keys)
+
+
+def test_summary_saved_with_profile_and_reloaded(qapp, ref_chart):
+    from jhora.io import narratives as ns
+    from jhora.ui.yoga_summary_widget import YogaSummaryPanel, yoga_period
+    pid = _ravi_profile()
+    engine = _Engine()
+    panel = YogaSummaryPanel(ai_engine_factory=lambda: engine)
+    panel.set_chart(ref_chart, "Ravi", profile_id=pid)
+    y = yg.detect_all(ref_chart)[0]
+    panel.show_yoga(y)
+    _wait(qapp, panel)
+    n = ns.get_narrative(pid, ns.YOGA, yoga_period(y))
+    assert n.text == f"About {y.name}." and n.model == "claude-cli sonnet"
+    assert panel.note.text().startswith("Saved with the profile")
+
+    fresh = YogaSummaryPanel(ai_engine_factory=lambda: engine)
+    fresh.set_chart(ref_chart, "Ravi", profile_id=pid)
+    fresh.show_yoga(y)
+    assert not fresh.busy and len(engine.calls) == 1  # loaded, no AI call
+    assert f"About {y.name}." in fresh.text.toPlainText()
+    assert fresh.note.text().startswith("Saved with the profile")
+
+
+def test_unsaved_chart_summary_saved_on_attach(qapp, ref_chart):
+    from jhora.io import narratives as ns
+    from jhora.ui.yoga_summary_widget import (NOT_SAVED, YogaSummaryPanel,
+                                              yoga_period)
+    engine = _Engine()
+    panel = YogaSummaryPanel(ai_engine_factory=lambda: engine)
+    panel.set_chart(ref_chart, "Ravi")
+    y = yg.detect_all(ref_chart)[1]
+    panel.show_yoga(y)
+    _wait(qapp, panel)
+    assert panel.note.text() == NOT_SAVED
+    pid = _ravi_profile()
+    panel.attach_profile(pid)
+    assert ns.get_narrative(pid, ns.YOGA, yoga_period(y)).text == \
+        f"About {y.name}."
+    assert panel.note.text().startswith("Saved with the profile")
+
+
+def test_deleting_profile_drops_yoga_summaries(ref_chart):
+    from jhora.io import narratives as ns
+    from jhora.io import profiles as ps
+    pid = _ravi_profile()
+    ns.save_narrative(pid, ns.YOGA, 123, "x")
+    ps.delete_profile(pid)
+    assert ns.get_narrative(pid, ns.YOGA, 123) is None

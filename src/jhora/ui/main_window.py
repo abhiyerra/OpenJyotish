@@ -1058,6 +1058,7 @@ class MainWindow(QMainWindow):
         # to this profile (only if the chart is the one just saved).
         if self._profile_id_for_chart(self.chart_data) == profile_id:
             self.daily_planner.attach_profile(profile_id)
+            self.yoga_summary.attach_profile(profile_id)
             self.monthly_horoscope.attach_profile(profile_id)
             self.chart_reading.attach_profile(profile_id)
             self.yearly_horoscope.attach_profile(profile_id)
@@ -1079,6 +1080,7 @@ class MainWindow(QMainWindow):
         if self._current_profile_id == existing.id:
             self._current_profile_id = None
             self.daily_planner.attach_profile(None)
+            self.yoga_summary.attach_profile(None)
             self.monthly_horoscope.attach_profile(None)
             self.chart_reading.attach_profile(None)
             self.yearly_horoscope.attach_profile(None)
@@ -1973,7 +1975,8 @@ class MainWindow(QMainWindow):
         self._yogas = yogas
         self.yoga_summary.set_chart(
             cd, self.name_input.text(),
-            self._form_profile_type().key == profile_store.INDIVIDUAL)
+            self._form_profile_type().key == profile_store.INDIVIDUAL,
+            profile_id=self._profile_id_for_chart(cd))
         self.yoga_table.blockSignals(True)
         self.yoga_table.clearSelection()
         self.yoga_table.setRowCount(len(yogas))

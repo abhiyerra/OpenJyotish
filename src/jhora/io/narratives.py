@@ -20,11 +20,23 @@ DAILY = "daily"
 #: Chart Reading topics; the period is the topic's 1-based position in
 #: ``chart_reading.TOPICS``.
 CHART_READING = "chart_reading"
+#: Yoga summaries (Chart & Varga → Yogas); the period is
+#: :func:`yoga_period` of the yoga.
+YOGA = "yoga"
 
 
 def month_period(year: int, month: int) -> int:
     """Period key for a monthly narrative: 202703 for March 2027."""
     return year * 100 + month
+
+
+def yoga_period(name: str, category: str, planets) -> int:
+    """Stable period key for one detected yoga: a CRC-32 of its name,
+    category and planets (the same yoga in the same chart always maps to
+    the same key; different yogas practically never collide)."""
+    import zlib
+    text = "|".join([name, category, ",".join(planets)])
+    return zlib.crc32(text.encode("utf-8"))
 
 
 def day_period(year: int, month: int, day: int) -> int:
