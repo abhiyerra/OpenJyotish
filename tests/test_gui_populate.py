@@ -958,7 +958,7 @@ def test_chakra_tab_populate(main_window, chart):
 def test_birthdata_page_and_landing(main_window):
     assert main_window.nav_list.item(0).text().endswith("Dashboard")
     assert main_window.nav_list.item(1).text().endswith("Birth Data")
-    assert main_window.page_stack.count() == 11
+    assert main_window.page_stack.count() == 10
     assert main_window.chart_widget is not None
     main_window._on_calculate()
     assert main_window.chart_data is not None

@@ -642,14 +642,7 @@ class MainWindow(QMainWindow):
         # 8. Wheel
         self.page_stack.addWidget(self._build_wheel_page())
 
-        # 9. Chart Reading
-        self.chart_reading_sub = QTabWidget()
-        self.chart_reading = ChartReadingWidget(
-            ai_engine_factory=self._get_ai_engine)
-        self.chart_reading_sub.addTab(self.chart_reading, "Birth Chart")
-        self.page_stack.addWidget(self.chart_reading_sub)
-
-        # 10. Settings
+        # 9. Settings
         self.settings_tabs = QTabWidget()
         self.settings_tabs.addTab(ai_settings, "AI")
         self.settings_tabs.addTab(self._build_knowledge_tab(), "Knowledge")
@@ -697,7 +690,6 @@ class MainWindow(QMainWindow):
             ("✦", "AI & Learn"),
             ("⚒", "Tools"),
             ("☉", "Wheel"),
-            ("❂", "Chart Reading"),
             ("⚙", "Settings"),
         ]:
             item = QListWidgetItem(f"{icon}  {label}")
@@ -3660,19 +3652,36 @@ class MainWindow(QMainWindow):
             f"Loaded {KnowledgeBase().loaded} sources")
 
     def _build_interpreter_tab(self):
-        """Birth Data → Reading: the rule-based reading of the chart,
-        written automatically whenever a chart is calculated."""
+        """Birth Data → Reading: the Birth Chart topic cards (with their AI
+        readings) on top, and below them the rule-based reading of the
+        chart, written automatically whenever a chart is calculated."""
         w = QWidget()
         layout = QVBoxLayout(w)
         layout.setContentsMargins(8, 8, 8, 8)
         layout.setSpacing(8)
 
+        self.reading_split = QSplitter(Qt.Orientation.Vertical)
+        self.chart_reading = ChartReadingWidget(
+            ai_engine_factory=self._get_ai_engine)
+        self.reading_split.addWidget(self.chart_reading)
+
+        rule = QWidget()
+        rule_lay = QVBoxLayout(rule)
+        rule_lay.setContentsMargins(0, 4, 0, 0)
+        rule_lay.setSpacing(4)
+        rule_lbl = QLabel("Rule-based reading")
+        rule_lbl.setObjectName("plannerHeadline")
+        rule_lay.addWidget(rule_lbl)
         self.int_output = QTextEdit()
         self.int_output.setReadOnly(True)
         self.int_output.setPlaceholderText(
             "Calculate a chart or pick a profile to see its reading.")
         apply_output_font(self.int_output)
-        layout.addWidget(self.int_output, stretch=1)
+        rule_lay.addWidget(self.int_output, 1)
+        self.reading_split.addWidget(rule)
+        self.reading_split.setStretchFactor(0, 3)
+        self.reading_split.setStretchFactor(1, 2)
+        layout.addWidget(self.reading_split, stretch=1)
 
         return w
 

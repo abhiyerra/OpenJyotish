@@ -176,12 +176,15 @@ def test_main_window_chart_reading_page(qapp):
     try:
         labels = [win.nav_list.item(i).text()
                   for i in range(win.nav_list.count())]
-        idx = next(i for i, t in enumerate(labels)
-                   if t.endswith("Chart Reading"))
-        sub = win.page_stack.widget(idx)
-        assert sub is win.chart_reading_sub
-        assert sub.tabText(0) == "Birth Chart"
-        assert sub.widget(0) is win.chart_reading
+        assert not any(t.endswith("Chart Reading") for t in labels)
+        assert not hasattr(win, "chart_reading_sub")
+        # The Birth Chart cards sit on top of Birth Data → Reading.
+        reading = win.birth_tabs.widget(1)
+        assert win.birth_tabs.tabText(1) == "Reading"
+        assert win.reading_split.widget(0) is win.chart_reading
+        assert win.reading_split.widget(1).isAncestorOf(win.int_output)
+        assert reading.isAncestorOf(win.chart_reading)
+        idx = 1  # Birth Data
         win.name_input.setText("Tester")
         win._on_profile_save()
         pid = win._current_profile_id

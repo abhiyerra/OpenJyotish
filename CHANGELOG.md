@@ -31,6 +31,9 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
   share a small registry (`jhora.ai.cli_providers`).
 
 ### Changed
+- Chart Reading → Birth Chart moved to the top of Birth Data → Reading,
+  above the rule-based reading (drag the divider to resize). The Chart
+  Reading sidebar item is gone.
 - The Knowledge tab moved from AI & Learn to Settings (next to AI).
 - Chart & Varga merged into Birth Data: its tabs (Chart View, Compare,
   Planets, Houses & Chalit, Varga Charts, Yogas) follow Birth Data and
