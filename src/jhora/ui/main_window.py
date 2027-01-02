@@ -70,6 +70,10 @@ def _janma_ghatis(birth_hours: float, sunrise_hours: float) -> float:
     return (birth_hours - sunrise_hours + 24) % 24 / 0.4
 
 
+#: Sidebar rows (page_stack indexes) that code navigates to.
+NAV_DASHBOARD, NAV_BIRTH_DATA, NAV_CHART = 0, 1, 2
+
+
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -559,14 +563,28 @@ class MainWindow(QMainWindow):
         vg.addWidget(self.varga_table, 1)
 
         # ── Pages (order must match the sidebar nav) ──
-        # 0. Birth Data: the form, plus the rule-based Reading of the chart
+        # 0. Dashboard: the horoscope reports, then the chart overview
+        self.dashboard_tabs = QTabWidget()
+        self.daily_planner = DailyPlannerWidget(
+            atlas_factory=self._init_atlas,
+            ai_engine_factory=self._get_ai_engine)
+        self.dashboard_tabs.addTab(self.daily_planner, "Daily Horoscope")
+        self.monthly_horoscope = MonthlyHoroscopeWidget(
+            ai_engine_factory=self._get_ai_engine,
+            location_fn=self.daily_planner.location)
+        self.dashboard_tabs.addTab(self.monthly_horoscope,
+                                   "Monthly Horoscope")
+        self.yearly_horoscope = YearlyHoroscopeWidget(
+            ai_engine_factory=self._get_ai_engine)
+        self.dashboard_tabs.addTab(self.yearly_horoscope, "Yearly Horoscope")
+        self.dashboard_tabs.addTab(self._build_dashboard_tab(), "Dashboard")
+        self.page_stack.addWidget(self.dashboard_tabs)
+
+        # 1. Birth Data: the form, plus the rule-based Reading of the chart
         self.birth_tabs = QTabWidget()
         self.birth_tabs.addTab(birth_page, "Birth Data")
         self.birth_tabs.addTab(self._build_interpreter_tab(), "Reading")
         self.page_stack.addWidget(self.birth_tabs)
-
-        # 1. Dashboard
-        self.page_stack.addWidget(self._build_dashboard_tab())
 
         # 2. Chart & Varga
         chart_sub = QTabWidget()
@@ -634,22 +652,7 @@ class MainWindow(QMainWindow):
         self.chart_reading_sub.addTab(self.chart_reading, "Birth Chart")
         self.page_stack.addWidget(self.chart_reading_sub)
 
-        # 11. Reports
-        reports_sub = QTabWidget()
-        self.daily_planner = DailyPlannerWidget(
-            atlas_factory=self._init_atlas,
-            ai_engine_factory=self._get_ai_engine)
-        reports_sub.addTab(self.daily_planner, "Daily Horoscope")
-        self.monthly_horoscope = MonthlyHoroscopeWidget(
-            ai_engine_factory=self._get_ai_engine,
-            location_fn=self.daily_planner.location)
-        reports_sub.addTab(self.monthly_horoscope, "Monthly Horoscope")
-        self.yearly_horoscope = YearlyHoroscopeWidget(
-            ai_engine_factory=self._get_ai_engine)
-        reports_sub.addTab(self.yearly_horoscope, "Yearly Horoscope")
-        self.page_stack.addWidget(reports_sub)
-
-        # 12. Settings
+        # 11. Settings
         self.settings_tabs = QTabWidget()
         self.settings_tabs.addTab(ai_settings, "AI")
         self.page_stack.addWidget(self.settings_tabs)
@@ -687,8 +690,8 @@ class MainWindow(QMainWindow):
         self.nav_list.setObjectName("nav")
         self.nav_list.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         for icon, label in [
-            ("✎", "Birth Data"),
             ("◉", "Dashboard"),
+            ("✎", "Birth Data"),
             ("▦", "Chart & Varga"),
             ("▲", "Strengths"),
             ("☾", "Dasas"),
@@ -698,13 +701,13 @@ class MainWindow(QMainWindow):
             ("⚒", "Tools"),
             ("☉", "Wheel"),
             ("❂", "Chart Reading"),
-            ("☰", "Reports"),
             ("⚙", "Settings"),
         ]:
             item = QListWidgetItem(f"{icon}  {label}")
             self.nav_list.addItem(item)
         self.nav_list.currentRowChanged.connect(self.page_stack.setCurrentIndex)
-        self.nav_list.setCurrentRow(0)
+        # Nothing is calculated at launch: start on the birth form.
+        self.nav_list.setCurrentRow(NAV_BIRTH_DATA)
         # Fit the nav to its items so the profiles list gets the rest.
         self.nav_list.setVerticalScrollBarPolicy(
             Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
@@ -1017,7 +1020,7 @@ class MainWindow(QMainWindow):
         self._set_form_profile_type(profile_store.PERSON)
         self.name_input.clear()
         self._refresh_profiles()  # nothing selected in the list
-        self.nav_list.setCurrentRow(0)
+        self.nav_list.setCurrentRow(NAV_BIRTH_DATA)
         self.birth_tabs.setCurrentIndex(0)  # the form, not Reading
         self.name_input.setFocus()
         self.setWindowTitle("OpenJyotish — Vedic Astrology")
@@ -1476,7 +1479,7 @@ class MainWindow(QMainWindow):
             self.statusBar().showMessage("Done")
             # Birth data lives on its own page now: land on the chart.
             if land_on_chart:
-                self.nav_list.setCurrentRow(2)
+                self.nav_list.setCurrentRow(NAV_CHART)
         except Exception as e:
             import traceback
             detail = traceback.format_exc()

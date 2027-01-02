@@ -1,4 +1,4 @@
-"""AI narrative support shared by the Reports widgets.
+"""AI narrative support shared by the Dashboard horoscope widgets.
 
 A report widget mixes in :class:`NarrativeMixin`, calls
 :meth:`_init_narrative` and :meth:`_build_narrative_views`, and provides

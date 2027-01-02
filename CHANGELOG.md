@@ -31,6 +31,10 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
   share a small registry (`jhora.ai.cli_providers`).
 
 ### Changed
+- Reports merged into Dashboard, now the first sidebar item (above Birth
+  Data). Its tabs are Daily Horoscope, Monthly Horoscope, Yearly Horoscope
+  and the chart overview (Dashboard) last. The app still opens on Birth
+  Data, since nothing is calculated at launch.
 - The rule-based Reading moved from AI & Learn to a Reading tab on the
   Birth Data page (next to the birth form).
 - The Reading tab writes the reading automatically when a chart is

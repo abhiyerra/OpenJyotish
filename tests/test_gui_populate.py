@@ -956,8 +956,9 @@ def test_chakra_tab_populate(main_window, chart):
 
 
 def test_birthdata_page_and_landing(main_window):
-    assert main_window.nav_list.item(0).text().endswith("Birth Data")
-    assert main_window.page_stack.count() == 13
+    assert main_window.nav_list.item(0).text().endswith("Dashboard")
+    assert main_window.nav_list.item(1).text().endswith("Birth Data")
+    assert main_window.page_stack.count() == 12
     assert main_window.chart_widget is not None
     main_window._on_calculate()
     assert main_window.chart_data is not None
@@ -1129,7 +1130,7 @@ def test_reading_tab_lives_on_birth_data(main_window):
     """Reading moved from AI & Learn to a tab on the Birth Data page."""
     labels = [main_window.nav_list.item(i).text()
               for i in range(main_window.nav_list.count())]
-    birth = main_window.page_stack.widget(0)
+    birth = main_window.page_stack.widget(1)
     assert birth is main_window.birth_tabs
     assert [birth.tabText(i) for i in range(birth.count())] == [
         "Birth Data", "Reading"]
@@ -1153,5 +1154,30 @@ def test_reading_is_written_automatically(main_window):
 def test_new_profile_shows_the_form_tab(main_window):
     main_window.birth_tabs.setCurrentIndex(1)
     main_window.profile_add_btn.click()
-    assert main_window.nav_list.currentRow() == 0
+    assert main_window.nav_list.currentRow() == 1
     assert main_window.birth_tabs.currentIndex() == 0
+
+
+def test_dashboard_holds_the_reports(main_window):
+    """Reports merged into Dashboard: Daily first, the overview last, and
+    Dashboard sits above Birth Data in the sidebar."""
+    labels = [main_window.nav_list.item(i).text()
+              for i in range(main_window.nav_list.count())]
+    assert not any(t.endswith("Reports") for t in labels)
+    dash = main_window.page_stack.widget(0)
+    assert dash is main_window.dashboard_tabs
+    assert [dash.tabText(i) for i in range(dash.count())] == [
+        "Daily Horoscope", "Monthly Horoscope", "Yearly Horoscope",
+        "Dashboard"]
+    assert dash.widget(0) is main_window.daily_planner
+    assert dash.widget(3).isAncestorOf(main_window.dash_now)
+
+
+def test_starts_on_birth_data(_qapp):
+    w = MainWindow()
+    try:
+        assert w.nav_list.currentRow() == 1
+        assert w.page_stack.currentWidget() is w.birth_tabs
+    finally:
+        w.close()
+        w.deleteLater()

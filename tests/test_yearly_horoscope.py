@@ -1,4 +1,4 @@
-"""Reports → Yearly Horoscope: dasa, slow transits, Sade Sati, Varshaphal."""
+"""Dashboard → Yearly Horoscope: dasa, slow transits, Sade Sati, Varshaphal."""
 
 import os
 import sys
@@ -182,10 +182,11 @@ def test_main_window_yearly_tab(qapp):
         win._on_calculate()
         labels = [win.nav_list.item(i).text()
                   for i in range(win.nav_list.count())]
-        idx = next(i for i, t in enumerate(labels) if t.endswith("Reports"))
+        idx = next(i for i, t in enumerate(labels) if t.endswith("Dashboard"))
         reports = win.page_stack.widget(idx)
         assert [reports.tabText(i) for i in range(reports.count())] == [
-            "Daily Horoscope", "Monthly Horoscope", "Yearly Horoscope"]
+            "Daily Horoscope", "Monthly Horoscope", "Yearly Horoscope",
+            "Dashboard"]
         assert reports.widget(2) is win.yearly_horoscope
         assert win.yearly_horoscope.report is not None
         assert "for Tester" in win.yearly_horoscope.title.text()

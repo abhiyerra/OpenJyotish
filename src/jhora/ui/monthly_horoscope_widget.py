@@ -1,4 +1,4 @@
-"""Reports → Monthly Horoscope: one month, a coloured calendar and detail."""
+"""Dashboard → Monthly Horoscope: one month, a coloured calendar and detail."""
 
 from __future__ import annotations
 

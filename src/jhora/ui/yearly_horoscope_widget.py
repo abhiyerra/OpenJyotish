@@ -1,4 +1,4 @@
-"""Reports → Yearly Horoscope: a calendar-year forecast for the chart."""
+"""Dashboard → Yearly Horoscope: a calendar-year forecast for the chart."""
 
 from __future__ import annotations
 

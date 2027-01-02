@@ -1,4 +1,4 @@
-"""Reports → Daily Horoscope: greeting, day colour, week strip, day detail
+"""Dashboard → Daily Horoscope: greeting, day colour, week strip, day detail
 and an optional AI narrative of the day."""
 
 from __future__ import annotations

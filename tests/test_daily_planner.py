@@ -1,4 +1,4 @@
-"""Reports → Daily Horoscope: personal day rating (Tara + Chandra Bala)."""
+"""Dashboard → Daily Horoscope: personal day rating (Tara + Chandra Bala)."""
 
 import os
 import sys
@@ -165,13 +165,13 @@ def test_widget_shows_week_and_navigates(qapp, ref_chart):
     assert w.selected_day == date(2027, 1, 1)
 
 
-def test_main_window_reports_page(qapp):
+def test_main_window_dashboard_page(qapp):
     from jhora.ui.main_window import MainWindow
     win = MainWindow()
     try:
         labels = [win.nav_list.item(i).text()
                   for i in range(win.nav_list.count())]
-        idx = next(i for i, t in enumerate(labels) if t.endswith("Reports"))
+        idx = next(i for i, t in enumerate(labels) if t.endswith("Dashboard"))
         win.name_input.setText("Tester")
         win._on_calculate()
         win.nav_list.setCurrentRow(idx)

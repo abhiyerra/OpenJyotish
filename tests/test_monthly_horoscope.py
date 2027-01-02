@@ -1,4 +1,4 @@
-"""Reports → Monthly Horoscope: dasa to PD, ingresses, stations, days."""
+"""Dashboard → Monthly Horoscope: dasa to PD, ingresses, stations, days."""
 
 import os
 import sys

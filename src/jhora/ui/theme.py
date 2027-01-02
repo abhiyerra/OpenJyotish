@@ -74,7 +74,7 @@ QLabel#profileMoment {{ color: {DIM}; font-size: 11px; }}
 QLabel#profileEmpty {{ color: {DIM}; font-size: 11px;
                       padding: 6px 22px; }}
 
-/* ── Reports → Daily Horoscope ── */
+/* ── Dashboard → Daily Horoscope ── */
 QLabel#plannerGreeting {{ color: {TEXT}; font-size: 26px; }}
 QLabel#plannerHeadline {{ color: {TEXT}; font-size: 20px; }}
 QLabel#plannerLegend, QLabel#plannerFooter {{ color: {DIM}; font-size: 11px; }}
