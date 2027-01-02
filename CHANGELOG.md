@@ -34,6 +34,7 @@ All notable changes, newest first. Release tags: `vX.Y.Z`.
   share a small registry (`jhora.ai.cli_providers`).
 
 ### Changed
+- Wheel moved from the sidebar to the last tab of Birth Data.
 - Chart Reading → Birth Chart moved to the top of Birth Data → Reading,
   above the rule-based reading (drag the divider to resize). The Chart
   Reading sidebar item is gone.

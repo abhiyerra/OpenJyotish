@@ -120,14 +120,13 @@ All commands accept birth data as: `"YYYY-MM-DD HH:MM TZ LAT LON"`
 | Category | Contains |
 |----------|----------|
 | **Dashboard** | Daily, Monthly and Yearly Horoscope (each with an AI narrative saved to the profile); Dashboard (current dasa, transits, strengths, upcoming) |
-| **Birth Data** | Birth form + confirmation chart; Reading (Birth Chart: nine topic cards — Personality, True Essence, External Persona, Karmic Blueprint, Mars, Mercury, Venus, Jupiter, Saturn — with AI readings saved to the profile, above the rule-based chart reading, written automatically); Chart View (Planets & Data, Ashtakavarga; Calculate lands here), Compare (pick another saved profile as chart B, or enter B by hand), Planets, Houses & Chalit, Varga Charts, Yogas |
+| **Birth Data** | Birth form + confirmation chart; Reading (Birth Chart: nine topic cards — Personality, True Essence, External Persona, Karmic Blueprint, Mars, Mercury, Venus, Jupiter, Saturn — with AI readings saved to the profile, above the rule-based chart reading, written automatically); Chart View (Planets & Data, Ashtakavarga; Calculate lands here), Compare (pick another saved profile as chart B, or enter B by hand), Planets, Houses & Chalit, Varga Charts, Yogas, Wheel (circular natal + transit bi-wheel: Lagna-left, glyphs, drishti) |
 | **Strengths** | Shadbala, Arudha & Karaka, Ashtakavarga |
 | **Dasas** | Dasa Periods with interactive bar chart |
 | **Transits & Tajaka** | Transits, Tajaka & TP, Mundane, Chakras |
 | **Special** | Matchmaking, Prasna, Muhurta (incl. Choghadiya), Calendar, KP, Remedies, Points & Maitri (incl. Marana, Vaiseshikamsa) |
 | **AI & Learn** | AI Chat, AI Teacher |
 | **Tools** | Ephemeris |
-| **Wheel** | Circular natal + transit bi-wheel (Lagna-left, glyphs, drishti) |
 | **Settings** | AI (provider, model, context, vector DB); Knowledge (books library, import, search) |
 
 **Getting started**: Fill form → "Find" city → "Now" button → "Calculate"

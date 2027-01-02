@@ -581,7 +581,7 @@ class MainWindow(QMainWindow):
         self.page_stack.addWidget(self.dashboard_tabs)
 
         # 1. Birth Data: the form, the rule-based Reading, and the chart
-        # tabs (Chart View, where Calculate lands, through Yogas)
+        # tabs (Chart View, where Calculate lands, through Yogas and Wheel)
         self.birth_tabs = QTabWidget()
         self.birth_tabs.addTab(birth_page, "Birth Data")
         self.birth_tabs.addTab(self._build_interpreter_tab(), "Reading")
@@ -592,6 +592,7 @@ class MainWindow(QMainWindow):
         self.birth_tabs.addTab(self.house_widget, "Houses && Chalit")
         self.birth_tabs.addTab(self.varga_widget, "Varga Charts")
         self.birth_tabs.addTab(self._build_yoga_tab(), "Yogas")
+        self.birth_tabs.addTab(self._build_wheel_page(), "Wheel")
         self.page_stack.addWidget(self.birth_tabs)
 
         # 2. Strengths
@@ -639,10 +640,7 @@ class MainWindow(QMainWindow):
         tool_sub.addTab(self._build_ephemeris_tab(), "Ephemeris")
         self.page_stack.addWidget(tool_sub)
 
-        # 8. Wheel
-        self.page_stack.addWidget(self._build_wheel_page())
-
-        # 9. Settings
+        # 8. Settings
         self.settings_tabs = QTabWidget()
         self.settings_tabs.addTab(ai_settings, "AI")
         self.settings_tabs.addTab(self._build_knowledge_tab(), "Knowledge")
@@ -689,7 +687,6 @@ class MainWindow(QMainWindow):
             ("♥", "Special"),
             ("✦", "AI & Learn"),
             ("⚒", "Tools"),
-            ("☉", "Wheel"),
             ("⚙", "Settings"),
         ]:
             item = QListWidgetItem(f"{icon}  {label}")

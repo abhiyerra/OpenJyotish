@@ -958,7 +958,7 @@ def test_chakra_tab_populate(main_window, chart):
 def test_birthdata_page_and_landing(main_window):
     assert main_window.nav_list.item(0).text().endswith("Dashboard")
     assert main_window.nav_list.item(1).text().endswith("Birth Data")
-    assert main_window.page_stack.count() == 10
+    assert main_window.page_stack.count() == 9
     assert main_window.chart_widget is not None
     main_window._on_calculate()
     assert main_window.chart_data is not None
@@ -1136,7 +1136,7 @@ def test_reading_tab_lives_on_birth_data(main_window):
     assert birth is main_window.birth_tabs
     assert [birth.tabText(i) for i in range(birth.count())] == [
         "Birth Data", "Reading", "Chart View", "Compare", "Planets",
-        "Houses && Chalit", "Varga Charts", "Yogas"]
+        "Houses && Chalit", "Varga Charts", "Yogas", "Wheel"]
     assert not any(t.endswith("Chart & Varga") for t in labels)
     assert birth.widget(4) is main_window.planet_table
     assert birth.widget(7).isAncestorOf(main_window.yoga_summary)

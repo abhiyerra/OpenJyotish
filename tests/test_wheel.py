@@ -94,8 +94,12 @@ class TestWheelPage:
     def test_nav_and_page(self, main_window):
         labels = [main_window.nav_list.item(i).text()
                   for i in range(main_window.nav_list.count())]
-        assert any("Wheel" in label for label in labels)
-        assert main_window.page_stack.count() == 10
+        assert not any("Wheel" in label for label in labels)
+        assert main_window.page_stack.count() == 9
+        tabs = main_window.birth_tabs
+        assert tabs.tabText(tabs.count() - 1) == "Wheel"
+        assert tabs.widget(tabs.count() - 1).isAncestorOf(
+            main_window.wheel_widget)
 
     def test_populate(self, main_window, chart):
         main_window.chart_data = chart
