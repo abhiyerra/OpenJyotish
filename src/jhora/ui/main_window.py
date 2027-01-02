@@ -4557,21 +4557,35 @@ class MainWindow(QMainWindow):
 
         self._restore_ai_settings()
         self.ai_model.currentTextChanged.connect(self._save_ai_settings)
-        self.ai_base_url.editingFinished.connect(self._save_ai_settings)
+        for line in (self.ai_base_url, self.ai_preferred):
+            line.editingFinished.connect(self._save_ai_settings)
+        for spin in (self.ai_ctx, self.ai_temp):
+            spin.valueChanged.connect(self._save_ai_settings)
         self._apply_ai_provider_fields(self.ai_provider.currentText())
         self._on_ai_vdb_status()
         return w
 
     _AI_PREFS = ("ai_provider", "ai_model", "ai_base_url")
+    _AI_TUNING_PREFS = ("ai_preferred", "ai_ctx", "ai_temp")
 
     def _restore_ai_settings(self):
-        """Bring back the provider, model and URL saved last session."""
+        """Bring back the Settings → AI values saved last session."""
         from jhora.core.database import get_preference
-        provider, model, url = (get_preference(k) for k in self._AI_PREFS)
-        if provider not in PROVIDERS:  # unset, or a provider since removed
-            return
         self._ai_restoring = True
         try:
+            preferred, ctx, temp = (get_preference(k)
+                                    for k in self._AI_TUNING_PREFS)
+            self.ai_preferred.setText(preferred)
+            for spin, raw, cast in ((self.ai_ctx, ctx, int),
+                                    (self.ai_temp, temp, float)):
+                try:
+                    spin.setValue(cast(raw))  # clamps to the spin's range
+                except (TypeError, ValueError):
+                    pass  # unset or garbled: keep the default
+            provider, model, url = (get_preference(k)
+                                    for k in self._AI_PREFS)
+            if provider not in PROVIDERS:  # unset, or since removed
+                return
             self.ai_provider.setCurrentText(provider)  # presets model + URL
             if model:
                 self.ai_model.setCurrentText(model)
@@ -4582,13 +4596,18 @@ class MainWindow(QMainWindow):
 
     def _save_ai_settings(self, *_):
         if getattr(self, "_ai_restoring", False) or \
-                not hasattr(self, "ai_base_url"):
+                not hasattr(self, "ai_temp"):
             return
         from jhora.core.database import set_preference
-        values = (self.ai_provider.currentText(),
-                  self.ai_model.currentText().strip(),
-                  self.ai_base_url.text().strip())
-        for key, value in zip(self._AI_PREFS, values):
+        values = {
+            "ai_provider": self.ai_provider.currentText(),
+            "ai_model": self.ai_model.currentText().strip(),
+            "ai_base_url": self.ai_base_url.text().strip(),
+            "ai_preferred": self.ai_preferred.text().strip(),
+            "ai_ctx": str(self.ai_ctx.value()),
+            "ai_temp": f"{self.ai_temp.value():g}",
+        }
+        for key, value in values.items():
             set_preference(key, value)
 
     def _on_ai_vdb_build(self):

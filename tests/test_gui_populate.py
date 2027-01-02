@@ -1070,7 +1070,7 @@ def test_settings_page_holds_ai_settings(main_window):
 
 
 def test_ai_provider_survives_restart(_qapp):
-    """Provider, model and URL picked in Settings → AI come back next run."""
+    """Every Settings → AI choice comes back on the next run."""
     from jhora.ui.main_window import MainWindow
     first = MainWindow()
     try:
@@ -1078,6 +1078,10 @@ def test_ai_provider_survives_restart(_qapp):
         first.ai_model.setCurrentText("qwen/qwen3.5-9b")
         first.ai_base_url.setText("http://192.0.2.7:1234/v1")
         first.ai_base_url.editingFinished.emit()
+        first.ai_preferred.setText("qwen/qwen3.5-9b")
+        first.ai_preferred.editingFinished.emit()
+        first.ai_ctx.setValue(16384)
+        first.ai_temp.setValue(0.5)
     finally:
         first.close()
         first.deleteLater()
@@ -1087,6 +1091,9 @@ def test_ai_provider_survives_restart(_qapp):
         assert second.ai_model.currentText() == "qwen/qwen3.5-9b"
         assert second.ai_base_url.text() == "http://192.0.2.7:1234/v1"
         assert second.ai_base_url.isEnabled()
+        assert second.ai_preferred.text() == "qwen/qwen3.5-9b"
+        assert second.ai_ctx.value() == 16384
+        assert second.ai_temp.value() == 0.5
         second.ai_provider.setCurrentText("codex-cli")
     finally:
         second.close()
@@ -1097,6 +1104,22 @@ def test_ai_provider_survives_restart(_qapp):
         assert third.ai_model.currentText() == "default"
         assert third.ai_base_url.text() == ""
         assert not third.ai_base_url.isEnabled()
+        assert third.ai_ctx.value() == 16384  # kept across provider switch
     finally:
         third.close()
         third.deleteLater()
+
+
+def test_ai_tuning_garbled_prefs_fall_back(_qapp):
+    from jhora.core.database import set_preference
+    from jhora.ui.main_window import MainWindow
+    set_preference("ai_ctx", "lots")
+    set_preference("ai_temp", "")
+    set_preference("ai_provider", "gone-provider")
+    w = MainWindow()
+    try:
+        assert w.ai_ctx.value() == 8192 and w.ai_temp.value() == 0.2
+        assert w.ai_provider.currentText() == "claude-cli"
+    finally:
+        w.close()
+        w.deleteLater()
